@@ -1,5 +1,5 @@
 {
   "about": "The last reviewed version of Tally. tests/calc.mjs (calculations and wording) compares the current code with this commit, and so does npm run pictures (screens, run by hand only). Move it forward after reviewing a change, and always at a publish; then empty tests/expected-changes.mjs.",
-  "ref": "9f663bc1b973ceb678dfd30ce86855aefb3f7152",
-  "version": "9.9"
+  "ref": "d3a2842a5754bea00031f1983fab7e50fd894447",
+  "version": "10.0"
 }
