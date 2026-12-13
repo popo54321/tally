@@ -9,7 +9,7 @@ import { t, tf, tn } from '../i18n/index';
 import { $, applyLang, flash } from './dom';
 import { abClose, abMaybeShow, abNever, aboutHtml } from './about';
 import { bakFromNudge, drawBackup } from './backup';
-import { bfModeSet, calcAdd, calcHint, calcSettle, fillForm, saveEntry, setAge, setManualTarget, setProtManual, setSex, toggleFast } from './body';
+import { bfModeSet, calcAdd, calcHint, calcSettle, drawEstBtns, estimateInto, fillForm, saveEntry, setAge, setManualTarget, setProtManual, setSex, toggleFast } from './body';
 import { buildExForm } from './workout-log';
 import { cdAvail, chartFoldToggle, chartScrubBind, drawCdTrend, drawSxTrend, setChartPeriod, sxAvail, toggleChartEx, toggleLogChip } from './charts';
 import { cdClose, cdDelete, cdOpen, cdRowEdit, cdSave, drawCardio, startCardioTimer, toggleCardio } from './cardio';
@@ -62,6 +62,10 @@ import { initLiftNow } from './liftnow';
   document.querySelectorAll('#segSex button').forEach(b=>b.onclick=()=>setSex(b.dataset.s));
   document.querySelectorAll('#segBf button').forEach(b=>b.onclick=()=>bfModeSet(b.dataset.b));
   $("fAge").onchange=setAge;
+  ['fWeight','fKcal','fProt'].forEach(id=>{
+    $(id+'Est').onclick=()=>estimateInto(id);
+    $(id).addEventListener('input',drawEstBtns);
+  });
   ['fKcal','fProt'].forEach(id=>{
     $(id+'Add').onclick=()=>calcAdd(id);
     $(id).addEventListener('input',()=>calcHint(id));

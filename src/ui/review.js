@@ -9,7 +9,7 @@ import { t, tf, tn } from '../i18n/index';
 import { weekStart, weekState } from '../core/volume';
 import { weekTrendChange } from '../core/trend';
 import { $, esc } from './dom';
-import { DAYS, entriesEst, calRecommend, liftsOf, protOk, protTarget, recordsBeaten, sessionEx, sessionTarget, trained, weekVolume } from './shared';
+import { DAYS, calRecommend, liftsOf, protOk, protTarget, recordsBeaten, sessionEx, sessionTarget, trained, weekVolume } from './shared';
 
 export function drawReview(){
   const grid=$("revGrid"); if(!grid) return;
@@ -24,7 +24,7 @@ export function drawReview(){
     if(before.length && inWk.length && recordsBeaten(ex, recordsOf(ex,before), recordsOf(ex,inWk)).length) recs.push(ex.short||ex.name);
   });
   const wp=S.entries.filter(e=>e.weight!=null), dW=weekTrendChange(wp,start), wIn=wp.some(e=>e.date>=start);
-  const wkE=entriesEst().filter(e=>e.date>=start && e.date<=today), isEst=(e,f)=>!!(e.est && e.est[f]);   // missed days filled with estimates count in the averages
+  const wkE=S.entries.filter(e=>e.date>=start && e.date<=today), isEst=(e,f)=>!!(e.est && e.est[f]);   // days filled in from an estimate count in the averages
   const kd=wkE.filter(e=>kcalOf(e)!=null), pd=wkE.filter(e=>protOf(e)!=null), kEst=kd.filter(e=>isEst(e,'kcal')).length, pEst=pd.filter(e=>isEst(e,'prot')).length;
   const kAvg=kd.length ? Math.round(kd.reduce((a,e)=>a+kcalOf(e),0)/kd.length) : null;
   const pAvg=pd.length ? Math.round(pd.reduce((a,e)=>a+protOf(e),0)/pd.length) : null;

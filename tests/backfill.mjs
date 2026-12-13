@@ -98,14 +98,6 @@ function person({ pre = 35, gap = 14, post = 14, extra = 500, weighEvery = 1 }) 
   ok(r.prot > r.kcal * 0.05 && r.prot < r.kcal * 0.09, `protein comes from your own share of protein (${r.prot} g of ${r.kcal} kcal)`);
   const ws = Object.values(r.perDay).map(x => x.weight);
   ok(ws.every(w => w != null) && Math.abs(ws[0] - r.startKg) < 0.3, 'weight is drawn from where it was to where it went');
-  const filled = C.withEstimates(p.days, p.today, SET);
-  const day = filled.find(e => e.date === p.gapFrom);
-  ok(day && day.est && day.est.kcal && day.weight == null, 'filled days are marked as estimates; weight is left out unless asked for');
-  const mine = filled.find(e => e.date === mid);
-  ok(mine.kcal === 1234 && !mine.est.kcal && mine.est.prot, 'a logged number is never replaced, only the missing one is filled');
-  const fast = p.days.concat([{ date: date(35 + 5), fast: true }]).sort((a, b) => a.date.localeCompare(b.date));
-  const ff = C.withEstimates(fast, p.today, SET).find(e => e.date === date(35 + 5));
-  ok(ff.kcal == null && !(ff.est && ff.est.kcal), 'a marked fasting day stays a fasting day');
 }
 
 // 6. Nothing to go on: no food logged anywhere near, no estimate; no weigh-ins, the usual intake.
@@ -118,38 +110,43 @@ function person({ pre = 35, gap = 14, post = 14, extra = 500, weighEvery = 1 }) 
   ok(r2.kcal === 2200 && r2.weightShare === 0, 'no weigh-ins: your usual intake around the stretch');
 }
 
-// 7. The maintenance estimate counts filled food, but filled days do not count towards trusting it.
-{
-  const p = person({ gap: 14, extra: 500 });
-  const plain = C.calcCalibration(C.entriesInWindow(p.days, 28));
-  const filled = C.calcCalibration(C.entriesInWindow(C.withEstimates(p.days, p.today, SET), 28));
-  ok(filled.kcalDays === plain.kcalDays, 'filled days are not counted as days with food logged');
-  ok(Math.abs(filled.tdee - p.tdee) < Math.abs(plain.tdee - p.tdee) + 50, `maintenance with the stretch filled: ${Math.round(filled.tdee)} (without: ${Math.round(plain.tdee)}, true ${Math.round(p.tdee)})`);
-}
-
-// 8. Missed days fill themselves: every gap in food logs, zeros that are not fasts, protein on food-only days,
-//    weight between weigh-ins; today, long breaks and people who never log food are left alone.
+// 7. One day at a time, from the day page's estimate buttons.
 {
   const D = (d, o) => Object.assign({ date: d }, o);
   const days = [D('2026-03-01', { kcal: 2000, prot: 140, weight: 80 }), D('2026-03-02', { kcal: 2100, prot: 150 }), D('2026-03-03', { kcal: 1900, prot: 130 }),
     D('2026-03-04', { kcal: 0 }), D('2026-03-05', { kcal: 0, fast: true }), D('2026-03-06', { kcal: 2400 }), D('2026-03-08', { kcal: 2000, prot: 0, weight: 80.6 })];
-  const today = '2026-03-11', out = C.withEstimates(days, today, SET), at = d => out.find(e => e.date === d);
-  ok(at('2026-03-04').est && at('2026-03-04').est.kcal && at('2026-03-04').kcal > 1500, 'a logged 0 that is not a fast day is estimated');
-  ok(at('2026-03-05').kcal === 0 && !(at('2026-03-05').est || {}).kcal, 'a fast day keeps its 0');
-  ok(at('2026-03-07') && at('2026-03-07').est.kcal, 'a day with no record at all gets one, marked as an estimate');
-  ok(at('2026-03-06').kcal === 2400 && at('2026-03-06').est.prot && Math.abs(at('2026-03-06').prot - 2400 * 420 / 6000) <= 1, 'food logged without protein: protein from your own share');
-  ok(at('2026-03-08').est.prot && at('2026-03-08').prot > 100, 'a logged 0 g of protein beside real food is estimated');
-  ok(at('2026-03-09').est.kcal && at('2026-03-10').est.kcal, 'days since the last log, up to yesterday, are filled');
-  ok(!at('2026-03-11'), 'today is left alone while it is still being logged');
-  ok(!out.some(e => e.est && e.est.weight), 'estimated weights only when asked for (they are for showing)');
-  const outW = C.withEstimates(days, today, SET, true);
-  const w4 = outW.find(e => e.date === '2026-03-04');
-  ok(w4.est.weight && w4.weight > 80 && w4.weight < 80.6, `weight drawn between weigh-ins (${w4.weight})`);
-  ok(days[3].kcal === 0 && days[3].est == null, 'the logged days themselves are never changed');
-  ok(C.withEstimates([D('2026-03-01', { weight: 80 }), D('2026-03-09', { weight: 79 })], today, SET).every(e => !e.est), 'nobody who never logs food gets food invented');
-  const brk = [D('2026-01-01', { kcal: 2000 }), D('2026-03-10', { kcal: 2000 })];
-  ok(C.withEstimates(brk, today, SET).length === 2, 'a break of more than 60 days is not filled');
-  ok(JSON.stringify(C.foodGaps(days.filter(e => e.kcal !== 0 || e.fast), today)) === JSON.stringify([{ from: '2026-03-04', to: '2026-03-04' }, { from: '2026-03-07', to: '2026-03-07' }, { from: '2026-03-09', to: '2026-03-10' }]), 'the gaps in food logs are found');
+  const today = '2026-03-11', est = d => C.estimateDay(days, d, today, SET);
+  const e4 = est('2026-03-04');
+  ok(e4.kcal > 1500 && e4.kcal < 2600, `a forgotten day gets your usual intake (${e4.kcal} kcal)`);
+  ok(Math.abs(e4.prot - Math.round(e4.kcal * 420 / 6000)) <= 1, `protein from your own share (${e4.prot} g)`);
+  ok(e4.weight > 80 && e4.weight < 80.6, `weight drawn between the weigh-ins either side (${e4.weight} kg)`);
+  ok(C.estimateDay(days, '2026-03-06', today, SET, { kcal: 2400 }).prot === Math.round(2400 * 420 / 6000), 'with the energy typed in, protein follows it');
+  ok(est('2026-03-07').kcal != null, 'a day with no record at all can be estimated');
+  ok(est('2026-03-10').weight === 80.6, 'after the last weigh-in, the last weigh-in');
+  ok(est('2026-02-27').weight === 80 && est('2026-02-27').kcal > 1500, 'before the first log: the days after it, and the first weigh-in');
+  ok(C.estimateDay([D('2026-03-01', { weight: 80 }), D('2026-03-09', { weight: 79 })], '2026-03-05', today, SET).kcal == null, 'nobody who never logs food gets food invented');
+  const withEst = days.concat([D('2026-03-09', { kcal: 5000, prot: 400, est: { kcal: true, prot: true } })]).sort((x, y) => x.date.localeCompare(y.date));
+  ok(C.estimateDay(withEst, '2026-03-10', today, SET).kcal < 3000, 'numbers saved from an estimate never feed the next one');
+  const zero = C.realOnly(D('2026-03-04', { kcal: 0, weight: 0 }));
+  ok(zero.kcal == null && zero.weight == null && C.realOnly(D('2026-03-05', { kcal: 0, fast: true })).kcal === 0, 'a 0 that is not a fast day reads as not logged; a fast day keeps its 0');
+  // the fortnight-away case, one day at a time, against what was really eaten
+  let miss = 0, n = 0;
+  for (let k = 0; k < 40; k++) {
+    const p = person({ gap: 14, extra: 500 });
+    const mid = date(35 + 7), r = C.estimateDay(p.days, mid, p.today, SET);
+    if (r.kcal != null) { miss += Math.abs(r.kcal - p.gapMean); n++; }
+  }
+  ok(n === 40 && miss / n < 400, `a day in the middle of a fortnight away reads the whole fortnight (typical miss ${Math.round(miss / n)} kcal)`);
+}
+
+// 8. The maintenance estimate does not count days filled from an estimate as days with food logged.
+{
+  const p = person({ gap: 14, extra: 500 });
+  const filled = p.days.slice();
+  for (let i = 35; i < 49; i++) { const d = date(i), r = C.estimateDay(p.days, d, p.today, SET); filled.push({ date: d, kcal: r.kcal, prot: r.prot, est: { kcal: true, prot: true } }); }
+  filled.sort((a, b) => a.date.localeCompare(b.date));
+  const plain = C.calcCalibration(C.entriesInWindow(p.days, 28)), withF = C.calcCalibration(C.entriesInWindow(filled, 28));
+  ok(withF.kcalDays === plain.kcalDays, 'filled days are not counted as days with food logged');
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

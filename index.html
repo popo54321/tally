@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-nCeWmRCGld6EjnDr371FSEqMMnWe0mO3ygWCu5FZGsA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-ruY7KDyiPzfLTHES8woqI51MByztWAPxKxFn8qmmdv8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -106,6 +106,9 @@
   .calcleft.over b{color:var(--rust)}
   .addbtn{flex:0 0 auto;width:42px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);font-family:var(--font-mono);font-size:18px;line-height:1;cursor:pointer}
   .addbtn:active{background:var(--line-soft);color:var(--ink)}
+  .estbtn{font-size:16px}
+  .estbtn[hidden]{display:none}
+  input.isest{color:var(--ink-dim);font-style:italic}
   .calcsum{font-family:var(--font-mono);font-size:11px;line-height:13px;color:var(--brass);margin-top:5px;min-height:13px}
 
   .ex{margin-bottom:13px}
@@ -714,13 +717,13 @@
     <div class="card col-12" id="cardBody">
       <div class="lbl" data-i18n="body.title">Body &amp; Food</div>
       <div class="form-grid">
-        <div class="field"><label data-i18n="f.weight">Weight (kg)</label><input type="number" min="0" step="0.1" inputmode="decimal" id="fWeight" placeholder="kg"></div>
+        <div class="field"><label data-i18n="f.weight">Weight (kg)</label><div class="calcfield"><input type="number" min="0" step="0.1" inputmode="decimal" id="fWeight" placeholder="kg"><button type="button" class="addbtn estbtn" id="fWeightEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button></div></div>
         <div class="field"><label data-i18n="f.height">Height (cm)</label><input type="number" min="0" step="0.1" inputmode="decimal" id="fHeight" placeholder="cm"></div>
         <div class="field"><label data-i18n="f.kcal">Energy (kcal)</label>
-          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fKcal" placeholder="kcal"><button type="button" class="addbtn" id="fKcalAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
+          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fKcal" placeholder="kcal"><button type="button" class="addbtn estbtn" id="fKcalEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button><button type="button" class="addbtn" id="fKcalAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
           <div class="calcsum" id="fKcalSum"></div><div class="calcleft" id="fKcalLeft"></div></div>
         <div class="field"><label data-i18n="f.prot">Protein (g)</label>
-          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fProt" placeholder="g"><button type="button" class="addbtn" id="fProtAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
+          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fProt" placeholder="g"><button type="button" class="addbtn estbtn" id="fProtEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button><button type="button" class="addbtn" id="fProtAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
           <div class="calcsum" id="fProtSum"></div><div class="calcleft" id="fProtLeft"></div></div>
       </div>
       <button type="button" class="ghostbtn fastbtn" id="fastBtn" aria-pressed="false">Mark as fasting day</button>
@@ -2782,6 +2785,13 @@
     o.kcal = e.kcal != null ? nn(e.kcal) : null;
     o.prot = e.prot != null ? nn(e.prot) : null;
     if (e.fast === true) o.fast = true;
+    if (e.est && typeof e.est === "object") {
+      const m2 = {};
+      ["weight", "kcal", "prot"].forEach((f) => {
+        if (e.est[f] === true && o[f] != null) m2[f] = true;
+      });
+      if (Object.keys(m2).length) o.est = m2;
+    }
     const tally = (x) => {
       if (!x || typeof x !== "object") return null;
       const out = {};
@@ -4251,6 +4261,9 @@
     "ex.set": "set",
     "ex.unpintip": "Pinned to this session — tap to unpin",
     "f.addtip": "Add the next meal to the total",
+    "est.tip": "Forgot to log? Estimate this day from your logs around it",
+    "est.done": "Estimated from your logs around this day. Save to keep it, or change it first",
+    "est.none": "Not enough logged around this day to estimate it yet",
     "f.fast": "Mark as fasting day",
     "f.left.kcal": "Target {n} kcal",
     "f.left.prot": "Aim {n} g",
@@ -6001,106 +6014,42 @@
     }
     return res;
   }
-  var AUTO_LOOK = 365;
   var PROT_SHARE_MIN = 3;
   function realOnly(e) {
-    const zk = e.kcal === 0 && !e.fast, zp = e.prot === 0 && !e.fast, zw = e.weight === 0;
+    const m = e.est || {};
+    const zk = e.kcal === 0 && !e.fast || !!m.kcal, zp = e.prot === 0 && !e.fast || !!m.prot, zw = e.weight === 0 || !!m.weight;
     if (!zk && !zp && !zw) return e;
     const c = Object.assign({}, e);
     if (zk) delete c.kcal;
     if (zp) delete c.prot;
     if (zw) delete c.weight;
+    delete c.est;
     return c;
   }
-  function foodGaps(days, today) {
-    const now = dnum(today), logged = new Set(days.filter((e) => kcalOf(e) != null).map((e) => dnum(e.date)));
-    if (!logged.size) return [];
-    const first = Math.max(Math.min(...logged), now - AUTO_LOOK);
-    const out = [];
-    let t2 = first;
-    while (t2 < now) {
-      if (logged.has(t2)) {
-        t2++;
-        continue;
-      }
-      const a = t2;
-      while (t2 < now && !logged.has(t2)) t2++;
-      if (t2 - a <= FILL_MAX_DAYS) out.push({ from: dateOf(a), to: dateOf(t2 - 1) });
+  function estimateDay(days, date, today, o, known = {}) {
+    const res = { kcal: null, prot: null, weight: null };
+    const t0 = dnum(date), now = Math.max(dnum(today), t0 + 1);
+    const base = (days || []).filter((e) => e.date !== date).map(realOnly);
+    const food = new Set(base.filter((e) => kcalOf(e) != null).map((e) => dnum(e.date)));
+    if (food.size) {
+      const first = Math.min(...food), last = Math.max(...food);
+      let a = t0, b = t0;
+      while (a - 1 > first && !food.has(a - 1) && b - a + 1 < FILL_MAX_DAYS) a--;
+      while (b + 1 < now && b + 1 < last && !food.has(b + 1) && b - a + 1 < FILL_MAX_DAYS) b++;
+      const r = fillEstimate(base, { from: dateOf(a), to: dateOf(b) }, today, o);
+      if (r.usual != null) res.kcal = r.kcal;
+      const near = base.filter((e) => e.kcal != null && e.prot != null && e.kcal > 0 && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS);
+      const kc = known.kcal != null && known.kcal > 0 ? known.kcal : res.kcal;
+      if (near.length >= PROT_SHARE_MIN && kc != null) {
+        const share = near.reduce((s, e) => s + e.prot, 0) / near.reduce((s, e) => s + e.kcal, 0);
+        res.prot = Math.round(kc * share);
+      } else if (r.usual != null) res.prot = r.prot;
     }
-    return out;
-  }
-  function withEstimates(days, today, o, weight = false) {
-    if (!days || !days.length) return days;
-    const real = days.map(realOnly), now = dnum(today);
-    const byDate = new Map(days.map((e) => [e.date, e]));
-    const rByDate = new Map(real.map((e) => [e.date, e]));
-    const add = /* @__PURE__ */ new Map();
-    const put3 = (d, f, v) => {
-      const x = add.get(d) || {};
-      if (x[f] == null) x[f] = v;
-      add.set(d, x);
-    };
-    if (weight) {
-      const w = real.filter((e) => e.weight != null && dnum(e.date) >= now - AUTO_LOOK).map((e) => ({ t: dnum(e.date), w: e.weight }));
-      for (let i = 1; i < w.length; i++) {
-        const a = w[i - 1], b = w[i];
-        if (b.t - a.t < 2 || b.t - a.t > FILL_MAX_DAYS) continue;
-        for (let t2 = a.t + 1; t2 < b.t; t2++) put3(dateOf(t2), "weight", Math.round((a.w + (b.w - a.w) * (t2 - a.t) / (b.t - a.t)) * 10) / 10);
-      }
-    }
-    for (const g of foodGaps(real, today)) {
-      const r = fillEstimate(real, g, today, o);
-      if (r.usual == null) continue;
-      for (const [d, est] of Object.entries(r.perDay)) {
-        if (est.kcal != null) put3(d, "kcal", est.kcal);
-        if (est.prot != null) put3(d, "prot", est.prot);
-        if (est.weight != null) put3(d, "weight", est.weight);
-      }
-    }
-    const both = real.filter((e) => e.kcal != null && e.prot != null && e.kcal > 0 && dnum(e.date) >= now - 60);
-    if (both.length >= PROT_SHARE_MIN) {
-      const share = both.reduce((s, e) => s + e.prot, 0) / both.reduce((s, e) => s + e.kcal, 0);
-      real.forEach((e) => {
-        if (e.kcal != null && e.kcal > 0 && e.prot == null && !e.fast && dnum(e.date) < now && dnum(e.date) >= now - AUTO_LOOK) put3(e.date, "prot", Math.round(e.kcal * share));
-      });
-    }
-    if (!add.size) return days;
-    const out = [];
-    const done = /* @__PURE__ */ new Set();
-    const build2 = (d) => {
-      const orig = byDate.get(d), r = rByDate.get(d), est = add.get(d);
-      if (!est) return orig || null;
-      const cur = Object.assign({}, orig || { date: d });
-      const mark = {};
-      const fast = !!(orig && orig.fast);
-      if (est.kcal != null && !fast && (!r || r.kcal == null)) {
-        cur.kcal = est.kcal;
-        mark.kcal = true;
-      }
-      if (est.prot != null && !fast && (!r || r.prot == null)) {
-        cur.prot = est.prot;
-        mark.prot = true;
-      }
-      if (weight && est.weight != null && (!r || r.weight == null)) {
-        cur.weight = est.weight;
-        mark.weight = true;
-      }
-      if (!Object.keys(mark).length) return orig || null;
-      cur.est = mark;
-      return cur;
-    };
-    days.forEach((e) => {
-      const x = build2(e.date);
-      if (x) out.push(x);
-      done.add(e.date);
-    });
-    add.forEach((_, d) => {
-      if (!done.has(d)) {
-        const x = build2(d);
-        if (x) out.push(x);
-      }
-    });
-    return out.sort((x, y) => x.date.localeCompare(y.date));
+    const w = base.filter((e) => e.weight != null && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS).map((e) => ({ t: dnum(e.date), w: e.weight }));
+    const pre = w.filter((p) => p.t < t0).pop(), post = w.find((p) => p.t > t0);
+    const wt = pre && post ? pre.w + (post.w - pre.w) * (t0 - pre.t) / (post.t - pre.t) : pre ? pre.w : post ? post.w : null;
+    if (wt != null) res.weight = Math.round(wt * 10) / 10;
+    return res;
   }
 
   // src/core/colour.ts
@@ -6350,7 +6299,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.1";
+  var APP_VERSION = "10.2";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -6655,15 +6604,7 @@
   };
   var measName = (k) => t("m." + k).replace(/\s*\(.*\)$/, "").toLowerCase();
   var entriesInWindow2 = () => entriesInWindow(S.entries, S.settings.calPeriod);
-  var EST_MEMO = { key: "", w: false, out: null };
-  function entriesEst(weight) {
-    const key = localDate() + "|" + JSON.stringify(S.settings) + "|" + S.entries.map((e) => e.date + "," + e.kcal + "," + e.prot + "," + e.weight + "," + (e.fast ? 1 : 0)).join(";");
-    if (EST_MEMO.out && EST_MEMO.key === key && EST_MEMO.w === !!weight) return EST_MEMO.out;
-    const out = withEstimates(S.entries, localDate(), S.settings, !!weight);
-    EST_MEMO = { key, w: !!weight, out };
-    return out;
-  }
-  var calRecommend2 = () => calRecommend(entriesEst(), S.settings);
+  var calRecommend2 = () => calRecommend(S.entries, S.settings);
   var bfNeeds2 = () => bfNeeds(S.settings.sex);
   var bfNeedsText = () => {
     const n = bfNeeds2().map((k) => t("m." + k).toLowerCase());
@@ -9821,6 +9762,7 @@
     const raw = el4.value.trim(), v = calcVal(raw);
     out.textContent = v != null && /[+*/-]/.test(raw.slice(1)) ? "= " + v : "";
     calcLeft(id, raw ? calcVal(raw.replace(/[+*/-]+$/, "")) : 0);
+    drawEstBtns();
   }
   function calcLeft(id, v) {
     const out = $(id + "Left");
@@ -9841,6 +9783,34 @@
     const v = calcVal(el4.value);
     if (v != null && /[+*/-]/.test(el4.value.trim().slice(1))) el4.value = v;
     calcHint(id);
+  }
+  var EST_F = [["fWeight", "weight"], ["fKcal", "kcal"], ["fProt", "prot"]];
+  var estVal = (id, raw) => id === "fWeight" ? num(raw) : calcVal(raw);
+  function drawEstBtns() {
+    EST_F.forEach(([id]) => {
+      const inp = $(id), b = $(id + "Est");
+      if (!inp || !b) return;
+      const raw = inp.value.trim();
+      b.hidden = raw !== "";
+      inp.classList.toggle("isest", raw !== "" && inp.dataset.est != null && estVal(id, raw) === +inp.dataset.est);
+    });
+  }
+  function estimateInto(id) {
+    const date = $("fDate").value, f = (EST_F.find((x) => x[0] === id) || [])[1];
+    if (!date || !f) return;
+    const kcalNow = f === "prot" ? calcVal($("fKcal").value) : null;
+    const r = estimateDay(S.entries, date, localDate(), S.settings, { kcal: kcalNow });
+    if (r[f] == null) {
+      flash(t("est.none"), true);
+      return;
+    }
+    const inp = $(id);
+    inp.value = String(r[f]);
+    inp.dataset.est = String(r[f]);
+    if (id === "fWeight") inp.dispatchEvent(new Event("input"));
+    else calcHint(id);
+    drawEstBtns();
+    flash(t("est.done"));
   }
   function calcAdd(id) {
     const el4 = $(id);
@@ -9995,8 +9965,14 @@
     $("fHeight").value = cur && cur.height != null ? cur.height : hCarry != null ? hCarry : "";
     $("fKcal").value = cur && cur.kcal != null ? cur.kcal : "";
     $("fProt").value = cur && cur.prot != null ? cur.prot : "";
+    EST_F.forEach(([id, f]) => {
+      const inp = $(id);
+      if (cur && cur.est && cur.est[f] && cur[f] != null) inp.dataset.est = String(cur[f]);
+      else delete inp.dataset.est;
+    });
     calcHint("fKcal");
     calcHint("fProt");
+    drawEstBtns();
     bfModeSet(cur && cur.bfSrc === "manual" ? "manual" : "calc");
     MEAS.forEach((x) => {
       const inp = $("f" + cap(x.key));
@@ -10020,7 +9996,7 @@
       $("bfNow").innerHTML = lbf.bf.toFixed(1) + "<small>%</small>";
       $("bfDelta").innerHTML = fmtDelta(t("stat.d7"), deltaOf2((e) => e.bf, 7), "%") + fmtDelta(t("stat.d30"), deltaOf2((e) => e.bf, 30), "%");
     }
-    const wk7 = entriesEst().filter((e) => within7(e.date));
+    const wk7 = S.entries.filter((e) => within7(e.date));
     const avg7 = (get3, f) => {
       const v = wk7.filter((e) => get3(e) != null);
       return { avg: v.length ? Math.round(v.reduce((a, e) => a + get3(e), 0) / v.length) : null, logged: v.filter((e) => !(e.est && e.est[f])).length, est: v.filter((e) => e.est && e.est[f]).length };
@@ -10168,6 +10144,11 @@
     const bf = manualBf != null ? manualBf : bfNow != null ? bfNow : prev.bf ?? null;
     const bfSrc = manualBf != null ? "manual" : bfNow != null ? null : prev.bfSrc || null;
     const pick = (v, p) => v != null ? v : p ?? null;
+    const est = {}, wasEst = (f) => !!(prev.est && prev.est[f]);
+    [["fWeight", fWeight, "weight"], ["fKcal", fkcal, "kcal"], ["fProt", fprot, "prot"]].forEach(([id, v, f]) => {
+      const d = $(id).dataset.est;
+      if (v != null ? d != null && v === +d : wasEst(f)) est[f] = true;
+    });
     const lifts = readExForm();
     Object.keys(prev.lifts || {}).forEach((k) => {
       if (!exByKey(k) && !(k in lifts)) lifts[k] = prev.lifts[k];
@@ -10181,6 +10162,7 @@
       bfSrc,
       kcal: pick(fkcal, prev.kcal),
       prot: pick(fprot, prev.prot),
+      est,
       meas,
       lifts
     }));
@@ -10291,7 +10273,7 @@
       return '<span class="chk">' + n + "</span>" + (bits.length ? ' <span class="dash">' + bits.join(" ") + "</span>" : "");
     };
     const rows = S.entries.slice(-V.histShown).reverse();
-    const est = new Map(entriesEst(true).filter((e) => e.est).map((e) => [e.date, e]));
+    const est = new Map(S.entries.filter((e) => e.est).map((e) => [e.date, e]));
     const estCell = (e, f, fmt) => {
       const x = est.get(e.date);
       return x && x.est[f] && x[f] != null ? `<span class="est" title="${esc(t("hist.est"))}">≈${fmt(x[f])}</span>` : null;
@@ -10867,7 +10849,7 @@
       if (before.length && inWk.length && recordsBeaten(ex, recordsOf(ex, before), recordsOf(ex, inWk)).length) recs.push(ex.short || ex.name);
     });
     const wp = S.entries.filter((e) => e.weight != null), dW = weekTrendChange(wp, start), wIn = wp.some((e) => e.date >= start);
-    const wkE = entriesEst().filter((e) => e.date >= start && e.date <= today), isEst = (e, f) => !!(e.est && e.est[f]);
+    const wkE = S.entries.filter((e) => e.date >= start && e.date <= today), isEst = (e, f) => !!(e.est && e.est[f]);
     const kd = wkE.filter((e) => kcalOf(e) != null), pd = wkE.filter((e) => protOf(e) != null), kEst = kd.filter((e) => isEst(e, "kcal")).length, pEst = pd.filter((e) => isEst(e, "prot")).length;
     const kAvg = kd.length ? Math.round(kd.reduce((a, e) => a + kcalOf(e), 0) / kd.length) : null;
     const pAvg = pd.length ? Math.round(pd.reduce((a, e) => a + protOf(e), 0) / pd.length) : null;
@@ -11283,6 +11265,11 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.2", date: "2026-12-13", notes: [
+      "Missed days are filled one box at a time now, and only when you ask: on the Body page, an empty Weight, Energy or Protein box has a ≈ button beside it. Tap it and Tally puts in an estimate for that day from your logs around it, then save as usual.",
+      "Energy is read from your weight either side and what you usually eat, so a day in the middle of a trip reads the whole trip. Protein follows your own share of calories from protein, and weight is drawn between your weigh-ins.",
+      "Numbers filled in this way show in grey with ≈ in History and never count as real logs. Nothing is filled in by itself any more."
+    ] },
     { v: "10.1", date: "2026-12-13", notes: [
       "Missed days now fill themselves: any day with no food logged, or a 0 that is not a fast day, gets an estimate from your weight either side and what you usually eat. No card to fill in.",
       "A day with food but no protein gets protein from your usual share, and History shows weight drawn between your weigh-ins. Every estimate is grey with ≈, and anything you log replaces it.",
@@ -11486,6 +11473,10 @@
       document.querySelectorAll("#segSex button").forEach((b) => b.onclick = () => setSex(b.dataset.s));
       document.querySelectorAll("#segBf button").forEach((b) => b.onclick = () => bfModeSet(b.dataset.b));
       $("fAge").onchange = setAge;
+      ["fWeight", "fKcal", "fProt"].forEach((id) => {
+        $(id + "Est").onclick = () => estimateInto(id);
+        $(id).addEventListener("input", drawEstBtns);
+      });
       ["fKcal", "fProt"].forEach((id) => {
         $(id + "Add").onclick = () => calcAdd(id);
         $(id).addEventListener("input", () => calcHint(id));

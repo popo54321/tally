@@ -3,6 +3,11 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.2', date: '2026-12-13', notes: [
+    'Missed days are filled one box at a time now, and only when you ask: on the Body page, an empty Weight, Energy or Protein box has a ≈ button beside it. Tap it and Tally puts in an estimate for that day from your logs around it, then save as usual.',
+    'Energy is read from your weight either side and what you usually eat, so a day in the middle of a trip reads the whole trip. Protein follows your own share of calories from protein, and weight is drawn between your weigh-ins.',
+    'Numbers filled in this way show in grey with ≈ in History and never count as real logs. Nothing is filled in by itself any more.',
+  ] },
   { v: '10.1', date: '2026-12-13', notes: [
     'Missed days now fill themselves: any day with no food logged, or a 0 that is not a fast day, gets an estimate from your weight either side and what you usually eat. No card to fill in.',
     'A day with food but no protein gets protein from your usual share, and History shows weight drawn between your weigh-ins. Every estimate is grey with ≈, and anything you log replaces it.',

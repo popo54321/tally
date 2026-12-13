@@ -8,9 +8,10 @@ import { calcVal, fmtSigned, num, roundTo } from '../core/numbers';
 import { exByKey } from '../state/persist';
 import { fmtDM, fmtDMY, localDate, weekdayKey, within7 } from '../core/dates';
 import { normEntry } from '../store/schema';
+import { estimateDay } from '../core/backfill';
 import { t, tf, tn } from '../i18n/index';
 import { $, cap, esc, flash, fmtDelta, setDot } from './dom';
-import { entriesEst, ACTIVITY_HELP, actHours, actName, actNote, bfNeedsText, calRecommend, dayEntry, deltaOf, effAge, kcalBand, kcalState, lastNumOf, persist, persistSettings, protAuto, protOk, protTarget, recordsNewOn } from './shared';
+import { ACTIVITY_HELP, actHours, actName, actNote, bfNeedsText, calRecommend, dayEntry, deltaOf, effAge, kcalBand, kcalState, lastNumOf, persist, persistSettings, protAuto, protOk, protTarget, recordsNewOn } from './shared';
 import { buildExForm, readExForm } from './workout-log';
 import { drawCardio } from './cardio';
 import { drawMob } from './mobility';
@@ -24,6 +25,7 @@ export function calcHint(id){
   const raw=el.value.trim(), v=calcVal(raw);
   out.textContent = (v!=null && /[+*/-]/.test(raw.slice(1))) ? '= '+v : '';
   calcLeft(id, raw ? calcVal(raw.replace(/[+*/-]+$/,'')) : 0);
+  drawEstBtns();
 }
 // Under Energy and Protein: the day's target and what is left of it, updated as you type.
 export function calcLeft(id, v){
@@ -40,6 +42,30 @@ export function calcSettle(id){
   const v=calcVal(el.value);
   if(v!=null && /[+*/-]/.test(el.value.trim().slice(1))) el.value=v;
   calcHint(id);
+}
+// The estimate buttons beside an empty Weight, Energy or Protein box: for a day you forgot to log. A number put in
+// from an estimate stays marked as one when saved (shown as ≈ in History, never read as a real log).
+const EST_F=[['fWeight','weight'],['fKcal','kcal'],['fProt','prot']];
+const estVal=(id,raw)=> id==='fWeight' ? num(raw) : calcVal(raw);
+export function drawEstBtns(){
+  EST_F.forEach(([id])=>{
+    const inp=$(id), b=$(id+'Est'); if(!inp || !b) return;
+    const raw=inp.value.trim();
+    b.hidden = raw!=='';
+    inp.classList.toggle('isest', raw!=='' && inp.dataset.est!=null && estVal(id,raw)===+inp.dataset.est);
+  });
+}
+export function estimateInto(id){
+  const date=$("fDate").value, f=(EST_F.find(x=>x[0]===id)||[])[1];
+  if(!date || !f) return;
+  const kcalNow = f==='prot' ? calcVal($("fKcal").value) : null;
+  const r=estimateDay(S.entries, date, localDate(), S.settings, {kcal:kcalNow});
+  if(r[f]==null){ flash(t('est.none'),true); return; }
+  const inp=$(id);
+  inp.value=String(r[f]); inp.dataset.est=String(r[f]);
+  if(id==='fWeight') inp.dispatchEvent(new Event('input')); else calcHint(id);
+  drawEstBtns();
+  flash(t('est.done'));
 }
 export function calcAdd(id){
   const el=$(id); if(!el) return;
@@ -165,7 +191,8 @@ export function fillBody(date){
   $("fHeight").value=(cur && cur.height!=null)?cur.height:(hCarry!=null?hCarry:'');
   $("fKcal").value=(cur && cur.kcal!=null)?cur.kcal:'';
   $("fProt").value=(cur && cur.prot!=null)?cur.prot:'';
-  calcHint("fKcal"); calcHint("fProt");
+  EST_F.forEach(([id,f])=>{ const inp=$(id); if(cur && cur.est && cur.est[f] && cur[f]!=null) inp.dataset.est=String(cur[f]); else delete inp.dataset.est; });
+  calcHint("fKcal"); calcHint("fProt"); drawEstBtns();
   bfModeSet((cur && cur.bfSrc==='manual') ? 'manual' : 'calc');
   MEAS.forEach(x=>{
     const inp=$('f'+cap(x.key));
@@ -189,8 +216,8 @@ export function drawBodyStats(){
     $("bfNow").innerHTML=lbf.bf.toFixed(1)+'<small>%</small>';
     $("bfDelta").innerHTML = fmtDelta(t('stat.d7'),deltaOf(e=>e.bf,7),'%') + fmtDelta(t('stat.d30'),deltaOf(e=>e.bf,30),'%');
   }
-  // missed days filled with estimates count in the averages, but not as days logged
-  const wk7=entriesEst().filter(e=>within7(e.date));
+  // days filled in from an estimate count in the averages, but not as days logged
+  const wk7=S.entries.filter(e=>within7(e.date));
   const avg7=(get,f)=>{ const v=wk7.filter(e=>get(e)!=null); return {avg:v.length ? Math.round(v.reduce((a,e)=>a+get(e),0)/v.length) : null, logged:v.filter(e=>!(e.est&&e.est[f])).length, est:v.filter(e=>e.est&&e.est[f]).length}; };
   const k7=avg7(kcalOf,'kcal'), p7=avg7(protOf,'prot'), kcalAvg=k7.avg, protAvg=p7.avg;
   $("mKcal").textContent=kcalAvg!=null?kcalAvg+' kcal':'—';
@@ -300,12 +327,17 @@ export async function saveEntry(){
   const bf = manualBf!=null ? manualBf : (bfNow!=null ? bfNow : (prev.bf ?? null));
   const bfSrc = manualBf!=null ? 'manual' : (bfNow!=null ? null : (prev.bfSrc || null));
   const pick=(v,p)=>v!=null?v:(p ?? null);
+  const est={}, wasEst=f=>!!(prev.est && prev.est[f]);
+  [['fWeight',fWeight,'weight'],['fKcal',fkcal,'kcal'],['fProt',fprot,'prot']].forEach(([id,v,f])=>{
+    const d=$(id).dataset.est;
+    if(v!=null ? (d!=null && v===+d) : wasEst(f)) est[f]=true;
+  });
   const lifts=readExForm();
   Object.keys(prev.lifts||{}).forEach(k=>{ if(!exByKey(k) && !(k in lifts)) lifts[k]=prev.lifts[k]; });
   const entry=normEntry(Object.assign({}, prev, {
     date, day:$("fDay").value,
     weight:pick(fWeight,prev.weight), height, bf, bfSrc,
-    kcal:pick(fkcal,prev.kcal), prot:pick(fprot,prev.prot),
+    kcal:pick(fkcal,prev.kcal), prot:pick(fprot,prev.prot), est,
     meas, lifts
   }));
   const hasData = !!entry && (entry.fast||entry.weight!=null||entry.kcal!=null||entry.prot!=null||!!entry.mob||!!entry.cardio||!!entry.meas||Object.keys(entry.lifts).length>0);

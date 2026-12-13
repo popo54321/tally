@@ -1,6 +1,6 @@
-// Missed days: estimates for days with nothing logged (a busy event, a fortnight of travel), filled in by
-// themselves. Nothing here is stored: the estimates are worked out again from the real logs every time, so they
-// sharpen as weigh-ins and food logs come in after the stretch, and settle once two weeks have passed.
+// Missed days: estimates for days with nothing logged (a busy event, a fortnight of travel), put in one box at
+// a time from the day page's estimate buttons. A number saved from an estimate stays marked as one, so it shows
+// as an estimate and is never read as a real log.
 import { dnum } from './dates';
 import { KCAL_PER_KG, kcalOf, protOf, type Sex } from './nutrition';
 import { calRecommend, robustLine, MIN_SCATTER } from './trend';
@@ -119,101 +119,63 @@ export function fillEstimate(days: Day[], fill: { from: string; to: string }, to
   return res;
 }
 
-/** Estimated values on a logged day are marked here, so screens can show them as estimates. */
-export interface EstDay extends Day { est?: { kcal?: boolean; prot?: boolean; weight?: boolean } }
-
-/** How far back missed days are filled. */
-export const AUTO_LOOK = 365;
 /** Days with food and protein both logged needed before protein is worked out from your own share. */
 export const PROT_SHARE_MIN = 3;
 
-/** A zero that is not a fast day reads as nothing logged: nobody eats 0 kcal or weighs 0 kg by accident. */
+/**
+ * A day as the real logs have it: a zero that is not a fast day reads as nothing logged (nobody eats 0 kcal or
+ * weighs 0 kg by accident), and a number saved from an estimate does not count as logged, so estimates never
+ * feed the next estimate.
+ */
 export function realOnly(e: Day): Day {
-  const zk = e.kcal === 0 && !e.fast, zp = e.prot === 0 && !e.fast, zw = e.weight === 0;
+  const m = e.est || {};
+  const zk = (e.kcal === 0 && !e.fast) || !!m.kcal, zp = (e.prot === 0 && !e.fast) || !!m.prot, zw = e.weight === 0 || !!m.weight;
   if (!zk && !zp && !zw) return e;
   const c: Day = Object.assign({}, e);
   if (zk) delete c.kcal;
   if (zp) delete c.prot;
   if (zw) delete c.weight;
+  delete c.est;
   return c;
 }
 
-/** Runs of days with no food logged, between the first day that has some and yesterday, within AUTO_LOOK days. */
-export function foodGaps(days: Day[], today: string): { from: string; to: string }[] {
-  const now = dnum(today), logged = new Set(days.filter(e => kcalOf(e) != null).map(e => dnum(e.date)));
-  if (!logged.size) return [];
-  const first = Math.max(Math.min(...logged), now - AUTO_LOOK);
-  const out: { from: string; to: string }[] = [];
-  let t = first;
-  while (t < now) {
-    if (logged.has(t)) { t++; continue; }
-    const a = t;
-    while (t < now && !logged.has(t)) t++;
-    if (t - a <= FILL_MAX_DAYS) out.push({ from: dateOf(a), to: dateOf(t - 1) });   // longer than that is a break, not a gap
-  }
-  return out;
-}
+/** The estimate for one day: each value, or null when there is nothing near enough to go on. */
+export interface DayEstimate { kcal: number | null; prot: number | null; weight: number | null }
 
 /**
- * The days with estimates put in wherever nothing was logged, worked out again from the real logs every time:
- * - food: every run of days without food logged (up to FILL_MAX_DAYS long), from the weigh-ins around it and
- *   your usual intake, as fillEstimate says;
- * - protein: a day with food logged but no protein gets your own protein share of its calories;
- * - weight (only when 'weight' is set, for showing): drawn in a straight line between the weigh-ins either side.
- * A logged 0 that is not a fast day counts as not logged. Real logs always win. Today is left alone, since it is
- * still being logged. New day records are made for days with no record at all.
+ * Estimates for one day that was not logged, for the day page's estimate buttons.
+ * - Energy: the whole run of days around it with no food logged (up to FILL_MAX_DAYS) is read together, from your
+ *   usual intake and the weigh-ins either side, as fillEstimate says; a single forgotten day leans on your usual
+ *   intake, a fortnight away leans on the scales.
+ * - Protein: your own share of calories from protein, applied to the energy typed in for the day if there is
+ *   some, otherwise to the energy estimate.
+ * - Weight: a straight line between the weigh-ins either side, or the nearest weigh-in when there is only one side.
+ * The day's own numbers are left out, so it can be estimated again after a change.
  */
-export function withEstimates(days: Day[], today: string,
-  o: Parameters<typeof fillEstimate>[3], weight = false): EstDay[] {
-  if (!days || !days.length) return days;
-  const real = days.map(realOnly), now = dnum(today);
-  const byDate = new Map<string, Day>(days.map(e => [e.date, e]));
-  const rByDate = new Map<string, Day>(real.map(e => [e.date, e]));
-  const add = new Map<string, { kcal?: number; prot?: number; weight?: number }>();
-  const put = (d: string, f: 'kcal' | 'prot' | 'weight', v: number) => { const x = add.get(d) || {}; if (x[f] == null) x[f] = v; add.set(d, x); };
-
-  // weight between weigh-ins, for showing (first, so real weigh-ins on both sides beat the stretch's model)
-  if (weight) {
-    const w = real.filter(e => e.weight != null && dnum(e.date) >= now - AUTO_LOOK).map(e => ({ t: dnum(e.date), w: e.weight as number }));
-    for (let i = 1; i < w.length; i++) {
-      const a = w[i - 1], b = w[i];
-      if (b.t - a.t < 2 || b.t - a.t > FILL_MAX_DAYS) continue;
-      for (let t = a.t + 1; t < b.t; t++) put(dateOf(t), 'weight', Math.round((a.w + (b.w - a.w) * (t - a.t) / (b.t - a.t)) * 10) / 10);
-    }
+export function estimateDay(days: Day[], date: string, today: string,
+  o: Parameters<typeof fillEstimate>[3], known: { kcal?: number | null } = {}): DayEstimate {
+  const res: DayEstimate = { kcal: null, prot: null, weight: null };
+  const t0 = dnum(date), now = Math.max(dnum(today), t0 + 1);
+  const base = (days || []).filter(e => e.date !== date).map(realOnly);
+  const food = new Set(base.filter(e => kcalOf(e) != null).map(e => dnum(e.date)));
+  if (food.size) {
+    const first = Math.min(...food), last = Math.max(...food);
+    // the run of days with no food logged that this day sits in, up to yesterday
+    let a = t0, b = t0;
+    while (a - 1 > first && !food.has(a - 1) && b - a + 1 < FILL_MAX_DAYS) a--;
+    while (b + 1 < now && b + 1 < last && !food.has(b + 1) && b - a + 1 < FILL_MAX_DAYS) b++;
+    const r = fillEstimate(base, { from: dateOf(a), to: dateOf(b) }, today, o);
+    if (r.usual != null) res.kcal = r.kcal;
+    const near = base.filter(e => e.kcal != null && e.prot != null && (e.kcal as number) > 0 && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS);
+    const kc = known.kcal != null && known.kcal > 0 ? known.kcal : res.kcal;
+    if (near.length >= PROT_SHARE_MIN && kc != null) {
+      const share = near.reduce((s, e) => s + (e.prot as number), 0) / near.reduce((s, e) => s + (e.kcal as number), 0);
+      res.prot = Math.round(kc * share);
+    } else if (r.usual != null) res.prot = r.prot;
   }
-  // food (and the protein and weight that go with it) on days with none logged
-  for (const g of foodGaps(real, today)) {
-    const r = fillEstimate(real, g, today, o);
-    if (r.usual == null) continue;   // nothing logged near enough to go on
-    for (const [d, est] of Object.entries(r.perDay)) {
-      if (est.kcal != null) put(d, 'kcal', est.kcal);
-      if (est.prot != null) put(d, 'prot', est.prot);
-      if (est.weight != null) put(d, 'weight', est.weight);
-    }
-  }
-  // protein on days with food logged but no protein: your own share of calories from protein
-  const both = real.filter(e => e.kcal != null && e.prot != null && (e.kcal as number) > 0 && dnum(e.date) >= now - 60);
-  if (both.length >= PROT_SHARE_MIN) {
-    const share = both.reduce((s, e) => s + (e.prot as number), 0) / both.reduce((s, e) => s + (e.kcal as number), 0);
-    real.forEach(e => { if (e.kcal != null && (e.kcal as number) > 0 && e.prot == null && !e.fast && dnum(e.date) < now && dnum(e.date) >= now - AUTO_LOOK) put(e.date, 'prot', Math.round((e.kcal as number) * share)); });
-  }
-  if (!add.size) return days;
-  const out: EstDay[] = [];
-  const done = new Set<string>();
-  const build = (d: string): EstDay | null => {
-    const orig = byDate.get(d), r = rByDate.get(d), est = add.get(d);
-    if (!est) return orig || null;
-    const cur: EstDay = Object.assign({}, orig || { date: d });
-    const mark: { kcal?: boolean; prot?: boolean; weight?: boolean } = {};
-    const fast = !!(orig && orig.fast);
-    if (est.kcal != null && !fast && (!r || r.kcal == null)) { cur.kcal = est.kcal; mark.kcal = true; }
-    if (est.prot != null && !fast && (!r || r.prot == null)) { cur.prot = est.prot; mark.prot = true; }
-    if (weight && est.weight != null && (!r || r.weight == null)) { cur.weight = est.weight; mark.weight = true; }
-    if (!Object.keys(mark).length) return orig || null;
-    cur.est = mark;
-    return cur;
-  };
-  days.forEach(e => { const x = build(e.date); if (x) out.push(x); done.add(e.date); });
-  add.forEach((_, d) => { if (!done.has(d)) { const x = build(d); if (x) out.push(x); } });
-  return out.sort((x, y) => x.date.localeCompare(y.date));
+  const w = base.filter(e => e.weight != null && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS).map(e => ({ t: dnum(e.date), w: e.weight as number }));
+  const pre = w.filter(p => p.t < t0).pop(), post = w.find(p => p.t > t0);
+  const wt = pre && post ? pre.w + (post.w - pre.w) * (t0 - pre.t) / (post.t - pre.t) : pre ? pre.w : post ? post.w : null;
+  if (wt != null) res.weight = Math.round(wt * 10) / 10;
+  return res;
 }

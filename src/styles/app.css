@@ -76,6 +76,9 @@
   .calcleft.over b{color:var(--rust)}
   .addbtn{flex:0 0 auto;width:42px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);font-family:var(--font-mono);font-size:18px;line-height:1;cursor:pointer}
   .addbtn:active{background:var(--line-soft);color:var(--ink)}
+  .estbtn{font-size:16px}
+  .estbtn[hidden]{display:none}
+  input.isest{color:var(--ink-dim);font-style:italic}
   .calcsum{font-family:var(--font-mono);font-size:11px;line-height:13px;color:var(--brass);margin-top:5px;min-height:13px}
 
   .ex{margin-bottom:13px}

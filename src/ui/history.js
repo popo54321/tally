@@ -5,7 +5,7 @@ import { fmtDM } from '../core/dates';
 import { stretchByKey } from '../state/persist';
 import { t, tn } from '../i18n/index';
 import { $, esc, flash } from './dom';
-import { DAYS, dayShort, entriesEst, persist, sxIsReps } from './shared';
+import { DAYS, dayShort, persist, sxIsReps } from './shared';
 import { fillForm } from './body';
 import { fmtClock } from './rest-timer';
 import { render } from './nav';
@@ -26,8 +26,8 @@ export function drawHistory(){
     return '<span class="chk">'+n+'</span>'+(bits.length?' <span class="dash">'+bits.join(' ')+'</span>':'');
   };
   const rows=S.entries.slice(-V.histShown).reverse();
-  // estimates show in grey, marked ≈, where nothing (or a 0 that is not a fast day) was logged
-  const est=new Map(entriesEst(true).filter(e=>e.est).map(e=>[e.date,e]));
+  // numbers filled in from an estimate show in grey, marked ≈
+  const est=new Map(S.entries.filter(e=>e.est).map(e=>[e.date,e]));
   const estCell=(e,f,fmt)=>{ const x=est.get(e.date); return (x && x.est[f] && x[f]!=null) ? `<span class="est" title="${esc(t('hist.est'))}">≈${fmt(x[f])}</span>` : null; };
   body.innerHTML=rows.map(e=>{
     const d=DAYS.some(x=>x.key===e.day) ? e.day : null;

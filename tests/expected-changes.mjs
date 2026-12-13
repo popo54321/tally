@@ -7,6 +7,8 @@
 // Say why next to each one. When the baseline moves forward (after a review, and at every publish), empty this list.
 export const EXPECTED = [
   // { what: /\/workout\/\d+-cardLog$/, why: 'example: the workout card gets a new button' },
+  { what: 'text:est.*', why: '10.2: wording for the estimate buttons on the day page' },
+  { what: /\/body\/\d+-cardBody$/, why: '10.2: an estimate button beside each empty Weight, Energy and Protein box' },
 ];
 
 /** The entry that allows this difference, if any. */

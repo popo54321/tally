@@ -14,9 +14,8 @@ import { t, tf } from '../i18n/index';
 import { $, esc, flash } from './dom';
 import { dayRoutines, planItem, routineFor, saveRoutines } from '../state/routines';
 import { progNext } from '../core/progression';
-import { withEstimates } from '../core/backfill';
 
-export const APP_VERSION = '10.1';
+export const APP_VERSION = '10.2';
 export const kcalFloor = () => core.kcalFloor(S.settings.sex);
 export const kcalBand = target => core.kcalBand(target, S.settings.sex);
 export const kcalState = (avg, target) => core.kcalState(avg, target, S.settings.sex);
@@ -229,18 +228,7 @@ export const cdName = k => { const c=cardioByKey(k); return c ? c.name : prettyK
 export const measName = k => t('m.'+k).replace(/\s*\(.*\)$/,'').toLowerCase();
 export const entriesInWindow = () => core.entriesInWindow(S.entries, S.settings.calPeriod);
 export const kcalTargetFor = tdee => core.kcalTargetFor(tdee, S.settings.sex, S.settings.calRate);
-/** The logged days with missed days' estimates put in where nothing was logged (marked est); weights too only when asked, for showing. */
-/** The days with missed food, protein and (when asked, for showing) weight estimated where nothing was logged.
- *  Worked out again only when the logs, the settings or the date change. */
-let EST_MEMO = { key: '', w: false, out: null };
-export function entriesEst(weight){
-  const key = localDate()+'|'+JSON.stringify(S.settings)+'|'+S.entries.map(e=>e.date+','+e.kcal+','+e.prot+','+e.weight+','+(e.fast?1:0)).join(';');
-  if(EST_MEMO.out && EST_MEMO.key===key && EST_MEMO.w===!!weight) return EST_MEMO.out;
-  const out = withEstimates(S.entries, localDate(), S.settings, !!weight);
-  EST_MEMO = { key, w: !!weight, out };
-  return out;
-}
-export const calRecommend = () => core.calRecommend(entriesEst(), S.settings);
+export const calRecommend = () => core.calRecommend(S.entries, S.settings);
 export const bfNeeds = () => core.bfNeeds(S.settings.sex);
 export const bfNeedsText = () => { const n=bfNeeds().map(k=>t('m.'+k).toLowerCase()); return n.length>1 ? n.slice(0,-1).join(', ')+' and '+n[n.length-1] : (n[0]||''); };
 export const exportObject = P.exportObject;

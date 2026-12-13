@@ -71,13 +71,13 @@
     <div class="card col-12" id="cardBody">
       <div class="lbl" data-i18n="body.title">Body &amp; Food</div>
       <div class="form-grid">
-        <div class="field"><label data-i18n="f.weight">Weight (kg)</label><input type="number" min="0" step="0.1" inputmode="decimal" id="fWeight" placeholder="kg"></div>
+        <div class="field"><label data-i18n="f.weight">Weight (kg)</label><div class="calcfield"><input type="number" min="0" step="0.1" inputmode="decimal" id="fWeight" placeholder="kg"><button type="button" class="addbtn estbtn" id="fWeightEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button></div></div>
         <div class="field"><label data-i18n="f.height">Height (cm)</label><input type="number" min="0" step="0.1" inputmode="decimal" id="fHeight" placeholder="cm"></div>
         <div class="field"><label data-i18n="f.kcal">Energy (kcal)</label>
-          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fKcal" placeholder="kcal"><button type="button" class="addbtn" id="fKcalAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
+          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fKcal" placeholder="kcal"><button type="button" class="addbtn estbtn" id="fKcalEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button><button type="button" class="addbtn" id="fKcalAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
           <div class="calcsum" id="fKcalSum"></div><div class="calcleft" id="fKcalLeft"></div></div>
         <div class="field"><label data-i18n="f.prot">Protein (g)</label>
-          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fProt" placeholder="g"><button type="button" class="addbtn" id="fProtAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
+          <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fProt" placeholder="g"><button type="button" class="addbtn estbtn" id="fProtEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button><button type="button" class="addbtn" id="fProtAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
           <div class="calcsum" id="fProtSum"></div><div class="calcleft" id="fProtLeft"></div></div>
       </div>
       <button type="button" class="ghostbtn fastbtn" id="fastBtn" aria-pressed="false">Mark as fasting day</button>
