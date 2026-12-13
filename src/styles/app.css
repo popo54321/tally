@@ -435,6 +435,17 @@
   #rtKind{margin-bottom:8px}
   .rtrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
   .rtrow:last-child{border-bottom:none}
+  .fillrange input{width:150px}
+.rtcycrow{display:flex;gap:12px;flex-wrap:wrap}
+.rtcycrow .field{min-width:140px}
+.cycline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-dim);margin-top:6px}
+.cycline b{color:var(--ink)}
+.cycline .dl{color:var(--rust)}
+.cycline select{width:auto}
+  .fillmsg:empty{display:none}
+  .fillmsg.err{color:var(--rust)}
+  .fillrow .fillwhat{color:var(--ink)}
+  .est{font-style:italic;color:var(--txt-faint)}
   .rtnm{flex:1;min-width:0;font-size:13.5px;color:var(--ink)}
   .rtnm span{display:block;font-size:11.5px;color:var(--txt-faint);margin-top:2px}
   .rtitem{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line-soft);border-radius:8px;margin-top:6px;background:var(--panel)}

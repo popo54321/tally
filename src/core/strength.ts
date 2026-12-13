@@ -30,7 +30,7 @@ export function workSets(sets: LiftSet[] | null | undefined): { load: number; re
   return { load: top, reps: ws.filter(s => s.kg === top).map(s => s.reps) };
 }
 
-export type CoachPlan = { kind: string; load: number; targets: number[]; last: { load: number; reps: number[] } | null; run?: number; fail?: number; top?: number };
+export type CoachPlan = { kind: string; load: number; targets: number[]; last: { load: number; reps: number[] } | null; run?: number; fail?: number; top?: number; wk?: number; of?: number; half?: boolean };
 
 /**
  * What to do next time, from earlier sessions (oldest first): build reps within the range, repeat a clean

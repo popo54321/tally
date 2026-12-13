@@ -2,6 +2,8 @@
 import { MEAS } from '../data/measurements';
 import { S } from '../state/app';
 import { STORE } from '../store/kv';
+import { normFills } from '../core/backfill';
+import { saveFills } from '../state/persist';
 import { UKEY, normCardio, normCustomEx, normEntries, normExEdits, normGym, normSettings, normStretch, normTheme } from '../store/schema';
 import { V } from '../ui/view';
 import { calcCalibration } from '../core/trend';
@@ -266,6 +268,7 @@ export async function applyImport(data){
     S.routines=routinesFromBackup(data, routineNameFor); await persistPlan();
   }
   if(isObj(data.settings)){ S.settings=normSettings(data.settings); await persistSettings(); }
+  if(Array.isArray(data.fills)){ S.fills=normFills(data.fills); await saveFills(); }
   await persist();
   fillForm($("fDate").value); render();
 }

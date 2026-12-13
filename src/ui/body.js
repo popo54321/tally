@@ -10,7 +10,7 @@ import { fmtDM, fmtDMY, localDate, weekdayKey, within7 } from '../core/dates';
 import { normEntry } from '../store/schema';
 import { t, tf, tn } from '../i18n/index';
 import { $, cap, esc, flash, fmtDelta, setDot } from './dom';
-import { ACTIVITY_HELP, actHours, actName, actNote, bfNeedsText, calRecommend, dayEntry, deltaOf, effAge, kcalBand, kcalState, lastNumOf, persist, persistSettings, protAuto, protOk, protTarget, recordsNewOn } from './shared';
+import { entriesEst, ACTIVITY_HELP, actHours, actName, actNote, bfNeedsText, calRecommend, dayEntry, deltaOf, effAge, kcalBand, kcalState, lastNumOf, persist, persistSettings, protAuto, protOk, protTarget, recordsNewOn } from './shared';
 import { buildExForm, readExForm } from './workout-log';
 import { drawCardio } from './cardio';
 import { drawMob } from './mobility';
@@ -189,12 +189,13 @@ export function drawBodyStats(){
     $("bfNow").innerHTML=lbf.bf.toFixed(1)+'<small>%</small>';
     $("bfDelta").innerHTML = fmtDelta(t('stat.d7'),deltaOf(e=>e.bf,7),'%') + fmtDelta(t('stat.d30'),deltaOf(e=>e.bf,30),'%');
   }
-  const wk7=S.entries.filter(e=>within7(e.date));
-  const avg7=get=>{ const v=wk7.map(get).filter(x=>x!=null); return {avg:v.length ? Math.round(v.reduce((a,x)=>a+x,0)/v.length) : null, logged:v.length}; };
-  const k7=avg7(kcalOf), p7=avg7(protOf), kcalAvg=k7.avg, protAvg=p7.avg;
+  // missed days filled with estimates count in the averages, but not as days logged
+  const wk7=entriesEst().filter(e=>within7(e.date));
+  const avg7=(get,f)=>{ const v=wk7.filter(e=>get(e)!=null); return {avg:v.length ? Math.round(v.reduce((a,e)=>a+get(e),0)/v.length) : null, logged:v.filter(e=>!(e.est&&e.est[f])).length, est:v.filter(e=>e.est&&e.est[f]).length}; };
+  const k7=avg7(kcalOf,'kcal'), p7=avg7(protOf,'prot'), kcalAvg=k7.avg, protAvg=p7.avg;
   $("mKcal").textContent=kcalAvg!=null?kcalAvg+' kcal':'—';
   const kb=kcalBand(S.settings.kcalTarget), ks=kcalState(kcalAvg, S.settings.kcalTarget);
-  $("mKcalTarget").textContent=tf(ks==='verylow' ? 'stat.targetlow' : 'stat.targetn',{n:S.settings.kcalTarget, lo:kb.lo, hi:kb.hi, min:kb.min, logged:k7.logged});
+  $("mKcalTarget").textContent=tf(ks==='verylow' ? 'stat.targetlow' : 'stat.targetn',{n:S.settings.kcalTarget, lo:kb.lo, hi:kb.hi, min:kb.min, logged:k7.logged})+(k7.est ? ' · '+tf('fill.incl',{n:k7.est}) : '');
   const dk=$("dKcal"); if(dk){ dk.className='dot '+{ok:'ok', under:'mid', over:'bad', verylow:'bad', none:'no'}[ks]; dk.title=t('dot.kcal.'+ks); dk.setAttribute('aria-label', dk.title); }
   $("mProt").textContent=protAvg!=null?protAvg+' g':'—';
   const lp=$("lProt"); if(lp) lp.textContent=tf('stat.protavg',{target:protTarget(), ok:protOk()});

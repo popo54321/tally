@@ -3,7 +3,7 @@
 // three trend charts, which were foldable first and keep their short names.
 export const FOLD_KEYS = [
   // Body
-  'cardBody', 'stat_bw', 'bfCard', 'stat_nutr', 'chart_weight', 'chart_size', 'calib_title', 'cardProfile',
+  'cardBody', 'stat_bw', 'bfCard', 'stat_nutr', 'chart_weight', 'chart_size', 'calib_title', 'cardFill', 'cardProfile',
   // Workout
   'cardLog', 'cardPlates', 'cardMob', 'cardCardio', 'cardRoutines', 'cardColl', 'cardProg', 'str', 'sx', 'cd',
   // Guide

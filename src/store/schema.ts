@@ -24,6 +24,8 @@ export const CDKEY = 'tally:cardio:v2';
 export const GKEY = 'tally:gym:v1';
 export const BKEY = 'tally:backup:v1';
 export const UKEY = 'tally:undo:v1';
+/** Stretches of missed days filled with estimates (10.0). */
+export const FKEY = 'tally:fills:v1';
 export const ABOUT_KEY = 'tally:aboutSeen:v1';
 /** Keys left by older versions, cleared on start. */
 export const RETIRED_KEYS = ['tally:stretches:v1', 'tally:cardio:v1', 'tally:lang:v1'];

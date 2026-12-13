@@ -3,6 +3,11 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.0', date: '2026-12-13', notes: [
+    'Missed days: on the Body page, Fill missed days estimates food and protein for days you could not log (a trip, a busy week, a big event), from your weight before and after and what you usually eat. Estimates show in grey with ≈ and keep sharpening for two weeks as you log again. Anything you log yourself always wins.',
+    'Routines can use a progression method: the usual reps-then-weight, linear (same reps, weight up each time), weekly waves (fewer reps, more weight each week) or undulating (heavy, medium and light days).',
+    'Deload weeks: a routine can run for a set number of weeks, then a lighter week (about 10% lighter, half the sets), then start again. The Workout Sets card shows which week you are in, and you can set it if you are already part-way through.',
+  ] },
   { v: '9.9', date: '2026-11-24', notes: [
     'Above Save entry on the Workout Sets card: how much you have lifted today, adding up as you type each set, with something it weighs about as much as (a hippo, a few small cars…).',
     'The message after Save entry says it too.',

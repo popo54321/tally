@@ -9,7 +9,7 @@ import { t, tf, tn } from '../i18n/index';
 import { weekStart, weekState } from '../core/volume';
 import { weekTrendChange } from '../core/trend';
 import { $, esc } from './dom';
-import { DAYS, calRecommend, liftsOf, protOk, protTarget, recordsBeaten, sessionEx, sessionTarget, trained, weekVolume } from './shared';
+import { DAYS, entriesEst, calRecommend, liftsOf, protOk, protTarget, recordsBeaten, sessionEx, sessionTarget, trained, weekVolume } from './shared';
 
 export function drawReview(){
   const grid=$("revGrid"); if(!grid) return;
@@ -24,7 +24,8 @@ export function drawReview(){
     if(before.length && inWk.length && recordsBeaten(ex, recordsOf(ex,before), recordsOf(ex,inWk)).length) recs.push(ex.short||ex.name);
   });
   const wp=S.entries.filter(e=>e.weight!=null), dW=weekTrendChange(wp,start), wIn=wp.some(e=>e.date>=start);
-  const kd=wk.filter(e=>kcalOf(e)!=null), pd=wk.filter(e=>protOf(e)!=null);
+  const wkE=entriesEst().filter(e=>e.date>=start && e.date<=today), isEst=(e,f)=>!!(e.est && e.est[f]);   // missed days filled with estimates count in the averages
+  const kd=wkE.filter(e=>kcalOf(e)!=null), pd=wkE.filter(e=>protOf(e)!=null), kEst=kd.filter(e=>isEst(e,'kcal')).length, pEst=pd.filter(e=>isEst(e,'prot')).length;
   const kAvg=kd.length ? Math.round(kd.reduce((a,e)=>a+kcalOf(e),0)/kd.length) : null;
   const pAvg=pd.length ? Math.round(pd.reduce((a,e)=>a+protOf(e),0)/pd.length) : null;
   const w=weekVolume(), mv=w.vol, mute=S.settings.volMute||[], lo=S.settings.volLo, hi=S.settings.volHi;
@@ -36,8 +37,8 @@ export function drawReview(){
       cell(t('rev.sessions'), done.length+(planned?`<span>/ ${planned}</span>`:''), t(planned?'rev.planned':'rev.noplan'))
     + cell(t('rev.records'), String(recs.length), recs.length ? recs.slice(0,3).join(', ')+(recs.length>3?' …':'') : t('rev.norecs'))
     + cell(t('rev.weight'), dW==null ? '—' : fmtSigned(dW)+'<span>kg</span>', t(dW!=null ? 'rev.trendwk' : wIn ? 'rev.notrend' : 'rev.noweigh'))
-    + cell(t('rev.food'), kAvg==null ? '—' : kAvg.toLocaleString()+'<span>kcal</span>', tn('rev.kcalsub', kd.length, {target:tgt.toLocaleString()}))
-    + cell(t('rev.protein'), pAvg==null ? '—' : pAvg+'<span>g</span>', tn('rev.protsub', pd.length, {target:ptg, ok:pok}))
+    + cell(t('rev.food'), kAvg==null ? '—' : kAvg.toLocaleString()+'<span>kcal</span>', tn('rev.kcalsub', kd.length-kEst, {target:tgt.toLocaleString()})+(kEst ? ' · '+tf('fill.incl',{n:kEst}) : ''))
+    + cell(t('rev.protein'), pAvg==null ? '—' : pAvg+'<span>g</span>', tn('rev.protsub', pd.length-pEst, {target:ptg, ok:pok})+(pEst ? ' · '+tf('fill.incl',{n:pEst}) : ''))
     + cell(t('rev.muscles'), tagged ? String(cnt.ok) : '—', tagged ? tf('rev.mussub',{track:cnt.track, under:cnt.low+cnt.sofar, over:cnt.high, muted:cnt.muted}) : t('rev.nomus'));
   const gap=tagged ? MUSCLES.find(m=>w.proj[m.key]===0 && mute.indexOf(m.key)<0) : null;
   let one;

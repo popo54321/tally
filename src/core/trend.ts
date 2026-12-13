@@ -77,7 +77,9 @@ export interface Calibration { weighIns: number; kcalDays: number; spanDays: num
 export function calcCalibration(win: Day[]): Calibration {
   const wd = win.filter(e => e.weight != null).map(e => ({ t: dnum(e.date), w: e.weight as number })).sort((a, b) => a.t - b.t);
   const kdAll = win.filter(e => kcalOf(e) != null).map(e => kcalOf(e) as number);
-  const out: Calibration = { weighIns: wd.length, kcalDays: kdAll.length, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
+  // food filled in for missed days counts in the average intake, but not towards having logged enough to trust it
+  const kcalDays = win.filter(e => kcalOf(e) != null && !((e as { est?: { kcal?: boolean } }).est || {}).kcal).length;
+  const out: Calibration = { weighIns: wd.length, kcalDays, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
   if (wd.length >= 2) {
     const firstT = wd[0].t, lastT = wd[wd.length - 1].t;
     out.spanDays = lastT - firstT + 1;

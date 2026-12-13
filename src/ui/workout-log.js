@@ -1,12 +1,11 @@
 // Workout sets card: the session picker, movements and their set rows.
 import { PLAN_SETS_DEF } from '../store/schema';
 import { S } from '../state/app';
-import { coachNext } from '../core/strength';
 import { exByKey } from '../state/persist';
 import { num } from '../core/numbers';
 import { t, tf } from '../i18n/index';
 import { $, esc } from './dom';
-import { DAYS, coachLine, dayName, dayShort, exNote, lastSessionOf, liftsOf, persistPlan, plannedSets, sessionEx, sessionsBefore } from './shared';
+import { DAYS, coachFor, coachLine, dayName, dayShort, exNote, lastSessionOf, liftsOf, persistPlan, plannedSets, sessionEx } from './shared';
 import { drawGuide } from './guide';
 import { render } from './nav';
 import { startRest } from './rest-timer';
@@ -15,7 +14,7 @@ import { daySupersets, routineFor } from '../state/routines';
 export function appendExBlock(wrap, ex, dayKey){
   const rt=routineFor(dayKey,'lift',ex.key);
   const onDate=$("fDate").value, curE=S.entries.find(e=>e.date===onDate);
-  const plan=(curE && liftsOf(curE,ex.key).length) ? null : coachNext(ex, sessionsBefore(ex.key, onDate));
+  const plan=(curE && liftsOf(curE,ex.key).length) ? null : coachFor(ex, dayKey, onDate);
   const rchip=(ex.repMin!=null && ex.repMax!=null) ? `<span class="rtag">${ex.repMin}–${ex.repMax}${ex.unit==='sec'?'s':''}</span>` : '';
   const mark=rt ? `<em class="xtag pin still" title="${esc(tf('rt.fromtip',{name:rt.name}))}">${esc(rt.name)}</em>` : `<em class="xtag still">${esc(t('ex.added'))}</em>`;
   const block=document.createElement('div'); block.className='ex';
@@ -37,8 +36,10 @@ export function appendExBlock(wrap, ex, dayKey){
 export function prefillEx(ex, dayKey, cur){
   const sameDay = cur && cur.lifts && cur.lifts[ex.key];
   if(sameDay && sameDay.length){ sameDay.forEach(s=>addSetRow(ex, s.kg, s.reps)); return; }
-  const plan=coachNext(ex, sessionsBefore(ex.key, $("fDate").value));
+  const plan=coachFor(ex, dayKey, $("fDate").value);
   const want=plannedSets(dayKey, ex.key), n=want||PLAN_SETS_DEF;
+  // deload week: half the sets, rounded up
+  if(plan && plan.half){ const k=Math.ceil((want || (plan.last && plan.last.reps.length) || PLAN_SETS_DEF)/2); for(let i=0;i<k;i++) addSetRow(ex, plan.load, '', plan.targets[0]); return; }
   if(plan && (want || plan.kind==='first')){ for(let i=0;i<n;i++) addSetRow(ex, plan.load, '', plan.targets[Math.min(i, plan.targets.length-1)]); return; }
   if(plan){ plan.targets.forEach(r=>addSetRow(ex, plan.load, '', r)); return; }
   const last=lastSessionOf(ex.key, dayKey);

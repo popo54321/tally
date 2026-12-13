@@ -1,6 +1,7 @@
 // Routines in use: the weekly plan is worked out from them, older plans are turned into them, and the
 // small edits (add or remove a routine on a weekday, save one, delete one) happen here.
 import { DAY_KEYS, type DayKey } from '../core/dates';
+import { normCycle } from '../core/progression';
 import { STORE } from '../store/kv';
 import { RKEY, KINDS, MAX_ROUTINES, cleanItem, emptyRoutines, normRoutines, type Kind, type Routine, type Routines, type RItem } from '../store/routines';
 import { S } from './app';
@@ -133,7 +134,8 @@ export function putRoutine(kind: Kind, r: Routine, days: string[]): void {
   const list = S.routines[kind], i = list.findIndex(x => x.id === r.id);
   const items = r.items.map(it => cleanItem(kind, it));
   if (items.length) delete (items[items.length - 1] as RItem).link;
-  const clean = { id: r.id, name: r.name, items };
+  const clean: Routine = { id: r.id, name: r.name, items };
+  if (kind === 'lift') Object.assign(clean, normCycle(r));
   if (i >= 0) list[i] = clean; else list.push(clean);
   DAY_KEYS.forEach(d => { if (days.indexOf(d) >= 0) addToDay(kind, r.id, d); else removeFromDay(kind, r.id, d); });
 }

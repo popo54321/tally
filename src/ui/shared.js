@@ -12,9 +12,11 @@ import { localDate } from '../core/dates';
 import { muscleVolume, weekStart } from '../core/volume';
 import { t, tf } from '../i18n/index';
 import { $, esc, flash } from './dom';
-import { dayRoutines, planItem, saveRoutines } from '../state/routines';
+import { dayRoutines, planItem, routineFor, saveRoutines } from '../state/routines';
+import { progNext } from '../core/progression';
+import { withFills } from '../core/backfill';
 
-export const APP_VERSION = '9.9';
+export const APP_VERSION = '10.0';
 export const kcalFloor = () => core.kcalFloor(S.settings.sex);
 export const kcalBand = target => core.kcalBand(target, S.settings.sex);
 export const kcalState = (avg, target) => core.kcalState(avg, target, S.settings.sex);
@@ -127,6 +129,13 @@ export function lastSessionOf(key, dayKey){
 }
 export const deltaOf = (get, days) => core.deltaOf(S.entries, get, days);
 export const sessionsBefore = (key, date) => S.entries.filter(e=>e.date<date).map(e=>liftsOf(e,key)).filter(s=>s.length);
+/** The movement routine whose progression and deload cycle a movement follows: the session's own, else the first that has it. */
+export const liftRoutineOf = (key, dayKey) => (dayKey && routineFor(dayKey,'lift',key)) || S.routines.lift.find(r=>r.items.some(it=>it.k===key)) || null;
+/** Next-session advice for a movement on a date: the routine's method, or its deload week. */
+export function coachFor(ex, dayKey, date, withDay){
+  const sess=S.entries.filter(e=>(withDay ? e.date<=date : e.date<date) && liftsOf(e,ex.key).length).map(e=>({date:e.date, sets:liftsOf(e,ex.key)}));
+  return progNext(ex, sess, liftRoutineOf(ex.key, dayKey), date);
+}
 export function fmtLoad(ex, kg){
   if(ex.added) return kg>0 ? 'BW+'+kg : 'BW';
   if(ex.unit==='sec' && !kg) return '';
@@ -137,10 +146,11 @@ export function coachLine(ex, plan){
   const v={min:ex.repMin, max:ex.repMax, unit:t(sec?'sh.coach.secs':'sh.coach.reps'), step:ex.step, n:CLEAN_TO_STEP,
            inc:repInc(ex), left:Math.max(1, CLEAN_TO_STEP-(plan.run||0)), aim:plan.targets[0],
            last:plan.last ? plan.last.reps.map(r=>sec?r+'s':r).join(', ') : '',
-           top:plan.top, fail:plan.fail!=null ? fmtLoad(ex, plan.fail) : ''};
+           top:plan.top, fail:plan.fail!=null ? fmtLoad(ex, plan.fail) : '', miss:plan.fail, wk:plan.wk, of:plan.of};
   const msg = plan.kind==='reps' && sec ? tf('coach.secs', v) : tf('coach.'+plan.kind, v);
   const L = plan.kind==='first' ? '' : fmtLoad(ex, plan.load);
-  return `<b>${esc(t('coach.next'))}</b> · ${L?`<b>${esc(L)}</b> · `:''}${esc(msg)}`;
+  const W = plan.wk && plan.kind!=='deload' ? `${esc(tf('coach.wk', v))} · ` : '';
+  return `<b>${esc(t('coach.next'))}</b> · ${W}${L?`<b>${esc(L)}</b> · `:''}${esc(msg)}`;
 }
 export function recordsLine(ex, r){
   const b=[];
@@ -219,7 +229,9 @@ export const cdName = k => { const c=cardioByKey(k); return c ? c.name : prettyK
 export const measName = k => t('m.'+k).replace(/\s*\(.*\)$/,'').toLowerCase();
 export const entriesInWindow = () => core.entriesInWindow(S.entries, S.settings.calPeriod);
 export const kcalTargetFor = tdee => core.kcalTargetFor(tdee, S.settings.sex, S.settings.calRate);
-export const calRecommend = () => core.calRecommend(S.entries, S.settings);
+/** The logged days with missed days' estimates put in where nothing was logged (marked est); weights too only when asked, for showing. */
+export const entriesEst = weight => withFills(S.entries, S.fills, localDate(), S.settings, !!weight);
+export const calRecommend = () => core.calRecommend(entriesEst(), S.settings);
 export const bfNeeds = () => core.bfNeeds(S.settings.sex);
 export const bfNeedsText = () => { const n=bfNeeds().map(k=>t('m.'+k).toLowerCase()); return n.length>1 ? n.slice(0,-1).join(', ')+' and '+n[n.length-1] : (n[0]||''); };
 export const exportObject = P.exportObject;

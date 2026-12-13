@@ -3,10 +3,11 @@
 import { localDate, validDate } from '../core/dates';
 import { STORE } from '../store/kv';
 import { DaysStore } from '../store/days';
-import { SKEY, XKEY, PKEY, SXKEY, EKEY, TKEY, CDKEY, GKEY, BKEY, UKEY, RETIRED_KEYS, KNOWN_SETTINGS, CX_KEY,
+import { SKEY, XKEY, PKEY, FKEY, SXKEY, EKEY, TKEY, CDKEY, GKEY, BKEY, UKEY, RETIRED_KEYS, KNOWN_SETTINGS, CX_KEY,
   normEntries, normSettings, normTheme, normCustomEx, normExEdits, normCardio, normStretch, normPlan, normPlanSets,
   normDayLists, everyDay, normGym } from '../store/schema';
 import { S, type Move, type Stretch, type Cardio } from './app';
+import { normFills } from '../core/backfill';
 
 // ---- lookups the rest of the app uses ----
 export function rebuildCatalogue(): void {
@@ -147,6 +148,16 @@ export async function saveCardio(): Promise<boolean> {
   catch (e) { console.error('cardio list save failed', e); return false; }
 }
 
+// ---- missed days filled with estimates ----
+export async function loadFills(): Promise<void> {
+  try { const v = await STORE.get(FKEY); S.fills = v ? normFills(JSON.parse(v)) : []; }
+  catch (e) { console.error('fills read failed', e); S.fills = []; }
+}
+export async function saveFills(): Promise<boolean> {
+  try { await STORE.set(FKEY, JSON.stringify(S.fills)); return true; }
+  catch (e) { console.error('fills save failed', e); return false; }
+}
+
 // ---- gym, theme ----
 export async function loadGym(): Promise<void> {
   try { const v = await STORE.get(GKEY); S.gym = normGym(v != null ? JSON.parse(v) : null); }
@@ -192,7 +203,7 @@ export async function savePlan(): Promise<boolean> {
 export function exportObject(extra?: Record<string, unknown>) {
   return Object.assign({ app: 'tally', version: 4, exportedAt: new Date().toISOString(),
     entries: S.entries, settings: S.settings, exercises: S.customEx, plan: planObject(), routines: S.routines, stretches: S.stretches, exEdits: S.exEdits, cardio: S.cardios,
-    theme: S.theme, gym: S.gym }, extra || {});
+    theme: S.theme, gym: S.gym, fills: S.fills }, extra || {});
 }
 export async function loadBackupDate(): Promise<void> {
   try { const v = await STORE.get(BKEY); S.lastBackup = (typeof v === 'string' && validDate(v)) ? v : null; } catch (e) { S.lastBackup = null; }

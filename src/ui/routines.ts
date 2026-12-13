@@ -1,7 +1,8 @@
 // Routines card (Workout page): named routines of movements, of stretches, or of cardio, each kind on its
 // own tab. A routine is put on weekdays; every routine on a weekday shows up together in that day's log.
 // Also the "Routines" row on the Workout sets card: what the selected session has, add or take off one.
-import { DAY_KEYS } from '../core/dates';
+import { DAY_KEYS, localDate } from '../core/dates';
+import { PROG_METHODS, CYCLE_MAX, cycleWeek, startFor, type ProgMethod } from '../core/progression';
 import { S } from '../state/app';
 import { exByKey, stretchByKey, cardioByKey, activeStretches, activeCardio } from '../state/persist';
 import { ITEM_FIELDS, KINDS, NAME_MAX, MAX_ITEMS, type Kind, type Routine, type RItem } from '../store/routines';
@@ -15,7 +16,7 @@ import { buildExForm } from './workout-log';
 import { drawMob } from './mobility';
 import { drawCardio } from './cardio';
 
-type Draft = { kind: Kind; id: string; name: string; items: RItem[]; days: Set<string>; isNew: boolean };
+type Draft = { kind: Kind; id: string; name: string; items: RItem[]; days: Set<string>; isNew: boolean; prog: ProgMethod; weeks: number; wk: number };
 let kind: Kind = 'lift';
 let draft: Draft | null = null;
 let delArmed = false, delTimer: ReturnType<typeof setTimeout> | null = null;
@@ -55,8 +56,10 @@ export function drawRoutines(): void {
 function openForm(k: Kind, id: string | null): void {
   const r = id ? routineById(k, id) : null;
   kind = k;
-  draft = r ? { kind: k, id: r.id, name: r.name, items: JSON.parse(JSON.stringify(r.items)), days: new Set(routineDays(k, r.id)), isNew: false }
-    : { kind: k, id: newRoutineId(), name: '', items: [], days: new Set(), isNew: true };
+  const cw = r ? cycleWeek(r, localDate()) : null;
+  draft = r ? { kind: k, id: r.id, name: r.name, items: JSON.parse(JSON.stringify(r.items)), days: new Set(routineDays(k, r.id)), isNew: false,
+      prog: r.prog || 'double', weeks: r.weeks || 0, wk: cw ? cw.week : 1 }
+    : { kind: k, id: newRoutineId(), name: '', items: [], days: new Set(), isNew: true, prog: 'double', weeks: 0, wk: 1 };
   resetDel(); msg(''); addOpen = !r;
   el<HTMLInputElement>('rtName').value = draft.name;
   el<HTMLInputElement>('rtSearch').value = '';
@@ -116,6 +119,21 @@ function drawForm(): void {
   if (addOpen) drawAdd();
   el('rtDays').innerHTML = DAY_KEYS.map(k => `<button type="button" class="mchip${d.days.has(k) ? ' on' : ''}" data-d="${k}" aria-pressed="${d.days.has(k)}">${esc(dayShort(k))}</button>`).join('');
   el('rtDays').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { const k = b.dataset.d!; if (d.days.has(k)) d.days.delete(k); else d.days.add(k); drawForm(); });
+  drawProgForm();
+}
+/** Progression method and deload cycle: movement routines only. */
+function drawProgForm(): void {
+  const d = draft!, box = el('rtProg');
+  box.style.display = d.kind === 'lift' ? '' : 'none';
+  if (d.kind !== 'lift') return;
+  const opt = (v: string | number, label: string, on: boolean) => `<option value="${v}"${on ? ' selected' : ''}>${esc(label)}</option>`;
+  el('rtMethod').innerHTML = PROG_METHODS.map(m => opt(m, t('prog.m.' + m), d.prog === m)).join('');
+  el('rtMethodNote').textContent = t('prog.m.' + d.prog + '.note') + (d.prog === 'wave' && !d.weeks ? ' ' + t('prog.m.wave.need') : '');
+  el('rtWeeks').innerHTML = opt(0, t('rt.cyc.off'), !d.weeks) + Array.from({ length: CYCLE_MAX }, (_, i) => opt(i + 1, tn('rt.cyc.after', i + 1), d.weeks === i + 1)).join('');
+  el('rtWkBox').style.display = d.weeks ? '' : 'none';
+  if (d.wk > d.weeks + 1) d.wk = 1;
+  el('rtWeekNow').innerHTML = Array.from({ length: d.weeks + 1 }, (_, i) => opt(i + 1, i === d.weeks ? tf('rt.cyc.wkdl', { n: i + 1 }) : String(i + 1), d.wk === i + 1)).join('');
+  el('rtCycNote').textContent = d.weeks ? tf('rt.cyc.note', { n: d.weeks, dl: d.weeks + 1 }) : t('rt.cyc.offnote');
 }
 function drawAdd(): void {
   const d = draft!, q = el<HTMLInputElement>('rtSearch').value.trim().toLowerCase(), have = new Set(d.items.map(it => it.k));
@@ -139,7 +157,8 @@ async function save(): Promise<void> {
   if (!d.items.length) { msg(t('rt.needitems'), true); return; }
   const clash = S.routines[d.kind].find(r => r.id !== d.id && sameName(r.name, name));
   if (clash) { msg(tf('rt.clash', { name }), true); return; }
-  putRoutine(d.kind, { id: d.id, name, items: d.items }, [...d.days]);
+  const cyc = d.kind === 'lift' ? { prog: d.prog, weeks: d.weeks || undefined, start: d.weeks ? startFor(localDate(), d.wk) : undefined } : {};
+  putRoutine(d.kind, { id: d.id, name, items: d.items, ...cyc }, [...d.days]);
   const ok = await saveRoutines();
   if (!ok) { msg(t('msg.savefail'), true); return; }
   draft = null; resetDel(); msg('');
@@ -175,6 +194,7 @@ export function drawDayRoutines(): void {
   el('dayRtList').innerHTML = (on.length ? on.map(({ k, r }) => `<span class="rtchip">${esc(r.name)}${tag(k)}<button type="button" data-rk="${k}" data-rid="${esc(r.id)}" aria-label="${esc(tf('rt.takeoff', { name: r.name, day: dayName(day) }))}">✕</button></span>`).join('')
     : `<span class="rtnone">${esc(tf('rt.dayempty', { day: dayName(day) }))}</span>`);
   el('dayRtList').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { void takeOff(b.dataset.rk as Kind, b.dataset.rid!, day); });
+  drawDayCycles(day);
   el('dayRtAdd').textContent = t(dayAddOpen ? 'rt.adddone' : 'rt.addtoday');
   el('dayRtAdd').setAttribute('aria-expanded', String(dayAddOpen));
   const pick = el('dayRtPick'); pick.style.display = dayAddOpen ? '' : 'none';
@@ -184,6 +204,26 @@ export function drawDayRoutines(): void {
       + g.list.map(r => `<button type="button" class="mchip" data-rk="${g.k}" data-rid="${esc(r.id)}">+ ${esc(r.name)}</button>`).join('') + '</div>').join('')
     : `<div class="sxnote">${esc(t(KINDS.some(k => S.routines[k].length) ? 'rt.allon' : 'rt.none'))}</div>`;
   pick.querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { void putOn(b.dataset.rk as Kind, b.dataset.rid!, day); });
+}
+/** Where each of the day's movement routines with a deload cycle is, on the date being logged, with a way to set it. */
+function drawDayCycles(day: string): void {
+  const box = $('dayRtCyc'); if (!box) return;
+  const date = el<HTMLInputElement>('fDate').value || localDate();
+  box.innerHTML = dayRoutines(day, 'lift').map(r => {
+    const cw = cycleWeek(r, date); if (!cw) return '';
+    const opts = Array.from({ length: cw.of }, (_, i) => `<option value="${i + 1}"${i + 1 === cw.week ? ' selected' : ''}>${esc(i + 1 === cw.of ? tf('rt.cyc.wkdl', { n: i + 1 }) : tf('rt.cyc.wk', { n: i + 1 }))}</option>`).join('');
+    return `<div class="cycline"><span><b>${esc(r.name)}</b> · ${esc(tf('rt.cyc.line', { wk: cw.week, of: cw.of }))}${cw.deload ? ` · <span class="dl">${esc(t('rt.cyc.deload'))}</span>` : ''}</span>`
+      + `<select data-cyc="${esc(r.id)}" aria-label="${esc(tf('rt.cyc.set', { name: r.name }))}">${opts}</select></div>`;
+  }).join('');
+}
+/** Sets which week of its cycle a routine is in on the date being logged (for people already part-way through). */
+async function setWeek(id: string, week: number): Promise<void> {
+  const r = routineById('lift', id); if (!r || !r.weeks) return;
+  const date = el<HTMLInputElement>('fDate').value || localDate();
+  r.start = startFor(date, week);
+  if (!(await saveRoutines())) { flash(t('msg.savefail')); return; }
+  refreshLog(); render();
+  flash(tf('rt.cyc.saved', { name: r.name, wk: week }));
 }
 async function putOn(k: Kind, id: string, day: string): Promise<void> {
   const r = routineById(k, id); if (!r) return;
@@ -207,6 +247,10 @@ export function initRoutines(): void {
   el('rtName').oninput = () => { if (draft) draft.name = el<HTMLInputElement>('rtName').value; };
   el('rtAddBtn').onclick = () => { addOpen = !addOpen; drawForm(); if (addOpen) el('rtSearch').focus(); };
   el('rtSearch').oninput = drawAdd;
+  el<HTMLSelectElement>('rtMethod').onchange = () => { if (draft) { draft.prog = el<HTMLSelectElement>('rtMethod').value as ProgMethod; drawProgForm(); } };
+  el<HTMLSelectElement>('rtWeeks').onchange = () => { if (draft) { draft.weeks = +el<HTMLSelectElement>('rtWeeks').value || 0; drawProgForm(); } };
+  el<HTMLSelectElement>('rtWeekNow').onchange = () => { if (draft) draft.wk = +el<HTMLSelectElement>('rtWeekNow').value || 1; };
+  el('dayRtCyc').onchange = ev => { const s = (ev.target as HTMLElement).closest<HTMLSelectElement>('select[data-cyc]'); if (s) void setWeek(s.dataset.cyc!, +s.value); };
   el('dayRtAdd').onclick = () => { dayAddOpen = !dayAddOpen; drawDayRoutines(); };
   el('dayRtManage').onclick = () => { const c = $('cardRoutines'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 }

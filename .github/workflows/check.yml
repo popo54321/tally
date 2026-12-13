@@ -38,6 +38,10 @@ jobs:
 
       - name: Maintenance estimate against simulated people with known maintenance
         run: node tests/estimate.mjs
+      - name: Missed-day estimates against simulated people with known intake
+        run: node tests/backfill.mjs
+      - name: Progression methods and deload weeks
+        run: node tests/progression.mjs
 
       - name: Storage (update from 8.1 data, saving, packing, going back a version, crash, damage)
         run: node tests/storage.mjs

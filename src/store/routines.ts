@@ -2,6 +2,7 @@
 // weekdays each one is on. Stored under its own key; the weekly plan that older versions read
 // (tally:plan:v1) is worked out from these and still written alongside.
 import { DAY_KEYS } from '../core/dates';
+import { normCycle, type Cycle } from '../core/progression';
 
 export const RKEY = 'tally:routines:v1';
 export type Kind = 'lift' | 'sx' | 'cd';
@@ -26,7 +27,8 @@ export function cleanItem(kind: Kind, it: Any): RItem {
   if (kind === 'lift' && it.link === true) o.link = true;
   return o;
 }
-export interface Routine { id: string; name: string; items: RItem[] }
+/** Movement routines can also carry a progression method and a deload cycle (see core/progression). */
+export interface Routine extends Cycle { id: string; name: string; items: RItem[] }
 export type Week = Record<string, string[]>;
 export interface Routines { lift: Routine[]; sx: Routine[]; cd: Routine[]; week: Record<Kind, Week>; plan?: string }
 
@@ -52,7 +54,9 @@ export function normRoutines(x: Any, exists: Record<Kind, (k: string) => unknown
       });
       if (items.length) delete items[items.length - 1].link;   // the last one has nothing to link to
       ids.add(r.id);
-      out[kind].push({ id: r.id, name: String(r.name == null ? '' : r.name).trim().slice(0, NAME_MAX) || 'Routine', items });
+      const rt: Routine = { id: r.id, name: String(r.name == null ? '' : r.name).trim().slice(0, NAME_MAX) || 'Routine', items };
+      if (kind === 'lift') Object.assign(rt, normCycle(r));
+      out[kind].push(rt);
     }
     const mine = new Set(out[kind].map(r => r.id)), wk = x.week && x.week[kind];
     if (wk && typeof wk === 'object') DAY_KEYS.forEach(d => {

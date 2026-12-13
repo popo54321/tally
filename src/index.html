@@ -171,6 +171,19 @@
       <div class="sxnote protown" data-i18n="calib.ownnote">The recommended number comes from your own logs, but the method behind it is a general one that suits most people, not worked out for you. If you have your own target, from a coach, a dietitian, a doctor, or one you know works for you, set it here and the app uses yours instead.</div>
     </div>
 
+    <div class="card col-12" id="cardFill">
+      <div class="lbl" data-i18n-html="fill.title">Missed Days <span class="sub-note">· estimates for days you could not log, from the days either side</span></div>
+      <div class="sxnote" data-i18n="fill.intro">A busy day, or two weeks away? Pick the days you could not log, and Tally fills in energy, protein and weight from your usual intake and how your weight moved across them. Anything you did log stays as you logged it.</div>
+      <div class="fillrange manual-target">
+        <label for="fillFrom" data-i18n="fill.from">From</label><input type="date" id="fillFrom">
+        <label for="fillTo" data-i18n="fill.to">To</label><input type="date" id="fillTo">
+        <button type="button" class="mt-set" id="fillGo" data-i18n="fill.go">Fill these days</button>
+      </div>
+      <div class="sxnote fillmsg" id="fillMsg"></div>
+      <div id="fillList"></div>
+      <div class="sxnote" data-i18n="fill.note">The estimates sharpen as you log the two weeks after, then settle. They count in your averages and your maintenance estimate, but not as days you logged.</div>
+    </div>
+
     <div class="card col-12" id="cardProfile">
       <div class="lbl" data-i18n-html="prof.title">Profile &amp; Protein <span class="sub-note">· body-fat formula and daily protein</span></div>
       <div class="calib-controls">
@@ -208,7 +221,7 @@
       <div class="field"><label data-i18n="log.session">Session</label><select id="fDay" class="daysel"></select></div>
       <div class="dayrt" id="dayRt"><div class="dayrthead"><span class="ctl-lbl" data-i18n="rt.dayhead">Routines</span><span id="dayRtList"></span></div>
         <div class="dayrtbtns"><button type="button" class="ghostbtn" id="dayRtAdd" aria-expanded="false">Add a routine…</button><button type="button" class="ghostbtn" id="dayRtManage" data-i18n="rt.manage">Make or edit routines</button></div>
-        <div id="dayRtPick" style="display:none"></div></div>
+        <div id="dayRtPick" style="display:none"></div><div id="dayRtCyc"></div></div>
       <div class="copyrow"><button type="button" class="ghostbtn" id="copyDayBtn" data-i18n="copy.btn">Copy this day to…</button></div>
       <div class="restctl">
         <div class="seg" id="segRest">
@@ -282,6 +295,9 @@
           <button type="button" class="ghostbtn" id="rtAddBtn"></button>
           <div id="rtAddBox" style="display:none"><input type="text" class="sh-search" id="rtSearch" autocomplete="off" data-i18n-ph="rt.search" placeholder="Search"><div class="muschips" id="rtPool"></div></div>
           <div class="ctl-lbl rtdayslbl" data-i18n="rt.days">On these weekdays</div><div class="muschips" id="rtDays"></div>
+          <div id="rtProg"><div class="field"><label for="rtMethod" data-i18n="rt.prog">Progression</label><select id="rtMethod"></select></div><div class="sxnote" id="rtMethodNote"></div>
+            <div class="rtcycrow"><div class="field"><label for="rtWeeks" data-i18n="rt.cyc">Deload week</label><select id="rtWeeks"></select></div><div class="field" id="rtWkBox"><label for="rtWeekNow" data-i18n="rt.cyc.now">This week is week</label><select id="rtWeekNow"></select></div></div>
+            <div class="sxnote" id="rtCycNote"></div></div>
           <div class="sxnote" id="rtMsg"></div>
           <div class="sh-foot"><button type="button" id="rtCancel" data-i18n="btn.cancel">Cancel</button><button type="button" id="rtDelete" data-i18n="btn.remove">Remove</button><button type="button" class="prim" id="rtSave" data-i18n="btn.saveshort">Save</button></div>
         </div>
