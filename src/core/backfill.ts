@@ -119,9 +119,6 @@ export function fillEstimate(days: Day[], fill: { from: string; to: string }, to
   return res;
 }
 
-/** Days with food and protein both logged needed before protein is worked out from your own share. */
-export const PROT_SHARE_MIN = 3;
-
 /**
  * A day as the real logs have it: a zero that is not a fast day reads as nothing logged (nobody eats 0 kcal or
  * weighs 0 kg by accident), and a number saved from an estimate does not count as logged, so estimates never
@@ -147,13 +144,13 @@ export interface DayEstimate { kcal: number | null; prot: number | null; weight:
  * - Energy: the whole run of days around it with no food logged (up to FILL_MAX_DAYS) is read together, from your
  *   usual intake and the weigh-ins either side, as fillEstimate says; a single forgotten day leans on your usual
  *   intake, a fortnight away leans on the scales.
- * - Protein: your own share of calories from protein, applied to the energy typed in for the day if there is
- *   some, otherwise to the energy estimate.
+ * - Protein: your usual daily protein on the days logged around it (not scaled with the energy, since a big
+ *   eating day is mostly extra carbs and fat).
  * - Weight: a straight line between the weigh-ins either side, or the nearest weigh-in when there is only one side.
  * The day's own numbers are left out, so it can be estimated again after a change.
  */
 export function estimateDay(days: Day[], date: string, today: string,
-  o: Parameters<typeof fillEstimate>[3], known: { kcal?: number | null } = {}): DayEstimate {
+  o: Parameters<typeof fillEstimate>[3]): DayEstimate {
   const res: DayEstimate = { kcal: null, prot: null, weight: null };
   const t0 = dnum(date), now = Math.max(dnum(today), t0 + 1);
   const base = (days || []).filter(e => e.date !== date).map(realOnly);
@@ -166,12 +163,10 @@ export function estimateDay(days: Day[], date: string, today: string,
     while (b + 1 < now && b + 1 < last && !food.has(b + 1) && b - a + 1 < FILL_MAX_DAYS) b++;
     const r = fillEstimate(base, { from: dateOf(a), to: dateOf(b) }, today, o);
     if (r.usual != null) res.kcal = r.kcal;
-    const near = base.filter(e => e.kcal != null && e.prot != null && (e.kcal as number) > 0 && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS);
-    const kc = known.kcal != null && known.kcal > 0 ? known.kcal : res.kcal;
-    if (near.length >= PROT_SHARE_MIN && kc != null) {
-      const share = near.reduce((s, e) => s + (e.prot as number), 0) / near.reduce((s, e) => s + (e.kcal as number), 0);
-      res.prot = Math.round(kc * share);
-    } else if (r.usual != null) res.prot = r.prot;
+    // protein: your usual daily amount on the days logged around the run (a big eating day is mostly extra
+    // carbs and fat, so protein is not scaled up with the energy)
+    const pNear = base.filter(e => { const t = dnum(e.date); return t >= a - FILL_BEFORE && t <= Math.min(b + FILL_AFTER, now - 1) && e.prot != null && (e.prot as number) > 0; });
+    if (pNear.length) res.prot = Math.round(mean(pNear.map(e => e.prot as number)));
   }
   const w = base.filter(e => e.weight != null && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS).map(e => ({ t: dnum(e.date), w: e.weight as number }));
   const pre = w.filter(p => p.t < t0).pop(), post = w.find(p => p.t > t0);

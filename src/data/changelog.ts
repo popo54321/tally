@@ -3,6 +3,9 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.2.1', date: '2026-12-13', notes: [
+    'The ≈ button on Protein now puts in your usual daily protein from the days you logged around it. It no longer scales up with a big eating day, which is mostly extra carbs and fat.',
+  ] },
   { v: '10.2', date: '2026-12-13', notes: [
     'Missed days are filled one box at a time now, and only when you ask: on the Body page, an empty Weight, Energy or Protein box has a ≈ button beside it. Tap it and Tally puts in an estimate for that day from your logs around it, then save as usual.',
     'Energy is read from your weight either side and what you usually eat, so a day in the middle of a trip reads the whole trip. Protein follows your own share of calories from protein, and weight is drawn between your weigh-ins.',

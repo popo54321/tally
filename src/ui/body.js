@@ -58,8 +58,7 @@ export function drawEstBtns(){
 export function estimateInto(id){
   const date=$("fDate").value, f=(EST_F.find(x=>x[0]===id)||[])[1];
   if(!date || !f) return;
-  const kcalNow = f==='prot' ? calcVal($("fKcal").value) : null;
-  const r=estimateDay(S.entries, date, localDate(), S.settings, {kcal:kcalNow});
+  const r=estimateDay(S.entries, date, localDate(), S.settings);
   if(r[f]==null){ flash(t('est.none'),true); return; }
   const inp=$(id);
   inp.value=String(r[f]); inp.dataset.est=String(r[f]);

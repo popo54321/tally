@@ -118,9 +118,9 @@ function person({ pre = 35, gap = 14, post = 14, extra = 500, weighEvery = 1 }) 
   const today = '2026-03-11', est = d => C.estimateDay(days, d, today, SET);
   const e4 = est('2026-03-04');
   ok(e4.kcal > 1500 && e4.kcal < 2600, `a forgotten day gets your usual intake (${e4.kcal} kcal)`);
-  ok(Math.abs(e4.prot - Math.round(e4.kcal * 420 / 6000)) <= 1, `protein from your own share (${e4.prot} g)`);
+  ok(e4.prot === 140, `protein is your usual daily amount (${e4.prot} g)`);
   ok(e4.weight > 80 && e4.weight < 80.6, `weight drawn between the weigh-ins either side (${e4.weight} kg)`);
-  ok(C.estimateDay(days, '2026-03-06', today, SET, { kcal: 2400 }).prot === Math.round(2400 * 420 / 6000), 'with the energy typed in, protein follows it');
+  ok(C.estimateDay(days.concat([D('2026-03-09', { kcal: 6000 })]), '2026-03-06', today, SET).prot === 140, 'protein does not jump with a big eating day nearby');
   ok(est('2026-03-07').kcal != null, 'a day with no record at all can be estimated');
   ok(est('2026-03-10').weight === 80.6, 'after the last weigh-in, the last weigh-in');
   ok(est('2026-02-27').weight === 80 && est('2026-02-27').kcal > 1500, 'before the first log: the days after it, and the first weigh-in');

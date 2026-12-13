@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-ruY7KDyiPzfLTHES8woqI51MByztWAPxKxFn8qmmdv8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-aLuVrTcm9yha362AU/8B8+ZDtfc9XNmNyzZqVUN4E5k='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6014,7 +6014,6 @@
     }
     return res;
   }
-  var PROT_SHARE_MIN = 3;
   function realOnly(e) {
     const m = e.est || {};
     const zk = e.kcal === 0 && !e.fast || !!m.kcal, zp = e.prot === 0 && !e.fast || !!m.prot, zw = e.weight === 0 || !!m.weight;
@@ -6026,7 +6025,7 @@
     delete c.est;
     return c;
   }
-  function estimateDay(days, date, today, o, known = {}) {
+  function estimateDay(days, date, today, o) {
     const res = { kcal: null, prot: null, weight: null };
     const t0 = dnum(date), now = Math.max(dnum(today), t0 + 1);
     const base = (days || []).filter((e) => e.date !== date).map(realOnly);
@@ -6038,12 +6037,11 @@
       while (b + 1 < now && b + 1 < last && !food.has(b + 1) && b - a + 1 < FILL_MAX_DAYS) b++;
       const r = fillEstimate(base, { from: dateOf(a), to: dateOf(b) }, today, o);
       if (r.usual != null) res.kcal = r.kcal;
-      const near = base.filter((e) => e.kcal != null && e.prot != null && e.kcal > 0 && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS);
-      const kc = known.kcal != null && known.kcal > 0 ? known.kcal : res.kcal;
-      if (near.length >= PROT_SHARE_MIN && kc != null) {
-        const share = near.reduce((s, e) => s + e.prot, 0) / near.reduce((s, e) => s + e.kcal, 0);
-        res.prot = Math.round(kc * share);
-      } else if (r.usual != null) res.prot = r.prot;
+      const pNear = base.filter((e) => {
+        const t2 = dnum(e.date);
+        return t2 >= a - FILL_BEFORE && t2 <= Math.min(b + FILL_AFTER, now - 1) && e.prot != null && e.prot > 0;
+      });
+      if (pNear.length) res.prot = Math.round(mean(pNear.map((e) => e.prot)));
     }
     const w = base.filter((e) => e.weight != null && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS).map((e) => ({ t: dnum(e.date), w: e.weight }));
     const pre = w.filter((p) => p.t < t0).pop(), post = w.find((p) => p.t > t0);
@@ -6299,7 +6297,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.2";
+  var APP_VERSION = "10.2.1";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -9798,8 +9796,7 @@
   function estimateInto(id) {
     const date = $("fDate").value, f = (EST_F.find((x) => x[0] === id) || [])[1];
     if (!date || !f) return;
-    const kcalNow = f === "prot" ? calcVal($("fKcal").value) : null;
-    const r = estimateDay(S.entries, date, localDate(), S.settings, { kcal: kcalNow });
+    const r = estimateDay(S.entries, date, localDate(), S.settings);
     if (r[f] == null) {
       flash(t("est.none"), true);
       return;
@@ -11265,6 +11262,9 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.2.1", date: "2026-12-13", notes: [
+      "The ≈ button on Protein now puts in your usual daily protein from the days you logged around it. It no longer scales up with a big eating day, which is mostly extra carbs and fat."
+    ] },
     { v: "10.2", date: "2026-12-13", notes: [
       "Missed days are filled one box at a time now, and only when you ask: on the Body page, an empty Weight, Energy or Protein box has a ≈ button beside it. Tap it and Tally puts in an estimate for that day from your logs around it, then save as usual.",
       "Energy is read from your weight either side and what you usually eat, so a day in the middle of a trip reads the whole trip. Protein follows your own share of calories from protein, and weight is drawn between your weigh-ins.",
