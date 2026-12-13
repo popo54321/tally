@@ -82,7 +82,7 @@ try {
   ok(await shown(p) && await p.textContent('#clTitle') === 'What’s new since Tally 9.7', 'then What’s new');
   await o.ctx.close();
   // going back to an older version: nothing
-  o = await openApp(browser, url, 'new', { store: { ...fixture('full-male'), ...SEEN, 'tally:seenVersion:v1': '10.0' } }); p = o.page;
+  o = await openApp(browser, url, 'new', { store: { ...fixture('full-male'), ...SEEN, 'tally:seenVersion:v1': '99.0' } }); p = o.page;
   await p.waitForTimeout(300);
   ok(!(await shown(p)) && await p.evaluate(() => localStorage.getItem('tally:seenVersion:v1')) === V, 'opened after a newer version: no notes');
   await o.ctx.close();
