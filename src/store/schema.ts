@@ -25,10 +25,9 @@ export const GKEY = 'tally:gym:v1';
 export const BKEY = 'tally:backup:v1';
 export const UKEY = 'tally:undo:v1';
 /** Stretches of missed days filled with estimates (10.0). */
-export const FKEY = 'tally:fills:v1';
 export const ABOUT_KEY = 'tally:aboutSeen:v1';
 /** Keys left by older versions, cleared on start. */
-export const RETIRED_KEYS = ['tally:stretches:v1', 'tally:cardio:v1', 'tally:lang:v1'];
+export const RETIRED_KEYS = ['tally:stretches:v1', 'tally:cardio:v1', 'tally:lang:v1', 'tally:fills:v1'];   // fills: 10.0 only, before missed days filled themselves
 
 export const SAFE_KEY = /^[A-Za-z0-9_-]{1,64}$/;
 export const CX_KEY = /^(cx_)?[a-z][a-z0-9_]{0,31}$/;

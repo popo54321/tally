@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-BmuUMxOuwEMwr/b2YeTWbJAb93QF95eaTxvrlQJOUew='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-nCeWmRCGld6EjnDr371FSEqMMnWe0mO3ygWCu5FZGsA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -465,17 +465,13 @@
   #rtKind{margin-bottom:8px}
   .rtrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
   .rtrow:last-child{border-bottom:none}
-  .fillrange input{width:150px}
-.rtcycrow{display:flex;gap:12px;flex-wrap:wrap}
+  .rtcycrow{display:flex;gap:12px;flex-wrap:wrap}
 .rtcycrow .field{min-width:140px}
 .cycline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-dim);margin-top:6px}
 .cycline b{color:var(--ink)}
 .cycline .dl{color:var(--rust)}
 .cycline select{width:auto}
-  .fillmsg:empty{display:none}
-  .fillmsg.err{color:var(--rust)}
-  .fillrow .fillwhat{color:var(--ink)}
-  .est{font-style:italic;color:var(--txt-faint)}
+        .est{font-style:italic;color:var(--txt-faint)}
   .rtnm{flex:1;min-width:0;font-size:13.5px;color:var(--ink)}
   .rtnm span{display:block;font-size:11.5px;color:var(--txt-faint);margin-top:2px}
   .rtitem{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line-soft);border-radius:8px;margin-top:6px;background:var(--panel)}
@@ -816,19 +812,6 @@
         <span class="mt-current" id="mtCurrent"></span>
       </div>
       <div class="sxnote protown" data-i18n="calib.ownnote">The recommended number comes from your own logs, but the method behind it is a general one that suits most people, not worked out for you. If you have your own target, from a coach, a dietitian, a doctor, or one you know works for you, set it here and the app uses yours instead.</div>
-    </div>
-
-    <div class="card col-12" id="cardFill">
-      <div class="lbl" data-i18n-html="fill.title">Missed Days <span class="sub-note">· estimates for days you could not log, from the days either side</span></div>
-      <div class="sxnote" data-i18n="fill.intro">A busy day, or two weeks away? Pick the days you could not log, and Tally fills in energy, protein and weight from your usual intake and how your weight moved across them. Anything you did log stays as you logged it.</div>
-      <div class="fillrange manual-target">
-        <label for="fillFrom" data-i18n="fill.from">From</label><input type="date" id="fillFrom">
-        <label for="fillTo" data-i18n="fill.to">To</label><input type="date" id="fillTo">
-        <button type="button" class="mt-set" id="fillGo" data-i18n="fill.go">Fill these days</button>
-      </div>
-      <div class="sxnote fillmsg" id="fillMsg"></div>
-      <div id="fillList"></div>
-      <div class="sxnote" data-i18n="fill.note">The estimates sharpen as you log the two weeks after, then settle. They count in your averages and your maintenance estimate, but not as days you logged.</div>
     </div>
 
     <div class="card col-12" id="cardProfile">
@@ -2593,7 +2576,6 @@
     "chart_weight",
     "chart_size",
     "calib_title",
-    "cardFill",
     "cardProfile",
     // Workout
     "cardLog",
@@ -2773,9 +2755,8 @@
   var GKEY = "tally:gym:v1";
   var BKEY = "tally:backup:v1";
   var UKEY = "tally:undo:v1";
-  var FKEY = "tally:fills:v1";
   var ABOUT_KEY = "tally:aboutSeen:v1";
-  var RETIRED_KEYS = ["tally:stretches:v1", "tally:cardio:v1", "tally:lang:v1"];
+  var RETIRED_KEYS = ["tally:stretches:v1", "tally:cardio:v1", "tally:lang:v1", "tally:fills:v1"];
   var SAFE_KEY = /^[A-Za-z0-9_-]{1,64}$/;
   var CX_KEY = /^(cx_)?[a-z][a-z0-9_]{0,31}$/;
   var CD_KEY = /^cd_[a-z0-9]{1,32}$/;
@@ -3273,7 +3254,6 @@
     /** The plan as read from storage, kept for re-reading stretch/cardio pins after the lists load. */
     planRaw: null,
     /** Stretches of missed days the user filled with estimates (the estimates themselves are worked out each time). */
-    fills: [],
     gym: normGym(null),
     theme: normTheme(null),
     /** Date of the last backup file saved, and today's undo snapshot. */
@@ -3514,268 +3494,6 @@
     }
   };
 
-  // src/core/trend.ts
-  function trendWeights(pts) {
-    let tr = null, prev = 0;
-    return (pts || []).map((p) => {
-      if (tr == null) tr = p.w;
-      else tr += (1 - Math.pow(0.9, Math.max(1, p.t - prev))) * (p.w - tr);
-      prev = p.t;
-      return Math.round(tr * 100) / 100;
-    });
-  }
-  function weekTrendChange(wp, start) {
-    const trs = trendWeights(wp.map((e) => ({ t: dnum(e.date), w: e.weight })));
-    let iB = -1;
-    wp.forEach((e, i) => {
-      if (e.date < start) iB = i;
-    });
-    return iB >= 0 && iB < wp.length - 1 ? Math.round((trs[trs.length - 1] - trs[iB]) * 100) / 100 : null;
-  }
-  function lastNumOf(days, get3) {
-    for (let i = days.length - 1; i >= 0; i--) {
-      const v = get3(days[i]);
-      if (v != null) return v;
-    }
-    return null;
-  }
-  function deltaOf(days, get3, n) {
-    const arr = days.filter((e) => get3(e) != null);
-    if (arr.length < 2) return null;
-    const latest = arr[arr.length - 1], target2 = dnum(latest.date) - n;
-    const cand = arr.slice(0, -1);
-    let best = cand[0], bd = Math.abs(dnum(best.date) - target2);
-    cand.forEach((e) => {
-      const d = Math.abs(dnum(e.date) - target2);
-      if (d < bd) {
-        bd = d;
-        best = e;
-      }
-    });
-    return { delta: get3(latest) - get3(best) };
-  }
-  function entriesInWindow(days, period) {
-    if (!days.length) return [];
-    const anchor = dnum(days[days.length - 1].date);
-    return days.filter((e) => dnum(e.date) >= anchor - (period - 1));
-  }
-  var median = (xs) => {
-    const a = xs.slice().sort((x, y) => x - y), m = a.length >> 1;
-    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
-  };
-  function robustLine(pts) {
-    if (pts.length < 2) return null;
-    const slopes = [];
-    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (pts[j].t !== pts[i].t) slopes.push((pts[j].w - pts[i].w) / (pts[j].t - pts[i].t));
-    if (!slopes.length) return null;
-    const slope = median(slopes), icpt = median(pts.map((p) => p.w - slope * p.t));
-    const sd = 1.4826 * median(pts.map((p) => Math.abs(p.w - icpt - slope * p.t)));
-    return { slope, sd };
-  }
-  var MIN_SCATTER = 0.25;
-  var LOG_ALLOWANCE = 40;
-  var FORMULA_SPREAD = 0.1;
-  function calcCalibration(win) {
-    const wd = win.filter((e) => e.weight != null).map((e) => ({ t: dnum(e.date), w: e.weight })).sort((a, b) => a.t - b.t);
-    const kdAll = win.filter((e) => kcalOf(e) != null).map((e) => kcalOf(e));
-    const kcalDays = win.filter((e) => kcalOf(e) != null && !(e.est || {}).kcal).length;
-    const out = { weighIns: wd.length, kcalDays, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
-    if (wd.length >= 2) {
-      const firstT = wd[0].t, lastT = wd[wd.length - 1].t;
-      out.spanDays = lastT - firstT + 1;
-      const n = wd.length, tbar = wd.reduce((s, p) => s + p.t, 0) / n;
-      const sxx = wd.reduce((s, p) => s + (p.t - tbar) ** 2, 0);
-      const line = robustLine(wd);
-      if (line) out.slope = line.slope;
-      const kdAlign = win.filter((e) => kcalOf(e) != null && dnum(e.date) >= firstT && dnum(e.date) <= lastT - 1).map((e) => kcalOf(e));
-      if (kdAlign.length) out.meanK = kdAlign.reduce((s, k) => s + k, 0) / kdAlign.length;
-      if (line && kdAlign.length && sxx > 0) {
-        const scatter = n >= 4 ? Math.max(MIN_SCATTER, line.sd) : 2 * MIN_SCATTER;
-        const slopeSe = scatter / Math.sqrt(sxx);
-        const kSd = kdAlign.length >= 2 ? Math.sqrt(kdAlign.reduce((s, k) => s + (k - out.meanK) ** 2, 0) / (kdAlign.length - 1)) : 500;
-        out.sd = Math.sqrt((slopeSe * KCAL_PER_KG) ** 2 + kSd ** 2 / kdAlign.length + LOG_ALLOWANCE ** 2);
-      }
-    } else if (kdAll.length) {
-      out.meanK = kdAll.reduce((s, k) => s + k, 0) / kdAll.length;
-    }
-    if (out.slope != null && out.meanK != null) out.tdee = out.meanK - out.slope * KCAL_PER_KG;
-    return out;
-  }
-  function profileTdee(days, o) {
-    const w = lastNumOf(days, (e) => e.weight), h = lastNumOf(days, (e) => e.height);
-    const age = effAge(o.age, o.ageSet);
-    if (w == null || h == null || age == null) return null;
-    const bmr = mifflinBMR(w, h, age, o.sex);
-    if (bmr == null) return null;
-    const a = ACTIVITY.find((x) => x.key === o.activity) || ACTIVITY[2];
-    return { bmr: Math.round(bmr), tdee: Math.round(bmr * a.mult), mult: a.mult, act: a.key, age, weight: w, height: h };
-  }
-  function blendEstimate(log, formula) {
-    if (formula == null) return { tdee: log.tdee, sd: log.sd, logShare: 1 };
-    const wl = 1 / (log.sd * log.sd), fsd = formula * FORMULA_SPREAD, wf = 1 / (fsd * fsd);
-    return { tdee: (log.tdee * wl + formula * wf) / (wl + wf), sd: 1 / Math.sqrt(wl + wf), logShare: wl / (wl + wf) };
-  }
-  function calRecommend(days, o) {
-    const c = calcCalibration(entriesInWindow(days, o.calPeriod));
-    const enough = c.tdee != null && c.spanDays >= CAL_NEED.span && c.weighIns >= CAL_NEED.weighIns && c.kcalDays >= CAL_NEED.kcalDays;
-    const has = c.tdee != null && c.sd != null;
-    const prior = profileTdee(days, o);
-    const b = has ? blendEstimate({ tdee: c.tdee, sd: c.sd }, prior ? prior.tdee : null) : null;
-    return {
-      c,
-      enough,
-      partial: has && c.spanDays < o.calPeriod,
-      tdee: b ? b.tdee : null,
-      sd: b ? b.sd : null,
-      logShare: b ? b.logShare : null,
-      formula: prior ? prior.tdee : null,
-      target: b ? kcalTargetFor(b.tdee, o.sex, o.calRate) : null,
-      floored: !!b && b.tdee + o.calRate * KCAL_PER_KG / 7 < kcalFloor(o.sex)
-    };
-  }
-
-  // src/core/backfill.ts
-  var FILL_BEFORE = 21;
-  var FILL_AFTER = 14;
-  var FILL_MAX_DAYS = 60;
-  var FILL_PRIOR_SD = 600;
-  var FILL_WATER_DAYS = 2;
-  var dateOf = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
-  var median2 = (xs) => {
-    const a = xs.slice().sort((x, y) => x - y), m = a.length >> 1;
-    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
-  };
-  var mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
-  function normFills(x) {
-    const ok = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && dateOf(dnum(s)) === s;
-    const out = [];
-    (Array.isArray(x) ? x : []).forEach((f) => {
-      if (!f || !ok(f.from) || !ok(f.to) || f.from > f.to || dnum(f.to) - dnum(f.from) + 1 > FILL_MAX_DAYS) return;
-      const made = ok(f.made) ? f.made : f.to;
-      for (let i = out.length - 1; i >= 0; i--) if (!(out[i].to < f.from || out[i].from > f.to)) out.splice(i, 1);
-      out.push({ from: f.from, to: f.to, made });
-    });
-    return out.sort((a, b) => a.from.localeCompare(b.from)).slice(-100);
-  }
-  function fillEstimate(days, fill, today, o) {
-    const a = dnum(fill.from), b = dnum(fill.to), now = dnum(today), n = b - a + 1;
-    const res = {
-      from: fill.from,
-      to: fill.to,
-      days: n,
-      kcal: null,
-      prot: null,
-      usual: null,
-      fromWeight: null,
-      weightShare: 0,
-      startKg: null,
-      endKg: null,
-      after: Math.max(0, Math.min(FILL_AFTER, now - b)),
-      settled: now - b >= FILL_AFTER,
-      perDay: {}
-    };
-    const at2 = (e) => dnum(e.date);
-    const pre = days.filter((e) => at2(e) >= a - FILL_BEFORE && at2(e) < a);
-    const post = days.filter((e) => at2(e) > b && at2(e) <= Math.min(b + FILL_AFTER, now));
-    const inGap = days.filter((e) => at2(e) >= a && at2(e) <= b);
-    const around = pre.concat(post);
-    const kAround = around.map(kcalOf).filter((k) => k != null);
-    if (kAround.length) res.usual = mean(kAround);
-    const both = around.filter((e) => e.kcal != null && e.prot != null && e.kcal > 0);
-    const kSum = both.reduce((s, e) => s + e.kcal, 0), pSum = both.reduce((s, e) => s + e.prot, 0);
-    const pAround = around.map(protOf).filter((p) => p != null);
-    const wPre = pre.filter((e) => e.weight != null).map((e) => ({ t: at2(e), w: e.weight }));
-    const linePre = wPre.length >= 2 ? robustLine(wPre) : null;
-    const slope = linePre && wPre[wPre.length - 1].t - wPre[0].t >= 7 ? linePre.slope : 0;
-    if (wPre.length) res.startKg = median2(wPre.map((p) => p.w - slope * (p.t - a)));
-    let wPost = post.filter((e) => e.weight != null).map((e) => ({ t: at2(e), w: e.weight }));
-    const later = wPost.filter((p) => p.t > b + FILL_WATER_DAYS);
-    if (later.length >= 3) wPost = later;
-    if (wPost.length) res.endKg = median2(wPost.map((p) => p.w - slope * (p.t - (b + 1))));
-    const before = days.filter((e) => at2(e) < a);
-    const rec = before.length ? calRecommend(before, o) : null;
-    const maint = rec && rec.tdee != null ? { kcal: rec.tdee, sd: rec.sd } : null;
-    let x = res.usual;
-    if (res.startKg != null && res.endKg != null && (maint || res.usual != null)) {
-      const base = maint ? maint.kcal : res.usual, baseSd = maint ? maint.sd : 300;
-      const eb = base + (res.endKg - res.startKg) * KCAL_PER_KG / n;
-      const scatter = linePre && wPre.length >= 4 ? Math.max(MIN_SCATTER, linePre.sd) : 2 * MIN_SCATTER;
-      const levelSd = Math.sqrt(scatter * scatter / wPre.length + 1.57 * scatter * scatter / wPost.length);
-      const ebSd = Math.sqrt(baseSd * baseSd + (levelSd * KCAL_PER_KG / n) ** 2);
-      res.fromWeight = eb;
-      if (res.usual == null) {
-        x = eb;
-        res.weightShare = 1;
-      } else {
-        const wE = 1 / (ebSd * ebSd), wU = 1 / (FILL_PRIOR_SD * FILL_PRIOR_SD);
-        res.weightShare = wE / (wE + wU);
-        x = (eb * wE + res.usual * wU) / (wE + wU);
-      }
-    }
-    if (x != null) {
-      const logged = inGap.map(kcalOf).filter((k) => k != null);
-      const unlogged = n - logged.length;
-      if (unlogged > 0) res.kcal = Math.round(Math.min(8e3, Math.max(0, (x * n - logged.reduce((s, k) => s + k, 0)) / unlogged)) / 10) * 10;
-    }
-    if (res.kcal != null && both.length >= 3 && kSum > 0) res.prot = Math.round(res.kcal * pSum / kSum);
-    else if (pAround.length) res.prot = Math.round(mean(pAround));
-    for (let t2 = a; t2 <= b && t2 <= now; t2++) {
-      const d = dateOf(t2), e = inGap.find((x2) => x2.date === d), est = {};
-      if (res.kcal != null && (!e || kcalOf(e) == null)) est.kcal = res.kcal;
-      if (res.prot != null && (!e || protOf(e) == null)) est.prot = res.prot;
-      if (res.startKg != null && (!e || e.weight == null)) {
-        const w = res.endKg != null ? res.startKg + (res.endKg - res.startKg) * (t2 - a) / n : res.startKg + slope * (t2 - a);
-        est.weight = Math.round(w * 10) / 10;
-      }
-      if (Object.keys(est).length) res.perDay[d] = est;
-    }
-    return res;
-  }
-  function withFills(days, fills, today, o, weight = false) {
-    if (!fills || !fills.length) return days;
-    const byDate = new Map(days.map((e) => [e.date, e]));
-    const added = /* @__PURE__ */ new Map();
-    for (const f of fills) {
-      const r = fillEstimate(days, f, today, o);
-      for (const [d, est] of Object.entries(r.perDay)) {
-        const cur = added.get(d) || Object.assign({}, byDate.get(d) || { date: d });
-        const mark = Object.assign({}, cur.est || {});
-        if (est.kcal != null && cur.kcal == null && !cur.fast) {
-          cur.kcal = est.kcal;
-          mark.kcal = true;
-        }
-        if (est.prot != null && cur.prot == null && !cur.fast) {
-          cur.prot = est.prot;
-          mark.prot = true;
-        }
-        if (weight && est.weight != null && cur.weight == null) {
-          cur.weight = est.weight;
-          mark.weight = true;
-        }
-        if (Object.keys(mark).length) {
-          cur.est = mark;
-          added.set(d, cur);
-        }
-      }
-    }
-    if (!added.size) return days;
-    const out = days.map((e) => added.get(e.date) || e);
-    added.forEach((e, d) => {
-      if (!byDate.has(d)) out.push(e);
-    });
-    return out.sort((x, y) => x.date.localeCompare(y.date));
-  }
-  function lastGap(days, today, look = 60) {
-    const now = dnum(today), logged = new Set(days.filter((e) => kcalOf(e) != null).map((e) => dnum(e.date)));
-    let t2 = now - 1;
-    while (t2 > now - look && logged.has(t2)) t2--;
-    if (t2 <= now - look) return null;
-    const to = t2;
-    while (t2 > now - look && !logged.has(t2)) t2--;
-    if (!logged.has(t2)) return null;
-    return { from: dateOf(Math.max(t2 + 1, to - FILL_MAX_DAYS + 1)), to: dateOf(to) };
-  }
-
   // src/state/persist.ts
   function rebuildCatalogue() {
     S.catalogue = S.customEx.map((e) => {
@@ -4012,24 +3730,6 @@
       return false;
     }
   }
-  async function loadFills() {
-    try {
-      const v = await STORE.get(FKEY);
-      S.fills = v ? normFills(JSON.parse(v)) : [];
-    } catch (e) {
-      console.error("fills read failed", e);
-      S.fills = [];
-    }
-  }
-  async function saveFills() {
-    try {
-      await STORE.set(FKEY, JSON.stringify(S.fills));
-      return true;
-    } catch (e) {
-      console.error("fills save failed", e);
-      return false;
-    }
-  }
   async function loadGym() {
     try {
       const v = await STORE.get(GKEY);
@@ -4115,8 +3815,7 @@
       exEdits: S.exEdits,
       cardio: S.cardios,
       theme: S.theme,
-      gym: S.gym,
-      fills: S.fills
+      gym: S.gym
     }, extra || {});
   }
   async function loadBackupDate() {
@@ -5981,32 +5680,6 @@
     "copy.done": "Copied {day} to {days}.",
     "copy.undo": "Undo",
     "copy.undone": "Undone: the plan is back as it was.",
-    "fill.title": 'Missed Days <span class="sub-note">· estimates for days you could not log, from the days either side</span>',
-    "fill.intro": "A busy day, or two weeks away? Pick the days you could not log, and Tally fills in energy, protein and weight from your usual intake and how your weight moved across them. Anything you did log stays as you logged it.",
-    "fill.from": "From",
-    "fill.to": "To",
-    "fill.go": "Fill these days",
-    "fill.note": "The estimates sharpen as you log the two weeks after, then settle. They count in your averages and your maintenance estimate, but not as days you logged.",
-    "fill.days": "{n} days",
-    "fill.days.1": "1 day",
-    "fill.kcal": "≈ {n} kcal",
-    "fill.prot": "≈ {n} g protein a day",
-    "fill.kg": "weight {a} → {b} kg",
-    "fill.kg1": "weight from {a} kg",
-    "fill.nothing": "No food logged near these days yet: the estimate appears once you log some before or after.",
-    "fill.how.both": "Your usual intake is about {usual} kcal; your weigh-ins say these days averaged about {w}, and they count for {pct}% of the estimate.",
-    "fill.how.weight": "From how your weight moved across these days.",
-    "fill.how.usual": "Your usual intake around these days: weigh in before and after to sharpen it.",
-    "fill.settling": "Still sharpening: {n} of {of} days after logged",
-    "fill.settled": "Settled",
-    "fill.need": "Pick the first and last day you could not log.",
-    "fill.past": "Pick days before today: today can still be logged as normal.",
-    "fill.toolong": "Up to {n} days at a time.",
-    "fill.nofood": "Saved. There is no food logged near these days yet, so the estimate appears once you log some before or after.",
-    "fill.replaced": "Saved. It replaces the filled days it overlapped.",
-    "fill.done": "Filled {range} with estimates",
-    "fill.removed": "Removed the estimates for {range}",
-    "fill.removetip": "Remove the estimates for {range}",
     "rt.prog": "Progression",
     "prog.m.double": "Reps, then weight (standard)",
     "prog.m.linear": "Linear: same reps, weight up each time",
@@ -6052,18 +5725,18 @@
   var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   var esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function applyLang() {
-    document.querySelectorAll("[data-i18n]").forEach((el5) => {
-      el5.textContent = t(el5.getAttribute("data-i18n"));
+    document.querySelectorAll("[data-i18n]").forEach((el4) => {
+      el4.textContent = t(el4.getAttribute("data-i18n"));
     });
-    document.querySelectorAll("[data-i18n-html]").forEach((el5) => {
-      el5.innerHTML = t(el5.getAttribute("data-i18n-html"));
+    document.querySelectorAll("[data-i18n-html]").forEach((el4) => {
+      el4.innerHTML = t(el4.getAttribute("data-i18n-html"));
     });
-    document.querySelectorAll("[data-i18n-ph]").forEach((el5) => {
-      el5.placeholder = t(el5.getAttribute("data-i18n-ph"));
+    document.querySelectorAll("[data-i18n-ph]").forEach((el4) => {
+      el4.placeholder = t(el4.getAttribute("data-i18n-ph"));
     });
-    document.querySelectorAll("[data-i18n-title]").forEach((el5) => {
-      el5.title = t(el5.getAttribute("data-i18n-title"));
-      if (!/[A-Za-z0-9]/.test(el5.textContent)) el5.setAttribute("aria-label", el5.title);
+    document.querySelectorAll("[data-i18n-title]").forEach((el4) => {
+      el4.title = t(el4.getAttribute("data-i18n-title"));
+      if (!/[A-Za-z0-9]/.test(el4.textContent)) el4.setAttribute("aria-label", el4.title);
     });
   }
   function fmtDelta(lbl, d, unit) {
@@ -6076,10 +5749,10 @@
     if (e) e.className = "dot " + (v >= good ? "ok" : v >= mid ? "mid" : "no");
   }
   var isObj2 = (x) => !!x && typeof x === "object" && !Array.isArray(x);
-  function flash(msg4, err) {
+  function flash(msg3, err) {
     const els = ["savedMsg", "savedMsg2"].map($).filter(Boolean);
     els.forEach((m) => {
-      m.textContent = msg4;
+      m.textContent = msg3;
       m.style.color = err ? "var(--rust)" : "var(--orange)";
       m.classList.add("show");
     });
@@ -6121,6 +5794,314 @@
     return bf > 0 && bf < 70 ? bf : null;
   }
   var bfNeeds = (sex) => sex === "female" ? ["waist", "hips", "neck"] : ["waist", "neck"];
+
+  // src/core/trend.ts
+  function trendWeights(pts) {
+    let tr = null, prev = 0;
+    return (pts || []).map((p) => {
+      if (tr == null) tr = p.w;
+      else tr += (1 - Math.pow(0.9, Math.max(1, p.t - prev))) * (p.w - tr);
+      prev = p.t;
+      return Math.round(tr * 100) / 100;
+    });
+  }
+  function weekTrendChange(wp, start) {
+    const trs = trendWeights(wp.map((e) => ({ t: dnum(e.date), w: e.weight })));
+    let iB = -1;
+    wp.forEach((e, i) => {
+      if (e.date < start) iB = i;
+    });
+    return iB >= 0 && iB < wp.length - 1 ? Math.round((trs[trs.length - 1] - trs[iB]) * 100) / 100 : null;
+  }
+  function lastNumOf(days, get3) {
+    for (let i = days.length - 1; i >= 0; i--) {
+      const v = get3(days[i]);
+      if (v != null) return v;
+    }
+    return null;
+  }
+  function deltaOf(days, get3, n) {
+    const arr = days.filter((e) => get3(e) != null);
+    if (arr.length < 2) return null;
+    const latest = arr[arr.length - 1], target2 = dnum(latest.date) - n;
+    const cand = arr.slice(0, -1);
+    let best = cand[0], bd = Math.abs(dnum(best.date) - target2);
+    cand.forEach((e) => {
+      const d = Math.abs(dnum(e.date) - target2);
+      if (d < bd) {
+        bd = d;
+        best = e;
+      }
+    });
+    return { delta: get3(latest) - get3(best) };
+  }
+  function entriesInWindow(days, period) {
+    if (!days.length) return [];
+    const anchor = dnum(days[days.length - 1].date);
+    return days.filter((e) => dnum(e.date) >= anchor - (period - 1));
+  }
+  var median = (xs) => {
+    const a = xs.slice().sort((x, y) => x - y), m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  };
+  function robustLine(pts) {
+    if (pts.length < 2) return null;
+    const slopes = [];
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (pts[j].t !== pts[i].t) slopes.push((pts[j].w - pts[i].w) / (pts[j].t - pts[i].t));
+    if (!slopes.length) return null;
+    const slope = median(slopes), icpt = median(pts.map((p) => p.w - slope * p.t));
+    const sd = 1.4826 * median(pts.map((p) => Math.abs(p.w - icpt - slope * p.t)));
+    return { slope, sd };
+  }
+  var MIN_SCATTER = 0.25;
+  var LOG_ALLOWANCE = 40;
+  var FORMULA_SPREAD = 0.1;
+  function calcCalibration(win) {
+    const wd = win.filter((e) => e.weight != null).map((e) => ({ t: dnum(e.date), w: e.weight })).sort((a, b) => a.t - b.t);
+    const kdAll = win.filter((e) => kcalOf(e) != null).map((e) => kcalOf(e));
+    const kcalDays = win.filter((e) => kcalOf(e) != null && !(e.est || {}).kcal).length;
+    const out = { weighIns: wd.length, kcalDays, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
+    if (wd.length >= 2) {
+      const firstT = wd[0].t, lastT = wd[wd.length - 1].t;
+      out.spanDays = lastT - firstT + 1;
+      const n = wd.length, tbar = wd.reduce((s, p) => s + p.t, 0) / n;
+      const sxx = wd.reduce((s, p) => s + (p.t - tbar) ** 2, 0);
+      const line = robustLine(wd);
+      if (line) out.slope = line.slope;
+      const kdAlign = win.filter((e) => kcalOf(e) != null && dnum(e.date) >= firstT && dnum(e.date) <= lastT - 1).map((e) => kcalOf(e));
+      if (kdAlign.length) out.meanK = kdAlign.reduce((s, k) => s + k, 0) / kdAlign.length;
+      if (line && kdAlign.length && sxx > 0) {
+        const scatter = n >= 4 ? Math.max(MIN_SCATTER, line.sd) : 2 * MIN_SCATTER;
+        const slopeSe = scatter / Math.sqrt(sxx);
+        const kSd = kdAlign.length >= 2 ? Math.sqrt(kdAlign.reduce((s, k) => s + (k - out.meanK) ** 2, 0) / (kdAlign.length - 1)) : 500;
+        out.sd = Math.sqrt((slopeSe * KCAL_PER_KG) ** 2 + kSd ** 2 / kdAlign.length + LOG_ALLOWANCE ** 2);
+      }
+    } else if (kdAll.length) {
+      out.meanK = kdAll.reduce((s, k) => s + k, 0) / kdAll.length;
+    }
+    if (out.slope != null && out.meanK != null) out.tdee = out.meanK - out.slope * KCAL_PER_KG;
+    return out;
+  }
+  function profileTdee(days, o) {
+    const w = lastNumOf(days, (e) => e.weight), h = lastNumOf(days, (e) => e.height);
+    const age = effAge(o.age, o.ageSet);
+    if (w == null || h == null || age == null) return null;
+    const bmr = mifflinBMR(w, h, age, o.sex);
+    if (bmr == null) return null;
+    const a = ACTIVITY.find((x) => x.key === o.activity) || ACTIVITY[2];
+    return { bmr: Math.round(bmr), tdee: Math.round(bmr * a.mult), mult: a.mult, act: a.key, age, weight: w, height: h };
+  }
+  function blendEstimate(log, formula) {
+    if (formula == null) return { tdee: log.tdee, sd: log.sd, logShare: 1 };
+    const wl = 1 / (log.sd * log.sd), fsd = formula * FORMULA_SPREAD, wf = 1 / (fsd * fsd);
+    return { tdee: (log.tdee * wl + formula * wf) / (wl + wf), sd: 1 / Math.sqrt(wl + wf), logShare: wl / (wl + wf) };
+  }
+  function calRecommend(days, o) {
+    const c = calcCalibration(entriesInWindow(days, o.calPeriod));
+    const enough = c.tdee != null && c.spanDays >= CAL_NEED.span && c.weighIns >= CAL_NEED.weighIns && c.kcalDays >= CAL_NEED.kcalDays;
+    const has = c.tdee != null && c.sd != null;
+    const prior = profileTdee(days, o);
+    const b = has ? blendEstimate({ tdee: c.tdee, sd: c.sd }, prior ? prior.tdee : null) : null;
+    return {
+      c,
+      enough,
+      partial: has && c.spanDays < o.calPeriod,
+      tdee: b ? b.tdee : null,
+      sd: b ? b.sd : null,
+      logShare: b ? b.logShare : null,
+      formula: prior ? prior.tdee : null,
+      target: b ? kcalTargetFor(b.tdee, o.sex, o.calRate) : null,
+      floored: !!b && b.tdee + o.calRate * KCAL_PER_KG / 7 < kcalFloor(o.sex)
+    };
+  }
+
+  // src/core/backfill.ts
+  var FILL_BEFORE = 21;
+  var FILL_AFTER = 14;
+  var FILL_MAX_DAYS = 60;
+  var FILL_PRIOR_SD = 600;
+  var FILL_WATER_DAYS = 2;
+  var dateOf = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+  var median2 = (xs) => {
+    const a = xs.slice().sort((x, y) => x - y), m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  };
+  var mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+  function fillEstimate(days, fill, today, o) {
+    const a = dnum(fill.from), b = dnum(fill.to), now = dnum(today), n = b - a + 1;
+    const res = {
+      from: fill.from,
+      to: fill.to,
+      days: n,
+      kcal: null,
+      prot: null,
+      usual: null,
+      fromWeight: null,
+      weightShare: 0,
+      startKg: null,
+      endKg: null,
+      after: Math.max(0, Math.min(FILL_AFTER, now - b)),
+      settled: now - b >= FILL_AFTER,
+      perDay: {}
+    };
+    const at2 = (e) => dnum(e.date);
+    const pre = days.filter((e) => at2(e) >= a - FILL_BEFORE && at2(e) < a);
+    const post = days.filter((e) => at2(e) > b && at2(e) <= Math.min(b + FILL_AFTER, now));
+    const inGap = days.filter((e) => at2(e) >= a && at2(e) <= b);
+    const around = pre.concat(post);
+    const kAround = around.map(kcalOf).filter((k) => k != null);
+    if (kAround.length) res.usual = mean(kAround);
+    const both = around.filter((e) => e.kcal != null && e.prot != null && e.kcal > 0);
+    const kSum = both.reduce((s, e) => s + e.kcal, 0), pSum = both.reduce((s, e) => s + e.prot, 0);
+    const pAround = around.map(protOf).filter((p) => p != null);
+    const wPre = pre.filter((e) => e.weight != null).map((e) => ({ t: at2(e), w: e.weight }));
+    const linePre = wPre.length >= 2 ? robustLine(wPre) : null;
+    const slope = linePre && wPre[wPre.length - 1].t - wPre[0].t >= 7 ? linePre.slope : 0;
+    if (wPre.length) res.startKg = median2(wPre.map((p) => p.w - slope * (p.t - a)));
+    let wPost = post.filter((e) => e.weight != null).map((e) => ({ t: at2(e), w: e.weight }));
+    const later = wPost.filter((p) => p.t > b + FILL_WATER_DAYS);
+    if (later.length >= 3) wPost = later;
+    if (wPost.length) res.endKg = median2(wPost.map((p) => p.w - slope * (p.t - (b + 1))));
+    const before = days.filter((e) => at2(e) < a);
+    const rec = before.length ? calRecommend(before, o) : null;
+    const maint = rec && rec.tdee != null ? { kcal: rec.tdee, sd: rec.sd } : null;
+    let x = res.usual;
+    if (res.startKg != null && res.endKg != null && (maint || res.usual != null)) {
+      const base = maint ? maint.kcal : res.usual, baseSd = maint ? maint.sd : 300;
+      const eb = base + (res.endKg - res.startKg) * KCAL_PER_KG / n;
+      const scatter = linePre && wPre.length >= 4 ? Math.max(MIN_SCATTER, linePre.sd) : 2 * MIN_SCATTER;
+      const levelSd = Math.sqrt(scatter * scatter / wPre.length + 1.57 * scatter * scatter / wPost.length);
+      const ebSd = Math.sqrt(baseSd * baseSd + (levelSd * KCAL_PER_KG / n) ** 2);
+      res.fromWeight = eb;
+      if (res.usual == null) {
+        x = eb;
+        res.weightShare = 1;
+      } else {
+        const wE = 1 / (ebSd * ebSd), wU = 1 / (FILL_PRIOR_SD * FILL_PRIOR_SD);
+        res.weightShare = wE / (wE + wU);
+        x = (eb * wE + res.usual * wU) / (wE + wU);
+      }
+    }
+    if (x != null) {
+      const logged = inGap.map(kcalOf).filter((k) => k != null);
+      const unlogged = n - logged.length;
+      if (unlogged > 0) res.kcal = Math.round(Math.min(8e3, Math.max(0, (x * n - logged.reduce((s, k) => s + k, 0)) / unlogged)) / 10) * 10;
+    }
+    if (res.kcal != null && both.length >= 3 && kSum > 0) res.prot = Math.round(res.kcal * pSum / kSum);
+    else if (pAround.length) res.prot = Math.round(mean(pAround));
+    for (let t2 = a; t2 <= b && t2 <= now; t2++) {
+      const d = dateOf(t2), e = inGap.find((x2) => x2.date === d), est = {};
+      if (res.kcal != null && (!e || kcalOf(e) == null)) est.kcal = res.kcal;
+      if (res.prot != null && (!e || protOf(e) == null)) est.prot = res.prot;
+      if (res.startKg != null && (!e || e.weight == null)) {
+        const w = res.endKg != null ? res.startKg + (res.endKg - res.startKg) * (t2 - a) / n : res.startKg + slope * (t2 - a);
+        est.weight = Math.round(w * 10) / 10;
+      }
+      if (Object.keys(est).length) res.perDay[d] = est;
+    }
+    return res;
+  }
+  var AUTO_LOOK = 365;
+  var PROT_SHARE_MIN = 3;
+  function realOnly(e) {
+    const zk = e.kcal === 0 && !e.fast, zp = e.prot === 0 && !e.fast, zw = e.weight === 0;
+    if (!zk && !zp && !zw) return e;
+    const c = Object.assign({}, e);
+    if (zk) delete c.kcal;
+    if (zp) delete c.prot;
+    if (zw) delete c.weight;
+    return c;
+  }
+  function foodGaps(days, today) {
+    const now = dnum(today), logged = new Set(days.filter((e) => kcalOf(e) != null).map((e) => dnum(e.date)));
+    if (!logged.size) return [];
+    const first = Math.max(Math.min(...logged), now - AUTO_LOOK);
+    const out = [];
+    let t2 = first;
+    while (t2 < now) {
+      if (logged.has(t2)) {
+        t2++;
+        continue;
+      }
+      const a = t2;
+      while (t2 < now && !logged.has(t2)) t2++;
+      if (t2 - a <= FILL_MAX_DAYS) out.push({ from: dateOf(a), to: dateOf(t2 - 1) });
+    }
+    return out;
+  }
+  function withEstimates(days, today, o, weight = false) {
+    if (!days || !days.length) return days;
+    const real = days.map(realOnly), now = dnum(today);
+    const byDate = new Map(days.map((e) => [e.date, e]));
+    const rByDate = new Map(real.map((e) => [e.date, e]));
+    const add = /* @__PURE__ */ new Map();
+    const put3 = (d, f, v) => {
+      const x = add.get(d) || {};
+      if (x[f] == null) x[f] = v;
+      add.set(d, x);
+    };
+    if (weight) {
+      const w = real.filter((e) => e.weight != null && dnum(e.date) >= now - AUTO_LOOK).map((e) => ({ t: dnum(e.date), w: e.weight }));
+      for (let i = 1; i < w.length; i++) {
+        const a = w[i - 1], b = w[i];
+        if (b.t - a.t < 2 || b.t - a.t > FILL_MAX_DAYS) continue;
+        for (let t2 = a.t + 1; t2 < b.t; t2++) put3(dateOf(t2), "weight", Math.round((a.w + (b.w - a.w) * (t2 - a.t) / (b.t - a.t)) * 10) / 10);
+      }
+    }
+    for (const g of foodGaps(real, today)) {
+      const r = fillEstimate(real, g, today, o);
+      if (r.usual == null) continue;
+      for (const [d, est] of Object.entries(r.perDay)) {
+        if (est.kcal != null) put3(d, "kcal", est.kcal);
+        if (est.prot != null) put3(d, "prot", est.prot);
+        if (est.weight != null) put3(d, "weight", est.weight);
+      }
+    }
+    const both = real.filter((e) => e.kcal != null && e.prot != null && e.kcal > 0 && dnum(e.date) >= now - 60);
+    if (both.length >= PROT_SHARE_MIN) {
+      const share = both.reduce((s, e) => s + e.prot, 0) / both.reduce((s, e) => s + e.kcal, 0);
+      real.forEach((e) => {
+        if (e.kcal != null && e.kcal > 0 && e.prot == null && !e.fast && dnum(e.date) < now && dnum(e.date) >= now - AUTO_LOOK) put3(e.date, "prot", Math.round(e.kcal * share));
+      });
+    }
+    if (!add.size) return days;
+    const out = [];
+    const done = /* @__PURE__ */ new Set();
+    const build2 = (d) => {
+      const orig = byDate.get(d), r = rByDate.get(d), est = add.get(d);
+      if (!est) return orig || null;
+      const cur = Object.assign({}, orig || { date: d });
+      const mark = {};
+      const fast = !!(orig && orig.fast);
+      if (est.kcal != null && !fast && (!r || r.kcal == null)) {
+        cur.kcal = est.kcal;
+        mark.kcal = true;
+      }
+      if (est.prot != null && !fast && (!r || r.prot == null)) {
+        cur.prot = est.prot;
+        mark.prot = true;
+      }
+      if (weight && est.weight != null && (!r || r.weight == null)) {
+        cur.weight = est.weight;
+        mark.weight = true;
+      }
+      if (!Object.keys(mark).length) return orig || null;
+      cur.est = mark;
+      return cur;
+    };
+    days.forEach((e) => {
+      const x = build2(e.date);
+      if (x) out.push(x);
+      done.add(e.date);
+    });
+    add.forEach((_, d) => {
+      if (!done.has(d)) {
+        const x = build2(d);
+        if (x) out.push(x);
+      }
+    });
+    return out.sort((x, y) => x.date.localeCompare(y.date));
+  }
 
   // src/core/colour.ts
   var hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -6369,7 +6350,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.0";
+  var APP_VERSION = "10.1";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -6569,10 +6550,10 @@
       wk: plan.wk,
       of: plan.of
     };
-    const msg4 = plan.kind === "reps" && sec ? tf("coach.secs", v) : tf("coach." + plan.kind, v);
+    const msg3 = plan.kind === "reps" && sec ? tf("coach.secs", v) : tf("coach." + plan.kind, v);
     const L = plan.kind === "first" ? "" : fmtLoad(ex, plan.load);
     const W = plan.wk && plan.kind !== "deload" ? `${esc(tf("coach.wk", v))} · ` : "";
-    return `<b>${esc(t("coach.next"))}</b> · ${W}${L ? `<b>${esc(L)}</b> · ` : ""}${esc(msg4)}`;
+    return `<b>${esc(t("coach.next"))}</b> · ${W}${L ? `<b>${esc(L)}</b> · ` : ""}${esc(msg3)}`;
   }
   function recordsLine(ex, r) {
     const b = [];
@@ -6674,7 +6655,14 @@
   };
   var measName = (k) => t("m." + k).replace(/\s*\(.*\)$/, "").toLowerCase();
   var entriesInWindow2 = () => entriesInWindow(S.entries, S.settings.calPeriod);
-  var entriesEst = (weight) => withFills(S.entries, S.fills, localDate(), S.settings, !!weight);
+  var EST_MEMO = { key: "", w: false, out: null };
+  function entriesEst(weight) {
+    const key = localDate() + "|" + JSON.stringify(S.settings) + "|" + S.entries.map((e) => e.date + "," + e.kcal + "," + e.prot + "," + e.weight + "," + (e.fast ? 1 : 0)).join(";");
+    if (EST_MEMO.out && EST_MEMO.key === key && EST_MEMO.w === !!weight) return EST_MEMO.out;
+    const out = withEstimates(S.entries, localDate(), S.settings, !!weight);
+    EST_MEMO = { key, w: !!weight, out };
+    return out;
+  }
   var calRecommend2 = () => calRecommend(entriesEst(), S.settings);
   var bfNeeds2 = () => bfNeeds(S.settings.sex);
   var bfNeedsText = () => {
@@ -6732,8 +6720,8 @@
     return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
   }
   function drawExactNotice() {
-    const el5 = $("restExact");
-    if (el5) el5.style.display = S.settings.restSound && exactAlarmsOff() ? "" : "none";
+    const el4 = $("restExact");
+    if (el4) el4.style.display = S.settings.restSound && exactAlarmsOff() ? "" : "none";
   }
   function audioWake() {
     try {
@@ -7018,10 +7006,10 @@
     const hint = $("mobHint");
     if (hint) hint.innerHTML = n ? tf("mob.hint.done", { summary: "<b>" + esc(summary) + "</b>" }) : t("mob.hint.none");
   }
-  function sxMsg(msg4, err) {
+  function sxMsg(msg3, err) {
     const m = $("sxMsg");
     if (!m) return;
-    m.textContent = msg4 || "";
+    m.textContent = msg3 || "";
     m.className = "sh-msg" + (err ? " err" : "");
   }
   function sxResetDel() {
@@ -7248,10 +7236,10 @@
     const tot = $("cdTot");
     if (tot) tot.textContent = n ? tf("done.n", { n }) + (mins ? " · " + mins + " " + t("unit.min") : "") : t("nothingyet");
   }
-  function cdMsg(msg4, err) {
+  function cdMsg(msg3, err) {
     const m = $("cdMsg");
     if (!m) return;
-    m.textContent = msg4 || "";
+    m.textContent = msg3 || "";
     m.className = "sh-msg" + (err ? " err" : "");
   }
   function cdResetDel() {
@@ -7515,10 +7503,10 @@
     if (ex.added) return t("load.bwkg");
     return "kg";
   }
-  function shMsg(msg4, err) {
+  function shMsg(msg3, err) {
     const m = $("shMsg");
     if (!m) return;
-    m.textContent = msg4 || "";
+    m.textContent = msg3 || "";
     m.className = "sh-msg" + (err ? " err" : "");
   }
   function shShow(mode2) {
@@ -7923,8 +7911,8 @@
     const w = weekVolume(), vol = w.vol;
     const stOf = (k) => weekState(k, w, lo, hi, mute);
     [["volLo", lo], ["volHi", hi]].forEach(([id, v]) => {
-      const el5 = $(id);
-      if (el5 && document.activeElement !== el5) el5.value = v;
+      const el4 = $(id);
+      if (el4 && document.activeElement !== el4) el4.value = v;
     });
     const pct2 = (v) => Math.min(100, v / hi * 100);
     const pre = VOL_PRESETS.find((x) => x.lo === lo && x.hi === hi);
@@ -9301,18 +9289,18 @@
 
   // src/ui/sync.js
   function drawVersion() {
-    const el5 = $("appVer");
-    if (!el5) return;
+    const el4 = $("appVer");
+    if (!el4) return;
     const android = !!window.AndroidFile;
     const line = tf("ver.line", {
       name: t("ver.app"),
       v: APP_VERSION,
       where: t(android ? "ver.android" : location.protocol === "file:" ? "ver.file" : "ver.web")
     });
-    el5.textContent = line;
+    el4.textContent = line;
     if (!android && window.caches && caches.keys) caches.keys().then((ks) => {
       const k = ks.find((x) => /^tally-[0-9a-f]{12}$/.test(x));
-      if (k) el5.textContent = line + " · " + tf("ver.build", { id: k.slice(6, 13) });
+      if (k) el4.textContent = line + " · " + tf("ver.build", { id: k.slice(6, 13) });
     }).catch(() => {
     });
   }
@@ -9330,10 +9318,10 @@
     box.focus();
     box.select();
   }
-  function smsg(msg4, err) {
+  function smsg(msg3, err) {
     const m = $("syncMsg");
     if (!m) return;
-    m.textContent = msg4 || "";
+    m.textContent = msg3 || "";
     m.className = "syncmsg" + (err ? " err" : "");
   }
   function pickFile() {
@@ -9679,10 +9667,6 @@
       S.settings = normSettings(data.settings);
       await persistSettings();
     }
-    if (Array.isArray(data.fills)) {
-      S.fills = normFills(data.fills);
-      await saveFills();
-    }
     await persist();
     fillForm($("fDate").value);
     render();
@@ -9832,9 +9816,9 @@
 
   // src/ui/body.js
   function calcHint(id) {
-    const el5 = $(id), out = $(id + "Sum");
-    if (!el5 || !out) return;
-    const raw = el5.value.trim(), v = calcVal(raw);
+    const el4 = $(id), out = $(id + "Sum");
+    if (!el4 || !out) return;
+    const raw = el4.value.trim(), v = calcVal(raw);
     out.textContent = v != null && /[+*/-]/.test(raw.slice(1)) ? "= " + v : "";
     calcLeft(id, raw ? calcVal(raw.replace(/[+*/-]+$/, "")) : 0);
   }
@@ -9852,19 +9836,19 @@
     out.innerHTML = esc(head) + " · <b>" + esc(tail) + "</b>";
   }
   function calcSettle(id) {
-    const el5 = $(id);
-    if (!el5) return;
-    const v = calcVal(el5.value);
-    if (v != null && /[+*/-]/.test(el5.value.trim().slice(1))) el5.value = v;
+    const el4 = $(id);
+    if (!el4) return;
+    const v = calcVal(el4.value);
+    if (v != null && /[+*/-]/.test(el4.value.trim().slice(1))) el4.value = v;
     calcHint(id);
   }
   function calcAdd(id) {
-    const el5 = $(id);
-    if (!el5) return;
-    el5.value = el5.value.trim().replace(/[+*/-]$/, "") + "+";
-    el5.focus();
+    const el4 = $(id);
+    if (!el4) return;
+    el4.value = el4.value.trim().replace(/[+*/-]$/, "") + "+";
+    el4.focus();
     try {
-      el5.setSelectionRange(el5.value.length, el5.value.length);
+      el4.setSelectionRange(el4.value.length, el4.value.length);
     } catch (e) {
     }
     calcHint(id);
@@ -10268,10 +10252,10 @@
     render();
   }
   async function gymAddOwn() {
-    const el5 = $("gymName"), name = el5.value.trim();
+    const el4 = $("gymName"), name = el4.value.trim();
     if (!name) return;
     S.gym = normGym({ set: S.gym.set, have: S.gym.have, own: S.gym.own.concat([{ name }]) });
-    el5.value = "";
+    el4.value = "";
     await persistGym();
     drawGym();
   }
@@ -10317,10 +10301,10 @@
       return `<tr>
     <td>${fmtDM(e.date)}</td>
     <td>${d ? esc(dayShort(d)) : "·"}</td>
-    <td class="w">${e.weight != null ? e.weight.toFixed(1) : estCell(e, "weight", (v) => v.toFixed(1)) || "·"}</td>
+    <td class="w">${estCell(e, "weight", (v) => v.toFixed(1)) || (e.weight != null ? e.weight.toFixed(1) : "·")}</td>
     <td>${e.bf != null ? e.bf.toFixed(1) : "·"}</td>
-    <td>${e.kcal != null ? e.kcal : e.fast ? esc(t("hist.fast")) : estCell(e, "kcal", (v) => v) || "·"}</td>
-    <td>${e.prot != null ? e.prot : estCell(e, "prot", (v) => v) || "·"}</td>
+    <td>${estCell(e, "kcal", (v) => v) || (e.kcal != null ? e.kcal : e.fast ? esc(t("hist.fast")) : "·")}</td>
+    <td>${estCell(e, "prot", (v) => v) || (e.prot != null ? e.prot : "·")}</td>
     <td>${mobCell(e)}</td>
     <td><button class="del" data-d="${e.date}" title="${esc(t("hist.del"))}" aria-label="${esc(t("hist.del"))}">✕</button></td></tr>`;
     }).join("");
@@ -10582,9 +10566,9 @@
   }
   function draw() {
     if (!hasUpdater()) return;
-    const msg4 = el2("updMsg"), go3 = el2("updInstall"), allow = el2("updAllow"), getBtn = el2("updGet"), auto = el2("updAuto"), row = el2("updAutoRow");
+    const msg3 = el2("updMsg"), go3 = el2("updInstall"), allow = el2("updAllow"), getBtn = el2("updGet"), auto = el2("updAuto"), row = el2("updAutoRow");
     const busy = phase === "checking" || phase === "downloading" || phase === "installing";
-    if (msg4) msg4.textContent = phase === "checking" ? t("upd.checking") : phase === "latest" ? t("upd.latest") : phase === "found" ? tf("upd.avail", { v: found.version }) + (!filesOnly() && updaterShell() >= 2 ? " " + t("upd.apknote") : "") : phase === "ready" ? tf("upd.ready", { v: found ? found.version : "" }) : phase === "downloading" ? tf("upd.down", { n: pct }) : phase === "installing" ? t("upd.installing") : phase === "confirm" ? t("upd.confirm") : phase === "cancelled" ? t("upd.cancelled") : phase === "allow" ? t("upd.allow") : phase === "error" ? t("upd.err." + why) + (detail ? " " + tf("upd.detail", { d: detail }) : "") : "";
+    if (msg3) msg3.textContent = phase === "checking" ? t("upd.checking") : phase === "latest" ? t("upd.latest") : phase === "found" ? tf("upd.avail", { v: found.version }) + (!filesOnly() && updaterShell() >= 2 ? " " + t("upd.apknote") : "") : phase === "ready" ? tf("upd.ready", { v: found ? found.version : "" }) : phase === "downloading" ? tf("upd.down", { n: pct }) : phase === "installing" ? t("upd.installing") : phase === "confirm" ? t("upd.confirm") : phase === "cancelled" ? t("upd.cancelled") : phase === "allow" ? t("upd.allow") : phase === "error" ? t("upd.err." + why) + (detail ? " " + tf("upd.detail", { d: detail }) : "") : "";
     if (go3) {
       go3.style.display = found && (phase === "found" || phase === "cancelled" || phase === "allow" || phase === "error" && why !== "offline") ? "" : "none";
       if (found) go3.textContent = tf("upd.install", { v: found.version });
@@ -10609,7 +10593,7 @@
       bar.style.display = show3 ? "" : "none";
       if (show3) {
         const txt = el2("updNudgeText");
-        if (txt) txt.textContent = phase === "found" || phase === "ready" ? tf("upd.nudge", { v: found.version }) : msg4 ? msg4.textContent : "";
+        if (txt) txt.textContent = phase === "found" || phase === "ready" ? tf("upd.nudge", { v: found.version }) : msg3 ? msg3.textContent : "";
         const g = el2("updNudgeGo");
         if (g) g.style.display = phase === "found" ? "" : "none";
         const a = el2("updNudgeAllow");
@@ -10907,104 +10891,14 @@
     $("revOne").innerHTML = `<b>${esc(t("rev.one.lbl"))}</b> · ${esc(one)}`;
   }
 
-  // src/ui/fills.ts
-  var el3 = (id) => $(id);
-  var msg2 = (m, err) => {
-    const b = $("fillMsg");
-    if (!b) return;
-    b.textContent = m;
-    b.classList.toggle("err", !!err);
-  };
-  var range = (from2, to) => from2 === to ? fmtDM(from2) : fmtDM(from2) + " – " + fmtDM(to);
-  function drawFills() {
-    const list = $("fillList");
-    if (!list) return;
-    const today = localDate(), from2 = el3("fillFrom"), to = el3("fillTo");
-    const yday = dateOf(dnum(today) - 1);
-    from2.max = yday;
-    to.max = yday;
-    if (!from2.value && !to.value) {
-      const g = lastGap(S.entries, today);
-      if (g) {
-        from2.value = g.from;
-        to.value = g.to;
-      }
-    }
-    list.innerHTML = S.fills.slice().reverse().map((f) => {
-      const r = fillEstimate(S.entries, f, today, S.settings);
-      const bits = [];
-      if (r.kcal != null) bits.push(tf("fill.kcal", { n: r.kcal.toLocaleString() }));
-      if (r.prot != null) bits.push(tf("fill.prot", { n: r.prot }));
-      if (r.startKg != null) bits.push(r.endKg != null ? tf("fill.kg", { a: r.startKg.toFixed(1), b: r.endKg.toFixed(1) }) : tf("fill.kg1", { a: r.startKg.toFixed(1) }));
-      const what = bits.length ? bits.join(" · ") : t("fill.nothing");
-      const how = r.kcal == null ? "" : r.weightShare > 0.05 && r.usual != null ? tf("fill.how.both", { usual: Math.round(r.usual / 10) * 10, w: Math.round(r.fromWeight / 10) * 10, pct: Math.round(r.weightShare * 100) }) : r.weightShare > 0.05 ? t("fill.how.weight") : t("fill.how.usual");
-      const state = r.settled ? t("fill.settled") : tf("fill.settling", { n: r.after, of: FILL_AFTER });
-      return `<div class="rtrow fillrow"><div class="rtnm">${esc(range(f.from, f.to))} · ${esc(tn("fill.days", r.days))}<span class="fillwhat">${esc(what)}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>${esc(state)}</span></div><button type="button" class="collbtn" data-fill="${esc(f.from)}" aria-label="${esc(tf("fill.removetip", { range: range(f.from, f.to) }))}">${esc(t("btn.remove"))}</button></div>`;
-    }).join("");
-    list.querySelectorAll("[data-fill]").forEach((b) => b.onclick = () => {
-      void removeFill(b.dataset.fill);
-    });
-  }
-  async function addFill() {
-    const today = localDate();
-    let from2 = el3("fillFrom").value, to = el3("fillTo").value;
-    if (!from2 || !to) {
-      msg2(t("fill.need"), true);
-      return;
-    }
-    if (from2 > to) [from2, to] = [to, from2];
-    if (to >= today) {
-      msg2(t("fill.past"), true);
-      return;
-    }
-    if (dnum(to) - dnum(from2) + 1 > FILL_MAX_DAYS) {
-      msg2(tf("fill.toolong", { n: FILL_MAX_DAYS }), true);
-      return;
-    }
-    if (S.loadFailed) {
-      msg2(t("msg.loadfail.save"), true);
-      return;
-    }
-    const replaced = S.fills.filter((f) => !(f.to < from2 || f.from > to)).length;
-    S.fills = normFills(S.fills.concat([{ from: from2, to, made: today }]));
-    const ok = await saveFills();
-    if (!ok) {
-      msg2(t("msg.savefail"), true);
-      return;
-    }
-    const r = fillEstimate(S.entries, { from: from2, to }, today, S.settings);
-    msg2(r.kcal == null ? t("fill.nofood") : replaced ? t("fill.replaced") : "");
-    render();
-    flash(tf("fill.done", { range: range(from2, to) }));
-  }
-  async function removeFill(from2) {
-    const f = S.fills.find((x) => x.from === from2);
-    if (!f) return;
-    S.fills = S.fills.filter((x) => x !== f);
-    if (!await saveFills()) {
-      msg2(t("msg.savefail"), true);
-      return;
-    }
-    msg2("");
-    render();
-    flash(tf("fill.removed", { range: range(f.from, f.to) }));
-  }
-  function initFills() {
-    const go3 = $("fillGo");
-    if (!go3) return;
-    go3.onclick = () => {
-      void addFill();
-    };
-  }
-
   // src/ui/nav.js
   var PAGES2 = ["body", "workout", "guide", "gym", "settings", "history"];
   function showPage(k) {
     if (PAGES2.indexOf(k) < 0) k = "body";
     V.curPage = k;
     PAGES2.forEach((p) => {
-      const el5 = $("pg-" + p);
-      if (el5) el5.classList.toggle("on", p === k);
+      const el4 = $("pg-" + p);
+      if (el4) el4.classList.toggle("on", p === k);
     });
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.pg === k));
     const bar = $("dayBar");
@@ -11027,7 +10921,6 @@
       drawWeight(S.entries.filter((e) => e.weight != null));
       drawBody();
       drawCalibration();
-      drawFills();
       refreshManualTarget();
       drawProtein();
       drawBMR();
@@ -11121,17 +11014,17 @@
   var at = 0;
   var root = null;
   var opened = [];
-  var visible = (el5) => !!el5 && el5.offsetParent !== null && el5.getBoundingClientRect().height > 0;
+  var visible = (el4) => !!el4 && el4.offsetParent !== null && el4.getBoundingClientRect().height > 0;
   function target(s) {
     showPage(s.page);
-    let el5 = document.querySelector(s.sel);
-    const shut = el5 && el5.closest(".card.folded");
+    let el4 = document.querySelector(s.sel);
+    const shut = el4 && el4.closest(".card.folded");
     if (shut) {
       shut.classList.remove("folded");
       opened.push(shut);
     }
-    if (el5 && s.card) el5 = el5.closest(".card");
-    return visible(el5) ? el5 : null;
+    if (el4 && s.card) el4 = el4.closest(".card");
+    return visible(el4) ? el4 : null;
   }
   function build() {
     const r = document.createElement("div");
@@ -11150,10 +11043,10 @@
     r.querySelector("#tourNext").onclick = () => go(1);
     return r;
   }
-  function place(el5) {
+  function place(el4) {
     if (!root) return;
     const ring = root.querySelector(".tour-ring"), card = root.querySelector(".tour-card");
-    const b = el5.getBoundingClientRect(), pad = 6, vh = window.innerHeight, vw = window.innerWidth;
+    const b = el4.getBoundingClientRect(), pad = 6, vh = window.innerHeight, vw = window.innerWidth;
     const top = Math.max(4, b.top - pad), bottom = Math.min(vh - 4, b.bottom + pad);
     Object.assign(ring.style, { top: top + "px", left: Math.max(4, b.left - pad) + "px", width: Math.min(vw - 8, b.width + pad * 2) + "px", height: Math.max(24, bottom - top) + "px" });
     const roomBelow = vh - bottom, roomAbove = top;
@@ -11163,8 +11056,8 @@
   }
   function show() {
     if (!root) return;
-    const s = steps[at], el5 = target(s);
-    if (!el5) {
+    const s = steps[at], el4 = target(s);
+    if (!el4) {
       steps.splice(at, 1);
       if (at >= steps.length) {
         void endTour();
@@ -11173,9 +11066,9 @@
       show();
       return;
     }
-    const tall = el5.getBoundingClientRect().height > window.innerHeight * 0.5;
-    if (tall) window.scrollTo(0, el5.getBoundingClientRect().top + window.scrollY - 12);
-    else el5.scrollIntoView({ block: "center" });
+    const tall = el4.getBoundingClientRect().height > window.innerHeight * 0.5;
+    if (tall) window.scrollTo(0, el4.getBoundingClientRect().top + window.scrollY - 12);
+    else el4.scrollIntoView({ block: "center" });
     $("tourCount").textContent = tf("tour.count", { n: at + 1, of: steps.length });
     $("tourTitle").textContent = t("tour." + s.key + ".h");
     $("tourText").textContent = t("tour." + s.key + ".b");
@@ -11184,7 +11077,7 @@
     $("tourBack").disabled = at === 0;
     $("tourNext").textContent = t(at === steps.length - 1 ? "tour.done" : "tour.next");
     requestAnimationFrame(() => {
-      place(el5);
+      place(el4);
       root.querySelector(".tour-card").focus({ preventScroll: true });
     });
   }
@@ -11200,8 +11093,8 @@
   }
   var reflow = () => {
     if (root && steps[at]) {
-      const el5 = target(steps[at]);
-      if (el5) place(el5);
+      const el4 = target(steps[at]);
+      if (el4) place(el4);
     }
   };
   function tourOpen() {
@@ -11315,33 +11208,33 @@
   var picked2 = /* @__PURE__ */ new Set();
   var mode = "add";
   var undo = null;
-  var el4 = (id) => $(id);
-  var msg3 = (m) => {
-    el4("cpMsg").textContent = m;
+  var el3 = (id) => $(id);
+  var msg2 = (m) => {
+    el3("cpMsg").textContent = m;
   };
   var andList = (xs) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
   function draw2() {
     const empty = dayPlanEmpty(from), p = dayPlan(from);
-    el4("cpTitle").textContent = tf("copy.title", { day: dayName(from) });
-    el4("cpWhat").textContent = empty ? tf("copy.empty", { day: dayName(from) }) : tf("copy.what", { day: dayName(from), list: andList([[p.lifts.length, "copy.lifts"], [p.sx.length, "copy.sx"], [p.cd.length, "copy.cd"]].filter(([n]) => n > 0).map(([n, k]) => tn(k, n))) });
-    el4("cpDays").innerHTML = DAY_KEYS.filter((d) => d !== from).map((d) => `<button type="button" class="mchip${picked2.has(d) ? " on" : ""}" data-d="${d}" aria-pressed="${picked2.has(d)}">${esc(dayShort(d))}</button>`).join("");
-    el4("cpDays").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el3("cpTitle").textContent = tf("copy.title", { day: dayName(from) });
+    el3("cpWhat").textContent = empty ? tf("copy.empty", { day: dayName(from) }) : tf("copy.what", { day: dayName(from), list: andList([[p.lifts.length, "copy.lifts"], [p.sx.length, "copy.sx"], [p.cd.length, "copy.cd"]].filter(([n]) => n > 0).map(([n, k]) => tn(k, n))) });
+    el3("cpDays").innerHTML = DAY_KEYS.filter((d) => d !== from).map((d) => `<button type="button" class="mchip${picked2.has(d) ? " on" : ""}" data-d="${d}" aria-pressed="${picked2.has(d)}">${esc(dayShort(d))}</button>`).join("");
+    el3("cpDays").querySelectorAll("button").forEach((b) => b.onclick = () => {
       const d = b.dataset.d;
       if (picked2.has(d)) picked2.delete(d);
       else picked2.add(d);
       draw2();
     });
-    el4("cpMode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
-    el4("cpHowNote").textContent = mode === "add" ? t("copy.add.note") : tf("copy.replace.note", { day: dayName(from) });
-    el4("cpGo").disabled = empty;
-    el4("cpUndo").style.display = undo ? "" : "none";
+    el3("cpMode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+    el3("cpHowNote").textContent = mode === "add" ? t("copy.add.note") : tf("copy.replace.note", { day: dayName(from) });
+    el3("cpGo").disabled = empty;
+    el3("cpUndo").style.display = undo ? "" : "none";
   }
   function cpOpen() {
-    from = el4("fDay").value || "mon";
+    from = el3("fDay").value || "mon";
     picked2 = /* @__PURE__ */ new Set();
     mode = "add";
     undo = null;
-    msg3("");
+    msg2("");
     draw2();
     dlgOpen("cpWrap");
   }
@@ -11352,12 +11245,12 @@
   async function go2() {
     if (dayPlanEmpty(from)) return;
     if (!picked2.size) {
-      msg3(t("copy.pick"));
+      msg2(t("copy.pick"));
       return;
     }
     const to = DAY_KEYS.filter((d) => picked2.has(d));
     undo = await copyDayRoutines(from, to, mode);
-    msg3(tf("copy.done", { day: dayName(from), days: to.map((d) => dayShort(d)).join(", ") }));
+    msg2(tf("copy.done", { day: dayName(from), days: to.map((d) => dayShort(d)).join(", ") }));
     picked2 = /* @__PURE__ */ new Set();
     draw2();
     render();
@@ -11366,23 +11259,23 @@
     if (!undo) return;
     await restoreWeek(undo);
     undo = null;
-    msg3(t("copy.undone"));
+    msg2(t("copy.undone"));
     draw2();
     render();
   }
   function initCopyDay() {
-    el4("copyDayBtn").onclick = cpOpen;
-    el4("cpX").onclick = cpClose;
-    el4("cpWrap").onclick = (ev) => {
-      if (ev.target === el4("cpWrap")) cpClose();
+    el3("copyDayBtn").onclick = cpOpen;
+    el3("cpX").onclick = cpClose;
+    el3("cpWrap").onclick = (ev) => {
+      if (ev.target === el3("cpWrap")) cpClose();
     };
-    el4("cpGo").onclick = () => {
+    el3("cpGo").onclick = () => {
       void go2();
     };
-    el4("cpUndo").onclick = () => {
+    el3("cpUndo").onclick = () => {
       void undoCopy();
     };
-    el4("cpMode").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el3("cpMode").querySelectorAll("button").forEach((b) => b.onclick = () => {
       mode = b.dataset.m === "replace" ? "replace" : "add";
       draw2();
     });
@@ -11390,6 +11283,11 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.1", date: "2026-12-13", notes: [
+      "Missed days now fill themselves: any day with no food logged, or a 0 that is not a fast day, gets an estimate from your weight either side and what you usually eat. No card to fill in.",
+      "A day with food but no protein gets protein from your usual share, and History shows weight drawn between your weigh-ins. Every estimate is grey with ≈, and anything you log replaces it.",
+      "Today is left alone while you are still logging it, and a break of more than 60 days is not filled."
+    ] },
     { v: "10.0", date: "2026-12-13", notes: [
       "Missed days: on the Body page, Fill missed days estimates food and protein for days you could not log (a trip, a busy week, a big event), from your weight before and after and what you usually eat. Estimates show in grey with ≈ and keep sharpening for two weeks as you log again. Anything you log yourself always wins.",
       "Routines can use a progression method: the usual reps-then-weight, linear (same reps, weight up each time), weekly waves (fewer reps, more weight each week) or undulating (heavy, medium and light days).",
@@ -11843,10 +11741,10 @@
       initFold();
       document.querySelectorAll(".foldhead").forEach((h) => h.onclick = () => chartFoldToggle(h.querySelector(".foldbtn").dataset.fold));
       $("sched").onclick = (ev) => {
-        const el5 = ev.target.closest(".day");
-        if (!el5) return;
-        $("fDay").value = el5.dataset.day;
-        buildExForm(S.entries.find((e) => e.date === $("fDate").value), el5.dataset.day);
+        const el4 = ev.target.closest(".day");
+        if (!el4) return;
+        $("fDay").value = el4.dataset.day;
+        buildExForm(S.entries.find((e) => e.date === $("fDate").value), el4.dataset.day);
       };
       $("dpGrid").onclick = (ev) => {
         const b = ev.target.closest("[data-d]");
@@ -11909,7 +11807,6 @@
       $("sxWrap").onclick = (ev) => {
         if (ev.target === $("sxWrap")) sxClose();
       };
-      initFills();
       $("restStart").onclick = () => startRest(null, null);
       $("restSnd").onclick = toggleRestSound;
       $("restPause").onclick = restPause;
@@ -11945,7 +11842,6 @@
       await loadStretches2();
       await loadCardio2();
       await loadGym2();
-      await loadFills();
       await loadBackupDate2();
       await loadUndo2();
       await load();
@@ -11984,8 +11880,8 @@
       return true;
     }
     const open2 = [["abWrap", abClose], ["kpWrap", kpClose], ["shWrap", shClose], ["sxWrap", sxClose], ["cdWrapSheet", cdClose], ["dpWrap", dpClose], ["cpWrap", cpClose], ["clWrap", clClose]].find(([id]) => {
-      const el5 = $(id);
-      return el5 && el5.classList.contains("show");
+      const el4 = $(id);
+      return el4 && el4.classList.contains("show");
     });
     if (!open2) return false;
     open2[1]();

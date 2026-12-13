@@ -3,7 +3,6 @@
 import type { Day } from '../core/types';
 import { normSettings, normTheme, normGym, type Settings } from '../store/schema';
 import { emptyRoutines, type Routines } from '../store/routines';
-import type { Fill } from '../core/backfill';
 
 type Rec<T> = Record<string, T>;
 export interface Move { key: string; name: string; short: string; note: string; def: number; added: boolean; unit: string | null; group: string;
@@ -33,7 +32,6 @@ export const S = {
   /** The plan as read from storage, kept for re-reading stretch/cardio pins after the lists load. */
   planRaw: null as unknown,
   /** Stretches of missed days the user filled with estimates (the estimates themselves are worked out each time). */
-  fills: [] as Fill[],
   gym: normGym(null),
   theme: normTheme(null),
   /** Date of the last backup file saved, and today's undo snapshot. */

@@ -26,7 +26,7 @@ export function drawHistory(){
     return '<span class="chk">'+n+'</span>'+(bits.length?' <span class="dash">'+bits.join(' ')+'</span>':'');
   };
   const rows=S.entries.slice(-V.histShown).reverse();
-  // a missed day filled with estimates shows them in grey, marked ≈, where nothing was logged
+  // estimates show in grey, marked ≈, where nothing (or a 0 that is not a fast day) was logged
   const est=new Map(entriesEst(true).filter(e=>e.est).map(e=>[e.date,e]));
   const estCell=(e,f,fmt)=>{ const x=est.get(e.date); return (x && x.est[f] && x[f]!=null) ? `<span class="est" title="${esc(t('hist.est'))}">≈${fmt(x[f])}</span>` : null; };
   body.innerHTML=rows.map(e=>{
@@ -34,10 +34,10 @@ export function drawHistory(){
     return `<tr>
     <td>${fmtDM(e.date)}</td>
     <td>${d?esc(dayShort(d)):'·'}</td>
-    <td class="w">${e.weight!=null?e.weight.toFixed(1):(estCell(e,'weight',v=>v.toFixed(1))||'·')}</td>
+    <td class="w">${estCell(e,'weight',v=>v.toFixed(1))||(e.weight!=null?e.weight.toFixed(1):'·')}</td>
     <td>${e.bf!=null?e.bf.toFixed(1):'·'}</td>
-    <td>${e.kcal!=null?e.kcal:e.fast?esc(t('hist.fast')):(estCell(e,'kcal',v=>v)||'·')}</td>
-    <td>${e.prot!=null?e.prot:(estCell(e,'prot',v=>v)||'·')}</td>
+    <td>${estCell(e,'kcal',v=>v)||(e.kcal!=null?e.kcal:e.fast?esc(t('hist.fast')):'·')}</td>
+    <td>${estCell(e,'prot',v=>v)||(e.prot!=null?e.prot:'·')}</td>
     <td>${mobCell(e)}</td>
     <td><button class="del" data-d="${e.date}" title="${esc(t('hist.del'))}" aria-label="${esc(t('hist.del'))}">✕</button></td></tr>`;
   }).join('');

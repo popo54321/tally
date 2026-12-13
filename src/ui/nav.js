@@ -21,7 +21,6 @@ import { drawTheme } from './theme';
 import { drawUndo, drawVersion } from './sync';
 import { foldApplyAll } from './fold';
 import { drawDayRoutines, drawRoutines } from './routines';
-import { drawFills } from './fills';
 
 export const PAGES=['body','workout','guide','gym','settings','history'];
 export function showPage(k){
@@ -40,7 +39,7 @@ export function shiftDay(n){
   $("fDate").value=ds; fillForm(ds); render();
 }
 export const PAGE_DRAW = {
-  body:     () => { drawBodyStats(); drawWeight(S.entries.filter(e=>e.weight!=null)); drawBody(); drawCalibration(); drawFills(); refreshManualTarget(); drawProtein(); drawBMR(); },
+  body:     () => { drawBodyStats(); drawWeight(S.entries.filter(e=>e.weight!=null)); drawBody(); drawCalibration(); refreshManualTarget(); drawProtein(); drawBMR(); },
   workout:  () => { drawRoutines(); drawPlates(); drawStrength(); drawSxTrend(); drawCdTrend(); drawProg(); drawColl(); },
   guide:    () => drawGuide(),
   gym:      () => drawGym(),

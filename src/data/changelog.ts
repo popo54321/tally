@@ -3,6 +3,11 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.1', date: '2026-12-13', notes: [
+    'Missed days now fill themselves: any day with no food logged, or a 0 that is not a fast day, gets an estimate from your weight either side and what you usually eat. No card to fill in.',
+    'A day with food but no protein gets protein from your usual share, and History shows weight drawn between your weigh-ins. Every estimate is grey with ≈, and anything you log replaces it.',
+    'Today is left alone while you are still logging it, and a break of more than 60 days is not filled.',
+  ] },
   { v: '10.0', date: '2026-12-13', notes: [
     'Missed days: on the Body page, Fill missed days estimates food and protein for days you could not log (a trip, a busy week, a big event), from your weight before and after and what you usually eat. Estimates show in grey with ≈ and keep sharpening for two weeks as you log again. Anything you log yourself always wins.',
     'Routines can use a progression method: the usual reps-then-weight, linear (same reps, weight up each time), weekly waves (fewer reps, more weight each week) or undulating (heavy, medium and light days).',

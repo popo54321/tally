@@ -98,14 +98,13 @@ function person({ pre = 35, gap = 14, post = 14, extra = 500, weighEvery = 1 }) 
   ok(r.prot > r.kcal * 0.05 && r.prot < r.kcal * 0.09, `protein comes from your own share of protein (${r.prot} g of ${r.kcal} kcal)`);
   const ws = Object.values(r.perDay).map(x => x.weight);
   ok(ws.every(w => w != null) && Math.abs(ws[0] - r.startKg) < 0.3, 'weight is drawn from where it was to where it went');
-  const filled = C.withFills(p.days, [{ from: p.gapFrom, to: p.gapTo, made: p.gapTo }], p.today, SET);
+  const filled = C.withEstimates(p.days, p.today, SET);
   const day = filled.find(e => e.date === p.gapFrom);
   ok(day && day.est && day.est.kcal && day.weight == null, 'filled days are marked as estimates; weight is left out unless asked for');
   const mine = filled.find(e => e.date === mid);
   ok(mine.kcal === 1234 && !mine.est.kcal && mine.est.prot, 'a logged number is never replaced, only the missing one is filled');
-  ok(C.withFills(p.days, [], p.today, SET) === p.days, 'with nothing filled, the days are untouched');
   const fast = p.days.concat([{ date: date(35 + 5), fast: true }]).sort((a, b) => a.date.localeCompare(b.date));
-  const ff = C.withFills(fast, [{ from: p.gapFrom, to: p.gapTo, made: p.gapTo }], p.today, SET).find(e => e.date === date(35 + 5));
+  const ff = C.withEstimates(fast, p.today, SET).find(e => e.date === date(35 + 5));
   ok(ff.kcal == null && !(ff.est && ff.est.kcal), 'a marked fasting day stays a fasting day');
 }
 
@@ -122,22 +121,35 @@ function person({ pre = 35, gap = 14, post = 14, extra = 500, weighEvery = 1 }) 
 // 7. The maintenance estimate counts filled food, but filled days do not count towards trusting it.
 {
   const p = person({ gap: 14, extra: 500 });
-  const fills = [{ from: p.gapFrom, to: p.gapTo, made: p.gapTo }];
   const plain = C.calcCalibration(C.entriesInWindow(p.days, 28));
-  const filled = C.calcCalibration(C.entriesInWindow(C.withFills(p.days, fills, p.today, SET), 28));
+  const filled = C.calcCalibration(C.entriesInWindow(C.withEstimates(p.days, p.today, SET), 28));
   ok(filled.kcalDays === plain.kcalDays, 'filled days are not counted as days with food logged');
   ok(Math.abs(filled.tdee - p.tdee) < Math.abs(plain.tdee - p.tdee) + 50, `maintenance with the stretch filled: ${Math.round(filled.tdee)} (without: ${Math.round(plain.tdee)}, true ${Math.round(p.tdee)})`);
 }
 
-// 8. Saved stretches are cleaned; the offered stretch is the latest gap in food logs.
+// 8. Missed days fill themselves: every gap in food logs, zeros that are not fasts, protein on food-only days,
+//    weight between weigh-ins; today, long breaks and people who never log food are left alone.
 {
-  const f = C.normFills([{ from: '2026-03-01', to: '2026-03-05' }, { from: '2026-03-04', to: '2026-03-06', made: '2026-03-07' }, { from: 'x', to: '2026-01-01' },
-    { from: '2026-02-01', to: '2026-01-01' }, { from: '2026-01-01', to: '2026-12-31' }, null, { from: '2026-02-30', to: '2026-03-01' }]);
-  ok(JSON.stringify(f) === JSON.stringify([{ from: '2026-03-04', to: '2026-03-06', made: '2026-03-07' }]), 'bad, too long and overlapping stretches are dropped (the later one stays)');
-  const days = ['2026-03-01', '2026-03-02', '2026-03-08', '2026-03-09'].map(d => ({ date: d, kcal: 2000 }));
-  ok(JSON.stringify(C.lastGap(days, '2026-03-10')) === JSON.stringify({ from: '2026-03-03', to: '2026-03-07' }), 'the latest gap in food logs is offered');
-  ok(JSON.stringify(C.lastGap(days, '2026-03-12')) === JSON.stringify({ from: '2026-03-10', to: '2026-03-11' }), 'days not logged since the last log are offered too');
-  ok(C.lastGap([], '2026-03-10') === null, 'with no food logged at all, nothing is offered');
+  const D = (d, o) => Object.assign({ date: d }, o);
+  const days = [D('2026-03-01', { kcal: 2000, prot: 140, weight: 80 }), D('2026-03-02', { kcal: 2100, prot: 150 }), D('2026-03-03', { kcal: 1900, prot: 130 }),
+    D('2026-03-04', { kcal: 0 }), D('2026-03-05', { kcal: 0, fast: true }), D('2026-03-06', { kcal: 2400 }), D('2026-03-08', { kcal: 2000, prot: 0, weight: 80.6 })];
+  const today = '2026-03-11', out = C.withEstimates(days, today, SET), at = d => out.find(e => e.date === d);
+  ok(at('2026-03-04').est && at('2026-03-04').est.kcal && at('2026-03-04').kcal > 1500, 'a logged 0 that is not a fast day is estimated');
+  ok(at('2026-03-05').kcal === 0 && !(at('2026-03-05').est || {}).kcal, 'a fast day keeps its 0');
+  ok(at('2026-03-07') && at('2026-03-07').est.kcal, 'a day with no record at all gets one, marked as an estimate');
+  ok(at('2026-03-06').kcal === 2400 && at('2026-03-06').est.prot && Math.abs(at('2026-03-06').prot - 2400 * 420 / 6000) <= 1, 'food logged without protein: protein from your own share');
+  ok(at('2026-03-08').est.prot && at('2026-03-08').prot > 100, 'a logged 0 g of protein beside real food is estimated');
+  ok(at('2026-03-09').est.kcal && at('2026-03-10').est.kcal, 'days since the last log, up to yesterday, are filled');
+  ok(!at('2026-03-11'), 'today is left alone while it is still being logged');
+  ok(!out.some(e => e.est && e.est.weight), 'estimated weights only when asked for (they are for showing)');
+  const outW = C.withEstimates(days, today, SET, true);
+  const w4 = outW.find(e => e.date === '2026-03-04');
+  ok(w4.est.weight && w4.weight > 80 && w4.weight < 80.6, `weight drawn between weigh-ins (${w4.weight})`);
+  ok(days[3].kcal === 0 && days[3].est == null, 'the logged days themselves are never changed');
+  ok(C.withEstimates([D('2026-03-01', { weight: 80 }), D('2026-03-09', { weight: 79 })], today, SET).every(e => !e.est), 'nobody who never logs food gets food invented');
+  const brk = [D('2026-01-01', { kcal: 2000 }), D('2026-03-10', { kcal: 2000 })];
+  ok(C.withEstimates(brk, today, SET).length === 2, 'a break of more than 60 days is not filled');
+  ok(JSON.stringify(C.foodGaps(days.filter(e => e.kcal !== 0 || e.fast), today)) === JSON.stringify([{ from: '2026-03-04', to: '2026-03-04' }, { from: '2026-03-07', to: '2026-03-07' }, { from: '2026-03-09', to: '2026-03-10' }]), 'the gaps in food logs are found');
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
