@@ -13,9 +13,9 @@ import { muscleVolume, weekStart } from '../core/volume';
 import { t, tf } from '../i18n/index';
 import { $, esc, flash } from './dom';
 import { dayRoutines, planItem, routineFor, saveRoutines } from '../state/routines';
-import { progNext } from '../core/progression';
+import { progNext, wasDeload } from '../core/progression';
 
-export const APP_VERSION = '10.2.1';
+export const APP_VERSION = '10.2.2';
 export const kcalFloor = () => core.kcalFloor(S.settings.sex);
 export const kcalBand = target => core.kcalBand(target, S.settings.sex);
 export const kcalState = (avg, target) => core.kcalState(avg, target, S.settings.sex);
@@ -132,7 +132,9 @@ export const sessionsBefore = (key, date) => S.entries.filter(e=>e.date<date).ma
 export const liftRoutineOf = (key, dayKey) => (dayKey && routineFor(dayKey,'lift',key)) || S.routines.lift.find(r=>r.items.some(it=>it.k===key)) || null;
 /** Next-session advice for a movement on a date: the routine's method, or its deload week. */
 export function coachFor(ex, dayKey, date, withDay){
-  const sess=S.entries.filter(e=>(withDay ? e.date<=date : e.date<date) && liftsOf(e,ex.key).length).map(e=>({date:e.date, sets:liftsOf(e,ex.key)}));
+  // each session judged by the routine it was done in: one routine's calendar never hides another's sessions
+  const sess=S.entries.filter(e=>(withDay ? e.date<=date : e.date<date) && liftsOf(e,ex.key).length)
+    .map(e=>({date:e.date, sets:liftsOf(e,ex.key), deload:wasDeload(liftRoutineOf(ex.key, e.day), {date:e.date, sets:[]})}));
   return progNext(ex, sess, liftRoutineOf(ex.key, dayKey), date);
 }
 export function fmtLoad(ex, kg){

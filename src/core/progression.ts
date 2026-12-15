@@ -13,7 +13,9 @@ export const PROG_METHODS = ['double', 'linear', 'wave', 'undulating'] as const;
 export type ProgMethod = typeof PROG_METHODS[number];
 /** The parts of a routine these calculations read. weeks: hard weeks before the deload week (none = no deload). */
 export interface Cycle { prog?: ProgMethod; weeks?: number; start?: string }
-export interface Sess { date: string; sets: LiftSet[] }
+/** A logged session. deload: whether it was done in a deload week, as the caller knows it (by the routine it was
+ *  done in); left out, it is worked out from this routine's cycle. */
+export interface Sess { date: string; sets: LiftSet[]; deload?: boolean }
 export const CYCLE_MIN = 1, CYCLE_MAX = 12;
 /** Deload week: this much lighter, half the sets (rounded up), reps at the bottom of the range. */
 export const DELOAD_DROP = 0.1;
@@ -64,6 +66,16 @@ function bestE1(hist: { load: number; reps: number[] }[]): number | null {
 const loadFor = (e: number, reps: number, step: number): number => roundDown(e / (1 + (reps + RESERVE) / 30), step);
 
 /**
+ * Whether a past session was a deload-week session. Never one from before the cycle began: when someone sets
+ * "this is week 1", the week before it was ordinary training, not the previous cycle's deload.
+ */
+export function wasDeload(c: Cycle | null | undefined, s: Sess): boolean {
+  if (typeof s.deload === 'boolean') return s.deload;
+  if (!c || !c.weeks || !c.start || !okDate(c.start) || s.date < c.start) return false;
+  return !!(cycleWeek(c, s.date) || { deload: false }).deload;
+}
+
+/**
  * Next session for a movement in a routine: the routine's method, or the deload week when the date falls in it.
  * Sessions are oldest first and before `date`. Sessions done in a deload week are left out of the history the
  * method reads, so a lighter week never looks like a step back.
@@ -72,7 +84,9 @@ export function progNext(ex: Move | null | undefined, sessions: Sess[] | null | 
   if (!ex || ex.repMin == null || ex.repMax == null) return null;
   const cw = cycleWeek(c, date);
   const all = (sessions || []).filter(s => s && Array.isArray(s.sets));
-  const work = cw ? all.filter(s => !(cycleWeek(c, s.date) || { deload: false }).deload) : all;
+  const lighter = all.filter(s => !wasDeload(c, s));
+  // never lose real history: if leaving out deload weeks would leave nothing to go on, read every session
+  const work = lighter.some(s => workSets(s.sets)) ? lighter : all;
   const prog = (c && c.prog) || 'double';
   const mn = ex.repMin, mx = ex.repMax, step = ex.step || 0;
   const hist = work.map(s => workSets(s.sets)).filter(Boolean) as { load: number; reps: number[] }[];

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-aLuVrTcm9yha362AU/8B8+ZDtfc9XNmNyzZqVUN4E5k='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-1DTHPPrQcUNqTmBCkFWNKDTgP1KR0SzcRrb6Odj7Pyw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3147,11 +3147,17 @@
     return best;
   }
   var loadFor = (e, reps, step) => roundDown(e / (1 + (reps + RESERVE) / 30), step);
+  function wasDeload(c, s) {
+    if (typeof s.deload === "boolean") return s.deload;
+    if (!c || !c.weeks || !c.start || !okDate(c.start) || s.date < c.start) return false;
+    return !!(cycleWeek(c, s.date) || { deload: false }).deload;
+  }
   function progNext(ex, sessions, c, date) {
     if (!ex || ex.repMin == null || ex.repMax == null) return null;
     const cw = cycleWeek(c, date);
     const all = (sessions || []).filter((s) => s && Array.isArray(s.sets));
-    const work = cw ? all.filter((s) => !(cycleWeek(c, s.date) || { deload: false }).deload) : all;
+    const lighter = all.filter((s) => !wasDeload(c, s));
+    const work = lighter.some((s) => workSets(s.sets)) ? lighter : all;
     const prog = c && c.prog || "double";
     const mn = ex.repMin, mx = ex.repMax, step = ex.step || 0;
     const hist = work.map((s) => workSets(s.sets)).filter(Boolean);
@@ -6297,7 +6303,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.2.1";
+  var APP_VERSION = "10.2.2";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -6471,7 +6477,7 @@
   var deltaOf2 = (get3, days) => deltaOf(S.entries, get3, days);
   var liftRoutineOf = (key, dayKey) => dayKey && routineFor(dayKey, "lift", key) || S.routines.lift.find((r) => r.items.some((it) => it.k === key)) || null;
   function coachFor(ex, dayKey, date, withDay) {
-    const sess = S.entries.filter((e) => (withDay ? e.date <= date : e.date < date) && liftsOf(e, ex.key).length).map((e) => ({ date: e.date, sets: liftsOf(e, ex.key) }));
+    const sess = S.entries.filter((e) => (withDay ? e.date <= date : e.date < date) && liftsOf(e, ex.key).length).map((e) => ({ date: e.date, sets: liftsOf(e, ex.key), deload: wasDeload(liftRoutineOf(ex.key, e.day), { date: e.date, sets: [] }) }));
     return progNext(ex, sess, liftRoutineOf(ex.key, dayKey), date);
   }
   function fmtLoad(ex, kg) {
@@ -11262,6 +11268,10 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.2.2", date: "2026-12-15", notes: [
+      "Fixed: after setting which week of a deload cycle you are in, a movement could come back as “first session” at 0 kg, or not go up when it should. The week before your cycle began was wrongly treated as a deload week and left out. Earlier training now always counts.",
+      "Each past session is judged by the routine it was done in, so one routine’s deload week no longer hides another routine’s sessions."
+    ] },
     { v: "10.2.1", date: "2026-12-13", notes: [
       "The ≈ button on Protein now puts in your usual daily protein from the days you logged around it. It no longer scales up with a big eating day, which is mostly extra carbs and fat."
     ] },

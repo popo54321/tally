@@ -3,6 +3,10 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.2.2', date: '2026-12-15', notes: [
+    'Fixed: after setting which week of a deload cycle you are in, a movement could come back as “first session” at 0 kg, or not go up when it should. The week before your cycle began was wrongly treated as a deload week and left out. Earlier training now always counts.',
+    'Each past session is judged by the routine it was done in, so one routine’s deload week no longer hides another routine’s sessions.',
+  ] },
   { v: '10.2.1', date: '2026-12-13', notes: [
     'The ≈ button on Protein now puts in your usual daily protein from the days you logged around it. It no longer scales up with a big eating day, which is mostly extra carbs and fat.',
   ] },

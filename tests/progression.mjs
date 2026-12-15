@@ -97,5 +97,47 @@ ok(d0.load > d1.load && d1.load > d2.load, `undulating: heavier on the heavy day
 ok(C.progNext(ex, [], { prog: 'linear' }, '2026-12-01').kind === 'first', 'nothing logged yet: first session');
 ok(C.progNext({ key: 'x' }, hist, { prog: 'linear' }, '2026-12-01') === null, 'no rep range: no advice, as before');
 
+// ---- 10.2.2: setting the week never wipes earlier training (the "back to 0 kg / does not go up" bug) ----
+{
+  const today = '2026-12-15', setNow = { prog: 'double', weeks: 3, start: C.startFor(today, 1) };   // "this is week 1"
+  const ex2 = { repMin: 6, repMax: 8, step: 2.5, def: 0 };
+  let q = C.progNext(ex2, [S('2026-12-09', 40, 8, 8)], setNow, today);
+  ok(q.kind !== 'first' && q.load === 40, 'a movement last done the week before "week 1" keeps its weight (was: first session, 0 kg)');
+  q = C.progNext(ex2, [S('2026-11-25', 40, 7, 7), S('2026-12-02', 40, 8, 8), S('2026-12-09', 40, 8, 8)], setNow, today);
+  ok(q.kind === 'up' && q.load === 42.5, 'two clean weeks before the cycle began still move it up (was: stuck at 40)');
+  // a session marked by the routine it was done in wins over this routine's calendar
+  const later = { prog: 'double', weeks: 3, start: '2026-11-30' };   // 21-27 Dec is its deload week
+  q = C.progNext(ex2, [S('2026-12-02', 40, 8, 8), Object.assign(S('2026-12-23', 40, 8, 8), { deload: false })], later, '2026-12-30');
+  ok(q.kind === 'up', 'a session done in another routine without a deload counts, whatever this routine’s calendar says');
+  q = C.progNext(ex2, [S('2026-12-02', 40, 7, 7), Object.assign(S('2026-12-23', 36, 6, 6), { deload: true })], later, '2026-12-30');
+  ok(q.load === 40, 'a session marked as a deload is still left out');
+  q = C.progNext(ex2, [Object.assign(S('2026-12-23', 36, 6, 6), { deload: true })], later, '2026-12-30');
+  ok(q.kind !== 'first' && q.load === 36, 'if the only sessions were deload weeks, they are used rather than starting from 0 kg');
+}
+// ---- guard: random histories and cycles never make a logged movement start from scratch ----
+{
+  let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const day = n => new Date(Date.parse('2026-06-01T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  let bad = 0, lost = 0, runs = 0;
+  for (let i = 0; i < 4000; i++) {
+    const exr = { repMin: pick([3, 6, 8]), repMax: pick([6, 8, 12]), step: pick([0, 2.5, 5]), def: 0, unit: null, added: rnd() < 0.2 };
+    if (exr.repMax < exr.repMin) exr.repMax = exr.repMin;
+    const n = 1 + Math.floor(rnd() * 8), sess = []; let d = Math.floor(rnd() * 60);
+    for (let k = 0; k < n; k++) { d += 1 + Math.floor(rnd() * 9); sess.push(S(day(d), pick([20, 40, 60.5]), ...Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => 1 + Math.floor(rnd() * 12)))); if (rnd() < 0.2) sess[sess.length - 1].deload = rnd() < 0.5; }
+    const date = day(d + 1 + Math.floor(rnd() * 14));
+    const cycle = rnd() < 0.3 ? null : { prog: pick(['double', 'linear', 'wave', 'undulating']), weeks: 1 + Math.floor(rnd() * 6), start: C.startFor(day(Math.floor(rnd() * 140)), 1) };
+    const q = C.progNext(exr, sess, cycle, date); runs++;
+    if (!q || q.kind === 'first') bad++;
+    // no hard (non-deload) session before the cycle began may be left out: same advice as without any cycle
+    if (cycle && cycle.prog === 'double' && sess.every(s => s.deload !== true && s.date < cycle.start) && !C.cycleWeek(cycle, date).deload) {
+      const plain = C.progNext(exr, sess, { prog: 'double' }, date);
+      if (JSON.stringify({ ...q, wk: 0, of: 0 }) !== JSON.stringify({ ...plain, wk: 0, of: 0 })) lost++;
+    }
+  }
+  ok(bad === 0, `guard: in ${runs} random histories, a movement with logged sets never comes back as "first session" (${bad} did)`);
+  ok(lost === 0, `guard: training from before a cycle began is never left out (${lost} cases differed)`);
+}
+
 console.log(fails ? `\n${fails} failed` : '\nall passed');
 process.exit(fails ? 1 : 0);
