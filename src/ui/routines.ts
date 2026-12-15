@@ -7,7 +7,8 @@ import { S } from '../state/app';
 import { exByKey, stretchByKey, cardioByKey, activeStretches, activeCardio } from '../state/persist';
 import { ITEM_FIELDS, KINDS, NAME_MAX, MAX_ITEMS, type Kind, type Routine, type RItem } from '../store/routines';
 import { PLAN_SETS_DEF } from '../store/schema';
-import { addToDay, dayRoutines, deleteRoutine, newRoutineId, putRoutine, removeFromDay, routineById, routineDays, saveRoutines } from '../state/routines';
+import { activeAway, addToDay, dayRoutines, deleteRoutine, newRoutineId, putRoutine, removeFromDay, routineById, routineDays, saveRoutines } from '../state/routines';
+import { drawAwayNote, drawTravel, initTravel, onTravelSaved, openTravel, plansUsing, travelPlanFor } from './travel';
 import { t, tf, tn } from '../i18n/index';
 import { $, esc, flash } from './dom';
 import { byName, dayName, dayShort, sameName, sxIsReps } from './shared';
@@ -17,7 +18,7 @@ import { drawMob } from './mobility';
 import { drawCardio } from './cardio';
 
 type Draft = { kind: Kind; id: string; name: string; items: RItem[]; days: Set<string>; isNew: boolean; prog: ProgMethod; weeks: number; wk: number };
-let kind: Kind = 'lift';
+let kind: Kind | 'away' = 'lift';   // 'away': the Travel tab (travel.ts)
 let draft: Draft | null = null;
 let delArmed = false, delTimer: ReturnType<typeof setTimeout> | null = null;
 let addOpen = false;
@@ -37,16 +38,20 @@ export const routineNameFor = (days: string[]) => days.length === 7 ? t('rt.ever
 export function drawRoutines(): void {
   const wrap = el('rtWrap'); if (!wrap) return;
   el('rtKind').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.classList.toggle('on', b.dataset.k === kind));
+  el('awWrap').style.display = kind === 'away' ? '' : 'none';
+  if (kind === 'away') { el('rtList').style.display = 'none'; el('rtForm').style.display = 'none'; drawTravel(); return; }
   el('rtList').style.display = draft ? 'none' : '';
   el('rtForm').style.display = draft ? '' : 'none';
   if (draft) { drawForm(); return; }
-  const list = S.routines[kind];
+  const rk: Kind = kind, list = S.routines[rk];
   el('rtRows').innerHTML = list.length ? list.map(r => {
-    const days = routineDays(kind, r.id), ss = kind === 'lift' ? supersetCount(r) : 0;
-    const bits = [tn(kind === 'lift' ? 'rt.nlift' : kind === 'sx' ? 'rt.nsx' : 'rt.ncd', r.items.length)];
+    const days = routineDays(rk, r.id), ss = rk === 'lift' ? supersetCount(r) : 0;
+    const bits = [tn(rk === 'lift' ? 'rt.nlift' : rk === 'sx' ? 'rt.nsx' : 'rt.ncd', r.items.length)];
     if (ss) bits.push(tn('rt.nss', ss));
-    bits.push(days.length ? dayList(days) : t('rt.nodays'));
-    const peek = r.items.slice(0, 4).map(it => nameOf(kind, it.k)).join(', ') + (r.items.length > 4 ? ' …' : '');
+    const trips = plansUsing(rk, r.id);
+    bits.push(days.length ? dayList(days) : trips.length ? t('away.only') : t('rt.nodays'));
+    if (trips.length) bits.push(tf('away.inplan', { name: trips.map(a => a.name).join(', ') }));
+    const peek = r.items.slice(0, 4).map(it => nameOf(rk, it.k)).join(', ') + (r.items.length > 4 ? ' …' : '');
     return `<div class="rtrow"><div class="rtnm">${esc(r.name)}<span>${esc(bits.join(' · '))}</span><span class="rtpeek">${esc(peek)}</span></div>`
       + `<button type="button" class="collbtn" data-rtedit="${esc(r.id)}">${esc(t('btn.edit'))}</button></div>`;
   }).join('') : `<div class="sxnote">${esc(t(kind === 'lift' ? 'rt.empty.lift' : kind === 'sx' ? 'rt.empty.sx' : 'rt.empty.cd'))}</div>`;
@@ -188,6 +193,8 @@ function refreshLog(): void {
 let dayAddOpen = false;
 export function drawDayRoutines(): void {
   const box = $('dayRt'); if (!box) return;
+  drawAwayNote();
+  const head = box.querySelector('.ctl-lbl'); if (head) head.textContent = t(activeAway() ? 'away.dayhead' : 'rt.dayhead');
   const day = el<HTMLSelectElement>('fDay').value || 'mon';
   const on = KINDS.flatMap(k => dayRoutines(day, k).map(r => ({ k, r })));
   const tag = (k: Kind) => k === 'lift' ? '' : ` <span class="rtkind">${esc(t(k === 'sx' ? 'rt.kind.sx' : 'rt.kind.cd'))}</span>`;
@@ -239,8 +246,8 @@ async function takeOff(k: Kind, id: string, day: string): Promise<void> {
 
 export function initRoutines(): void {
   el('rtKind').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { if (draft) return; kind = b.dataset.k as Kind; drawRoutines(); });
-  el('rtNew').onclick = () => openForm(kind, null);
-  el('rtRows').onclick = ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-rtedit]'); if (b) openForm(kind, b.dataset.rtedit!); };
+  el('rtNew').onclick = () => openForm(kind as Kind, null);
+  el('rtRows').onclick = ev => { const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-rtedit]'); if (b) openForm(kind as Kind, b.dataset.rtedit!); };
   el('rtCancel').onclick = closeForm;
   el('rtSave').onclick = () => { void save(); };
   el('rtDelete').onclick = () => { void remove(); };
@@ -253,4 +260,7 @@ export function initRoutines(): void {
   el('dayRtCyc').onchange = ev => { const s = (ev.target as HTMLElement).closest<HTMLSelectElement>('select[data-cyc]'); if (s) void setWeek(s.dataset.cyc!, +s.value); };
   el('dayRtAdd').onclick = () => { dayAddOpen = !dayAddOpen; drawDayRoutines(); };
   el('dayRtManage').onclick = () => { const c = $('cardRoutines'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  initTravel();
+  onTravelSaved(() => { refreshLog(); render(); drawRoutines(); });
+  el('awayEdit').onclick = () => { if (draft) return; kind = 'away'; openTravel(travelPlanFor()); drawRoutines(); const c = $('cardRoutines'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 }

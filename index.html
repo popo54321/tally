@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-1DTHPPrQcUNqTmBCkFWNKDTgP1KR0SzcRrb6Odj7Pyw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-hXZtU39kKoDFjeoi4GG+HtKb3v4fM7lnEkin+ga9oUg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -506,6 +506,16 @@
   .liftnow{font-size:13.5px;color:var(--ink-dim);text-align:center;margin:14px 0 2px;line-height:1.5}
   .liftnow b{color:var(--ink)}
   .liftnow:empty{display:none}
+  .awaynote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px solid var(--brass);border-radius:9px;padding:9px 11px;margin:-4px 0 12px;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--brass) 10%,transparent)}
+  .awaynote span{flex:1 1 200px}
+  .awdates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .awdays{margin-top:6px}
+  .awdays .mchip{padding:5px 8px;font-size:11px}
+  #awItems .awitem{align-items:flex-start}
+  .rtrow.awold .rtnm{opacity:.6}
+  #awAddBtn{margin-top:10px}
+  #awPool{margin-top:8px}
+  #awMsg.err{color:var(--orange)}
   .coachapply #shApplyBox{margin-top:10px}
   .cabtns{display:flex;gap:8px;margin:8px 0 10px}
   .cabtns .ghostbtn{padding:6px 12px}
@@ -855,6 +865,7 @@
       <div class="dayrt" id="dayRt"><div class="dayrthead"><span class="ctl-lbl" data-i18n="rt.dayhead">Routines</span><span id="dayRtList"></span></div>
         <div class="dayrtbtns"><button type="button" class="ghostbtn" id="dayRtAdd" aria-expanded="false">Add a routine…</button><button type="button" class="ghostbtn" id="dayRtManage" data-i18n="rt.manage">Make or edit routines</button></div>
         <div id="dayRtPick" style="display:none"></div><div id="dayRtCyc"></div></div>
+      <div class="awaynote" id="awayNote" style="display:none"><span id="awayNoteText"></span><button type="button" class="ghostbtn" id="awayEdit" data-i18n="away.editbtn">Edit travel plan</button></div>
       <div class="copyrow"><button type="button" class="ghostbtn" id="copyDayBtn" data-i18n="copy.btn">Copy this day to…</button></div>
       <div class="restctl">
         <div class="seg" id="segRest">
@@ -919,7 +930,7 @@
     <div class="card col-12" id="cardRoutines">
       <div class="lbl" data-i18n-html="rt.title">Routines <span class="sub-note">· workout, stretch and cardio kept separate · put them on weekdays and they all show up in that day’s log</span></div>
       <div id="rtWrap">
-        <div class="seg" id="rtKind"><button type="button" data-k="lift" data-i18n="rt.tab.lift">Workout</button><button type="button" data-k="sx" data-i18n="rt.tab.sx">Stretch</button><button type="button" data-k="cd" data-i18n="rt.tab.cd">Cardio</button></div>
+        <div class="seg" id="rtKind"><button type="button" data-k="lift" data-i18n="rt.tab.lift">Workout</button><button type="button" data-k="sx" data-i18n="rt.tab.sx">Stretch</button><button type="button" data-k="cd" data-i18n="rt.tab.cd">Cardio</button><button type="button" data-k="away" data-i18n="away.tab">Travel</button></div>
         <div id="rtList"><div id="rtRows"></div><button type="button" class="addmove" id="rtNew">+ New workout routine</button></div>
         <div id="rtForm" style="display:none">
           <div class="ctl-lbl" id="rtFormTitle"></div>
@@ -933,6 +944,20 @@
             <div class="sxnote" id="rtCycNote"></div></div>
           <div class="sxnote" id="rtMsg"></div>
           <div class="sh-foot"><button type="button" id="rtCancel" data-i18n="btn.cancel">Cancel</button><button type="button" id="rtDelete" data-i18n="btn.remove">Remove</button><button type="button" class="prim" id="rtSave" data-i18n="btn.saveshort">Save</button></div>
+        </div>
+        <div id="awWrap" style="display:none">
+          <div id="awList"><div class="sxnote" data-i18n="away.intro">Going away? A travel plan replaces your usual routines between two dates, then your usual week comes back by itself.</div><div id="awRows"></div><button type="button" class="addmove" id="awNew" data-i18n="away.newbtn">+ New travel plan</button></div>
+          <div id="awForm" style="display:none">
+            <div class="ctl-lbl" id="awFormTitle"></div>
+            <div class="field"><label for="awName" data-i18n="rt.name">Name</label><input type="text" id="awName" maxlength="40" autocomplete="off" data-i18n-ph="away.name.ph" placeholder="e.g. Bali trip"></div>
+            <div class="awdates"><div class="field"><label for="awFrom" data-i18n="away.from">From</label><input type="date" id="awFrom"></div><div class="field"><label for="awTo" data-i18n="away.to">To (last day)</label><input type="date" id="awTo"></div></div>
+            <div class="ctl-lbl" data-i18n="away.while">Routines while away</div>
+            <div id="awItems"></div>
+            <button type="button" class="ghostbtn" id="awAddBtn"></button>
+            <div id="awPool" style="display:none"></div>
+            <div class="sxnote" id="awMsg"></div>
+            <div class="sh-foot"><button type="button" id="awCancel" data-i18n="btn.cancel">Cancel</button><button type="button" id="awDelete" data-i18n="btn.remove">Remove</button><button type="button" class="prim" id="awSave" data-i18n="btn.saveshort">Save</button></div>
+          </div>
         </div>
       </div>
     </div>
@@ -3215,7 +3240,24 @@
   var MAX_ROUTINES = 60;
   var MAX_ITEMS = 40;
   var NAME_MAX = 40;
-  var emptyRoutines = () => ({ lift: [], sx: [], cd: [], week: { lift: {}, sx: {}, cd: {} } });
+  var AWAY_ID = /^t_[a-z0-9]{1,24}$/;
+  var MAX_AWAY = 30;
+  var emptyWeek = () => ({ lift: {}, sx: {}, cd: {} });
+  var emptyRoutines = () => ({ lift: [], sx: [], cd: [], week: emptyWeek(), away: [] });
+  var okDate2 = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+  function normWeek(wk, mine) {
+    const out = emptyWeek();
+    if (!wk || typeof wk !== "object") return out;
+    for (const kind2 of KINDS) {
+      const w = wk[kind2];
+      if (!w || typeof w !== "object") continue;
+      DAY_KEYS.forEach((d) => {
+        const a = Array.isArray(w[d]) ? w[d].filter((id, i, arr) => typeof id === "string" && mine[kind2].has(id) && arr.indexOf(id) === i) : [];
+        if (a.length) out[kind2][d] = a;
+      });
+    }
+    return out;
+  }
   function normRoutines(x, exists) {
     const out = emptyRoutines();
     if (!x || typeof x !== "object") return out;
@@ -3237,12 +3279,22 @@
         if (kind2 === "lift") Object.assign(rt, normCycle(r));
         out[kind2].push(rt);
       }
-      const mine = new Set(out[kind2].map((r) => r.id)), wk = x.week && x.week[kind2];
+      const mine2 = new Set(out[kind2].map((r) => r.id)), wk = x.week && x.week[kind2];
       if (wk && typeof wk === "object") DAY_KEYS.forEach((d) => {
-        const a = Array.isArray(wk[d]) ? wk[d].filter((id, i, arr) => typeof id === "string" && mine.has(id) && arr.indexOf(id) === i) : [];
+        const a = Array.isArray(wk[d]) ? wk[d].filter((id, i, arr) => typeof id === "string" && mine2.has(id) && arr.indexOf(id) === i) : [];
         if (a.length) out.week[kind2][d] = a;
       });
     }
+    const mine = { lift: new Set(out.lift.map((r) => r.id)), sx: new Set(out.sx.map((r) => r.id)), cd: new Set(out.cd.map((r) => r.id)) };
+    const aids = /* @__PURE__ */ new Set();
+    (Array.isArray(x.away) ? x.away : []).forEach((a) => {
+      if (out.away.length >= MAX_AWAY || !a || typeof a.id !== "string" || !AWAY_ID.test(a.id) || aids.has(a.id)) return;
+      if (!okDate2(a.from) || !okDate2(a.to) || a.from > a.to) return;
+      if (out.away.some((o) => a.from <= o.to && o.from <= a.to)) return;
+      aids.add(a.id);
+      out.away.push({ id: a.id, name: String(a.name == null ? "" : a.name).trim().slice(0, NAME_MAX) || "Travel", from: a.from, to: a.to, week: normWeek(a.week, mine) });
+    });
+    out.away.sort((p, q) => p.from.localeCompare(q.from));
     if (typeof x.plan === "string") out.plan = x.plan;
     return out;
   }
@@ -3362,7 +3414,7 @@
   var KEEP_V1 = true;
   var monthIndex = (d) => +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1;
   var halfOf = (d) => d.slice(0, 4) + "-H" + (+d.slice(5, 7) <= 6 ? 1 : 2);
-  var slotKeyFor = (date, today) => monthIndex(date) >= monthIndex(today) - LIVE_MONTHS ? MONTH_PREFIX + date.slice(0, 7) : HALF_PREFIX + halfOf(date);
+  var slotKeyFor = (date, today2) => monthIndex(date) >= monthIndex(today2) - LIVE_MONTHS ? MONTH_PREFIX + date.slice(0, 7) : HALF_PREFIX + halfOf(date);
   var isSlot = (k) => k.startsWith(MONTH_PREFIX) || k.startsWith(HALF_PREFIX);
   function fingerprint(s) {
     let h = 2166136261;
@@ -3373,9 +3425,9 @@
     return s.length + "." + h.toString(36);
   }
   var DaysStore = class _DaysStore {
-    constructor(kv, today) {
+    constructor(kv, today2) {
       this.kv = kv;
-      this.today = today;
+      this.today = today2;
       this.written = /* @__PURE__ */ new Map();
       // slot key -> JSON last written or read
       this.slots = /* @__PURE__ */ new Set();
@@ -3402,17 +3454,17 @@
         const v = keys.indexOf(k) >= 0 ? await this.kv.get(k) : null;
         return v ? v : null;
       };
-      let fmt = null;
+      let fmt2 = null;
       try {
         const f = await raw(FORMAT_KEY);
-        fmt = f ? JSON.parse(f) : null;
+        fmt2 = f ? JSON.parse(f) : null;
       } catch (e) {
-        fmt = null;
+        fmt2 = null;
       }
       const v1 = await raw(V1_KEY);
-      const v1Changed = !!fmt && fmt.v1 != null && v1 != null && fingerprint(v1) !== fmt.v1;
+      const v1Changed = !!fmt2 && fmt2.v1 != null && v1 != null && fingerprint(v1) !== fmt2.v1;
       for (const k of keys) if (isSlot(k)) this.slots.add(k);
-      if (!fmt || v1Changed) {
+      if (!fmt2 || v1Changed) {
         if (v1 == null) return { days: [], failed: false, needsWrite: false, from: "none" };
         try {
           const a = JSON.parse(v1);
@@ -3457,10 +3509,10 @@
     }
     /** Saves all days (oldest first), writing only what changed. Returns false if storage refused a write. */
     async save(days) {
-      const today = this.today();
+      const today2 = this.today();
       const groups = /* @__PURE__ */ new Map();
       for (const d of days) {
-        const k = slotKeyFor(d.date, today);
+        const k = slotKeyFor(d.date, today2);
         (groups.get(k) || groups.set(k, []).get(k)).push(d);
       }
       const json = /* @__PURE__ */ new Map();
@@ -5513,6 +5565,40 @@
     "lift.obj.lorry.1": "≈ a loaded lorry",
     "lift.obj.whale": "≈ {n} blue whales",
     "lift.obj.whale.1": "≈ a blue whale",
+    "away.tab": "Travel",
+    "away.intro": "Going away? A travel plan replaces your usual routines between two dates, then your usual week comes back by itself.",
+    "away.newbtn": "+ New travel plan",
+    "away.new": "New travel plan",
+    "away.edit": "Edit travel plan",
+    "away.editbtn": "Edit travel plan",
+    "away.name.ph": "e.g. Bali trip",
+    "away.from": "From",
+    "away.to": "To (last day)",
+    "away.while": "Routines while away",
+    "away.add": "+ Add a routine",
+    "away.none": "No routines yet: add one, or leave it empty for a trip with no training.",
+    "away.allin": "Every routine is already in this plan.",
+    "away.noroutines": "No routines yet: make one in the Workout, Stretch or Cardio tab first.",
+    "away.k.lift": "workout",
+    "away.k.sx": "stretch",
+    "away.k.cd": "cardio",
+    "away.range": "{from} to {to}",
+    "away.now": "running now",
+    "away.upcoming": "coming up",
+    "away.ended": "ended",
+    "away.rest": "no training",
+    "away.needname": "Give the travel plan a name.",
+    "away.needdates": "Pick both dates.",
+    "away.order": "The last day comes after the first.",
+    "away.clash": "These dates overlap “{name}” ({from} to {to}).",
+    "away.saved.new": "Travel plan “{name}” saved",
+    "away.saved": "“{name}” saved",
+    "away.del.warn": "Removes this travel plan. Your usual routines are not touched, and nothing you logged changes.",
+    "away.deleted": "Travel plan “{name}” removed",
+    "away.note": "Travel plan “{name}” until {to}. Your usual routines come back on {back}.",
+    "away.dayhead": "Travel routines",
+    "away.only": "travel only",
+    "away.inplan": "in {name}",
     "cl.btn": "Update log",
     "cl.title": "Update log",
     "cl.new": "What’s new in Tally {v}",
@@ -5744,18 +5830,18 @@
   var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   var esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function applyLang() {
-    document.querySelectorAll("[data-i18n]").forEach((el4) => {
-      el4.textContent = t(el4.getAttribute("data-i18n"));
+    document.querySelectorAll("[data-i18n]").forEach((el5) => {
+      el5.textContent = t(el5.getAttribute("data-i18n"));
     });
-    document.querySelectorAll("[data-i18n-html]").forEach((el4) => {
-      el4.innerHTML = t(el4.getAttribute("data-i18n-html"));
+    document.querySelectorAll("[data-i18n-html]").forEach((el5) => {
+      el5.innerHTML = t(el5.getAttribute("data-i18n-html"));
     });
-    document.querySelectorAll("[data-i18n-ph]").forEach((el4) => {
-      el4.placeholder = t(el4.getAttribute("data-i18n-ph"));
+    document.querySelectorAll("[data-i18n-ph]").forEach((el5) => {
+      el5.placeholder = t(el5.getAttribute("data-i18n-ph"));
     });
-    document.querySelectorAll("[data-i18n-title]").forEach((el4) => {
-      el4.title = t(el4.getAttribute("data-i18n-title"));
-      if (!/[A-Za-z0-9]/.test(el4.textContent)) el4.setAttribute("aria-label", el4.title);
+    document.querySelectorAll("[data-i18n-title]").forEach((el5) => {
+      el5.title = t(el5.getAttribute("data-i18n-title"));
+      if (!/[A-Za-z0-9]/.test(el5.textContent)) el5.setAttribute("aria-label", el5.title);
     });
   }
   function fmtDelta(lbl, d, unit) {
@@ -5768,10 +5854,10 @@
     if (e) e.className = "dot " + (v >= good ? "ok" : v >= mid ? "mid" : "no");
   }
   var isObj2 = (x) => !!x && typeof x === "object" && !Array.isArray(x);
-  function flash(msg3, err) {
+  function flash(msg4, err) {
     const els = ["savedMsg", "savedMsg2"].map($).filter(Boolean);
     els.forEach((m) => {
-      m.textContent = msg3;
+      m.textContent = msg4;
       m.style.color = err ? "var(--rust)" : "var(--orange)";
       m.classList.add("show");
     });
@@ -5946,8 +6032,8 @@
     return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
   };
   var mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
-  function fillEstimate(days, fill, today, o) {
-    const a = dnum(fill.from), b = dnum(fill.to), now = dnum(today), n = b - a + 1;
+  function fillEstimate(days, fill, today2, o) {
+    const a = dnum(fill.from), b = dnum(fill.to), now = dnum(today2), n = b - a + 1;
     const res = {
       from: fill.from,
       to: fill.to,
@@ -6031,9 +6117,9 @@
     delete c.est;
     return c;
   }
-  function estimateDay(days, date, today, o) {
+  function estimateDay(days, date, today2, o) {
     const res = { kcal: null, prot: null, weight: null };
-    const t0 = dnum(date), now = Math.max(dnum(today), t0 + 1);
+    const t0 = dnum(date), now = Math.max(dnum(today2), t0 + 1);
     const base = (days || []).filter((e) => e.date !== date).map(realOnly);
     const food = new Set(base.filter((e) => kcalOf(e) != null).map((e) => dnum(e.date)));
     if (food.size) {
@@ -6041,7 +6127,7 @@
       let a = t0, b = t0;
       while (a - 1 > first && !food.has(a - 1) && b - a + 1 < FILL_MAX_DAYS) a--;
       while (b + 1 < now && b + 1 < last && !food.has(b + 1) && b - a + 1 < FILL_MAX_DAYS) b++;
-      const r = fillEstimate(base, { from: dateOf(a), to: dateOf(b) }, today, o);
+      const r = fillEstimate(base, { from: dateOf(a), to: dateOf(b) }, today2, o);
       if (r.usual != null) res.kcal = r.kcal;
       const pNear = base.filter((e) => {
         const t2 = dnum(e.date);
@@ -6086,17 +6172,29 @@
   function planSig() {
     return JSON.stringify(DAY_KEYS.map((d) => [S.planExtras[d] || [], Object.entries(S.planSets[d] || {}).sort(), S.planSx[d] || [], S.planCd[d] || []]));
   }
-  function dayRoutines(day, kind2) {
-    const ids = S.routines.week[kind2][day] || [];
+  var viewDate = null;
+  var awayOn = (date) => date && S.routines.away.find((a) => date >= a.from && date <= a.to) || null;
+  var activeAway = () => awayOn(viewDate);
+  var activeWeek = () => {
+    const a = activeAway();
+    return a ? a.week : S.routines.week;
+  };
+  function setViewDate(date) {
+    viewDate = date;
+    derivePlan();
+  }
+  function dayRoutines(day, kind2, week = activeWeek()) {
+    const ids = week[kind2][day] || [];
     return ids.map((id) => S.routines[kind2].find((r) => r.id === id)).filter(Boolean);
   }
   var routineById = (kind2, id) => S.routines[kind2].find((r) => r.id === id) || null;
   var routineDays = (kind2, id) => DAY_KEYS.filter((d) => (S.routines.week[kind2][d] || []).indexOf(id) >= 0);
-  function derivePlan() {
+  function derivePlan(usual = false) {
+    const week = usual ? S.routines.week : activeWeek();
     const lifts = {}, sets = {}, sx = {}, cd = {};
     DAY_KEYS.forEach((d) => {
       const L = [], N = {};
-      dayRoutines(d, "lift").forEach((r) => r.items.forEach((it) => {
+      dayRoutines(d, "lift", week).forEach((r) => r.items.forEach((it) => {
         if (L.indexOf(it.k) < 0) {
           L.push(it.k);
           if (it.sets) N[it.k] = it.sets;
@@ -6106,7 +6204,7 @@
       if (Object.keys(N).length) sets[d] = N;
       for (const [kind2, map] of [["sx", sx], ["cd", cd]]) {
         const a = [];
-        dayRoutines(d, kind2).forEach((r) => r.items.forEach((it) => {
+        dayRoutines(d, kind2, week).forEach((r) => r.items.forEach((it) => {
           if (a.indexOf(it.k) < 0) a.push(it.k);
         }));
         if (a.length) map[d] = a;
@@ -6196,15 +6294,17 @@
     await saveRoutines();
   }
   async function saveRoutines() {
-    derivePlan();
+    derivePlan(true);
     const okPlan = await savePlan();
+    let ok = okPlan;
     try {
       await STORE.set(RKEY, JSON.stringify(Object.assign({}, S.routines, { plan: planSig() })));
-      return okPlan;
     } catch (e) {
       console.error("routines save failed", e);
-      return false;
+      ok = false;
     }
+    derivePlan();
+    return ok;
   }
   function routinesFromBackup(data, nameFor) {
     const r = data.routines ? normRoutines(data.routines, EXISTS) : null;
@@ -6214,14 +6314,14 @@
     }
     return routinesFromPlan(null, nameFor);
   }
-  function addToDay(kind2, id, day) {
-    const w = S.routines.week[kind2], a = w[day] || (w[day] = []);
+  function addToDay(kind2, id, day, week = activeWeek()) {
+    const w = week[kind2], a = w[day] || (w[day] = []);
     if (a.indexOf(id) >= 0) return false;
     a.push(id);
     return true;
   }
-  function removeFromDay(kind2, id, day) {
-    const w = S.routines.week[kind2], a = (w[day] || []).filter((x) => x !== id);
+  function removeFromDay(kind2, id, day, week = activeWeek()) {
+    const w = week[kind2], a = (w[day] || []).filter((x) => x !== id);
     if (a.length) w[day] = a;
     else delete w[day];
   }
@@ -6234,13 +6334,16 @@
     if (i >= 0) list[i] = clean;
     else list.push(clean);
     DAY_KEYS.forEach((d) => {
-      if (days.indexOf(d) >= 0) addToDay(kind2, r.id, d);
-      else removeFromDay(kind2, r.id, d);
+      if (days.indexOf(d) >= 0) addToDay(kind2, r.id, d, S.routines.week);
+      else removeFromDay(kind2, r.id, d, S.routines.week);
     });
   }
   function deleteRoutine(kind2, id) {
     S.routines[kind2] = S.routines[kind2].filter((r) => r.id !== id);
-    DAY_KEYS.forEach((d) => removeFromDay(kind2, id, d));
+    DAY_KEYS.forEach((d) => {
+      removeFromDay(kind2, id, d, S.routines.week);
+      S.routines.away.forEach((a) => removeFromDay(kind2, id, d, a.week));
+    });
   }
   function dropFromRoutines(kind2, key) {
     let hit = false;
@@ -6281,21 +6384,23 @@
   function routineFor(day, kind2, key) {
     return dayRoutines(day, kind2).find((r) => r.items.some((it) => it.k === key)) || null;
   }
-  var weekSnapshot = () => clone(S.routines.week);
+  var weekSnapshot = () => clone({ week: S.routines.week, away: S.routines.away });
   async function restoreWeek(w) {
-    S.routines.week = clone(w);
+    S.routines.week = clone(w.week);
+    S.routines.away = clone(w.away);
+    derivePlan();
     await saveRoutines();
   }
   async function copyDayRoutines(from2, to, mode2) {
-    const before = weekSnapshot();
+    const before = weekSnapshot(), week = activeWeek();
     for (const kind2 of KINDS) {
-      const src = (S.routines.week[kind2][from2] || []).slice();
+      const src = (week[kind2][from2] || []).slice();
       for (const d of to) {
         if (d === from2) continue;
         if (mode2 === "replace") {
-          if (src.length) S.routines.week[kind2][d] = src.slice();
-          else delete S.routines.week[kind2][d];
-        } else src.forEach((id) => addToDay(kind2, id, d));
+          if (src.length) week[kind2][d] = src.slice();
+          else delete week[kind2][d];
+        } else src.forEach((id) => addToDay(kind2, id, d, week));
       }
     }
     await saveRoutines();
@@ -6303,7 +6408,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.2.2";
+  var APP_VERSION = "10.3";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -6503,10 +6608,10 @@
       wk: plan.wk,
       of: plan.of
     };
-    const msg3 = plan.kind === "reps" && sec ? tf("coach.secs", v) : tf("coach." + plan.kind, v);
+    const msg4 = plan.kind === "reps" && sec ? tf("coach.secs", v) : tf("coach." + plan.kind, v);
     const L = plan.kind === "first" ? "" : fmtLoad(ex, plan.load);
     const W = plan.wk && plan.kind !== "deload" ? `${esc(tf("coach.wk", v))} · ` : "";
-    return `<b>${esc(t("coach.next"))}</b> · ${W}${L ? `<b>${esc(L)}</b> · ` : ""}${esc(msg3)}`;
+    return `<b>${esc(t("coach.next"))}</b> · ${W}${L ? `<b>${esc(L)}</b> · ` : ""}${esc(msg4)}`;
   }
   function recordsLine(ex, r) {
     const b = [];
@@ -6558,9 +6663,9 @@
   };
   var libUsable = (l) => !S.gym.set || libAvailable(l, S.gym.have);
   function weekVolume() {
-    const today = localDate(), start = weekStart(today), todayIdx = (/* @__PURE__ */ new Date(today + "T12:00:00")).getDay();
-    const done = muscleVolume(S.entries.filter((e) => e.date >= start && e.date <= today), exByKey);
-    const cur = S.entries.find((e) => e.date === today);
+    const today2 = localDate(), start = weekStart(today2), todayIdx = (/* @__PURE__ */ new Date(today2 + "T12:00:00")).getDay();
+    const done = muscleVolume(S.entries.filter((e) => e.date >= start && e.date <= today2), exByKey);
+    const cur = S.entries.find((e) => e.date === today2);
     const plan = {};
     MUSCLE_KEYS.forEach((k) => plan[k] = 0);
     DAYS2.forEach((d, i) => {
@@ -6665,8 +6770,8 @@
     return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
   }
   function drawExactNotice() {
-    const el4 = $("restExact");
-    if (el4) el4.style.display = S.settings.restSound && exactAlarmsOff() ? "" : "none";
+    const el5 = $("restExact");
+    if (el5) el5.style.display = S.settings.restSound && exactAlarmsOff() ? "" : "none";
   }
   function audioWake() {
     try {
@@ -6910,9 +7015,9 @@
     ${gone ? "" : '<button type="button" class="mobedit" title="' + esc(t("mob.edittip")) + '" aria-label="' + esc(t("mob.edittip")) + '">⋯</button>'}
   </div>`;
   }
-  function dayLogKeys(plan, today, log) {
+  function dayLogKeys(plan, today2, log) {
     const dayKey = $("fDay").value, date = $("fDate").value;
-    return [.../* @__PURE__ */ new Set([...plan[dayKey] || [], ...today[date] || [], ...Object.keys(log)])];
+    return [.../* @__PURE__ */ new Set([...plan[dayKey] || [], ...today2[date] || [], ...Object.keys(log)])];
   }
   var pinTag = (kind2, key) => {
     const r = routineFor($("fDay").value, kind2, key);
@@ -6951,10 +7056,10 @@
     const hint = $("mobHint");
     if (hint) hint.innerHTML = n ? tf("mob.hint.done", { summary: "<b>" + esc(summary) + "</b>" }) : t("mob.hint.none");
   }
-  function sxMsg(msg3, err) {
+  function sxMsg(msg4, err) {
     const m = $("sxMsg");
     if (!m) return;
-    m.textContent = msg3 || "";
+    m.textContent = msg4 || "";
     m.className = "sh-msg" + (err ? " err" : "");
   }
   function sxResetDel() {
@@ -7181,10 +7286,10 @@
     const tot = $("cdTot");
     if (tot) tot.textContent = n ? tf("done.n", { n }) + (mins ? " · " + mins + " " + t("unit.min") : "") : t("nothingyet");
   }
-  function cdMsg(msg3, err) {
+  function cdMsg(msg4, err) {
     const m = $("cdMsg");
     if (!m) return;
-    m.textContent = msg3 || "";
+    m.textContent = msg4 || "";
     m.className = "sh-msg" + (err ? " err" : "");
   }
   function cdResetDel() {
@@ -7448,10 +7553,10 @@
     if (ex.added) return t("load.bwkg");
     return "kg";
   }
-  function shMsg(msg3, err) {
+  function shMsg(msg4, err) {
     const m = $("shMsg");
     if (!m) return;
-    m.textContent = msg3 || "";
+    m.textContent = msg4 || "";
     m.className = "sh-msg" + (err ? " err" : "");
   }
   function shShow(mode2) {
@@ -7816,9 +7921,9 @@
   function drawSxWeek() {
     const wrap = $("sxWeek");
     if (!wrap) return;
-    const start = weekStart(), today = localDate(), cnt = {}, plain = /* @__PURE__ */ new Set();
+    const start = weekStart(), today2 = localDate(), cnt = {}, plain = /* @__PURE__ */ new Set();
     MUSCLE_KEYS.forEach((k) => cnt[k] = 0);
-    S.entries.filter((e) => e.date >= start && e.date <= today && e.mob).forEach((e) => Object.keys(e.mob).forEach((k) => {
+    S.entries.filter((e) => e.date >= start && e.date <= today2 && e.mob).forEach((e) => Object.keys(e.mob).forEach((k) => {
       const st = stretchByKey(k);
       if (!st) return;
       if (!st.mus || !st.mus.length) {
@@ -7856,8 +7961,8 @@
     const w = weekVolume(), vol = w.vol;
     const stOf = (k) => weekState(k, w, lo, hi, mute);
     [["volLo", lo], ["volHi", hi]].forEach(([id, v]) => {
-      const el4 = $(id);
-      if (el4 && document.activeElement !== el4) el4.value = v;
+      const el5 = $(id);
+      if (el5 && document.activeElement !== el5) el5.value = v;
     });
     const pct2 = (v) => Math.min(100, v / hi * 100);
     const pre = VOL_PRESETS.find((x) => x.lo === lo && x.hi === hi);
@@ -8357,12 +8462,12 @@
     yMin -= padY;
     yMax += padY;
     const yTo = (v) => y1 - (v - yMin) / (yMax - yMin) * (y1 - y0);
-    const fmt = opts.fmt || ((v) => v.toFixed(0));
+    const fmt2 = opts.fmt || ((v) => v.toFixed(0));
     let g = "";
     for (let i = 0; i <= 4; i++) {
       const v = yMin + (yMax - yMin) * i / 4, y = yTo(v);
       g += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${C.grid}"/>`;
-      g += `<text class="axis" x="${x0 - 7}" y="${y + 3}" text-anchor="end">${fmt(v)}</text>`;
+      g += `<text class="axis" x="${x0 - 7}" y="${y + 3}" text-anchor="end">${fmt2(v)}</text>`;
     }
     if (opts.refLine != null) {
       const y = yTo(opts.refLine);
@@ -8657,8 +8762,8 @@
   }
   function drawStrength() {
     const avail = chartCandidates(), sel = chartSelection(), note = $("strNote"), pick = $("strPick");
-    const today = liftedToday();
-    $("strToday").innerHTML = !S.entries.some(trained) ? "" : today.n ? tn("chart.today", today.n, { kg: today.kg.toLocaleString() }) : esc(t("chart.today.none"));
+    const today2 = liftedToday();
+    $("strToday").innerHTML = !S.entries.some(trained) ? "" : today2.n ? tn("chart.today", today2.n, { kg: today2.kg.toLocaleString() }) : esc(t("chart.today.none"));
     chartFoldDraw("str", S.entries.some(trained));
     pick.innerHTML = avail.map((ex) => {
       const i = sel.indexOf(ex.key), on = i >= 0;
@@ -8878,13 +8983,226 @@
     }
   }
 
-  // src/ui/routines.ts
-  var kind = "lift";
+  // src/ui/travel.ts
   var draft = null;
+  var poolOpen = false;
   var delArmed = false;
   var delTimer = null;
-  var addOpen = false;
+  var after = () => {
+  };
+  var onTravelSaved = (fn) => {
+    after = fn;
+  };
   var el = (id) => $(id);
+  var fmt = (d) => {
+    const x = /* @__PURE__ */ new Date(d + "T12:00:00");
+    return isNaN(+x) ? d : x.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  };
+  var nextDay = (d) => new Date(Date.parse(d + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+  var today = () => {
+    const x = /* @__PURE__ */ new Date();
+    return new Date(x.getTime() - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  };
+  var kindWord = (k) => t(k === "lift" ? "away.k.lift" : k === "sx" ? "away.k.sx" : "away.k.cd");
+  var msg = (m, err) => {
+    const b = el("awMsg");
+    b.textContent = m;
+    b.classList.toggle("err", !!err);
+  };
+  var plansUsing = (kind2, id) => S.routines.away.filter((a) => DAY_KEYS.some((d) => (a.week[kind2][d] || []).indexOf(id) >= 0));
+  function drawTravel() {
+    el("awList").style.display = draft ? "none" : "";
+    el("awForm").style.display = draft ? "" : "none";
+    if (draft) {
+      drawForm();
+      return;
+    }
+    const now = today();
+    el("awRows").innerHTML = S.routines.away.length ? S.routines.away.map((a) => {
+      const state = now < a.from ? t("away.upcoming") : now > a.to ? t("away.ended") : t("away.now");
+      const names = KINDS.flatMap((k) => pickList(a, k).map((p) => (routineById(k, p.id) || { name: "?" }).name));
+      return `<div class="rtrow${now > a.to ? " awold" : ""}"><div class="rtnm">${esc(a.name)}<span>${esc(tf("away.range", { from: fmt(a.from), to: fmt(a.to) }))} · ${esc(state)}</span><span class="rtpeek">${esc(names.length ? names.join(", ") : t("away.rest"))}</span></div><button type="button" class="collbtn" data-awedit="${esc(a.id)}">${esc(t("btn.edit"))}</button></div>`;
+    }).join("") : "";
+  }
+  function pickList(a, k) {
+    const out = [];
+    DAY_KEYS.forEach((d) => (a.week[k][d] || []).forEach((id) => {
+      let p = out.find((x) => x.id === id);
+      if (!p) {
+        p = { kind: k, id, days: /* @__PURE__ */ new Set() };
+        out.push(p);
+      }
+      p.days.add(d);
+    }));
+    return out;
+  }
+  function openTravel(id) {
+    const a = id ? S.routines.away.find((x) => x.id === id) || null : null;
+    const start = today();
+    draft = a ? { id: a.id, name: a.name, from: a.from, to: a.to, picks: KINDS.flatMap((k) => pickList(a, k)), isNew: false } : { id: "t_" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name: "", from: start, to: new Date(Date.parse(start + "T12:00:00Z") + 13 * 864e5).toISOString().slice(0, 10), picks: [], isNew: true };
+    poolOpen = !a;
+    resetDel();
+    msg("");
+    el("awName").value = draft.name;
+    el("awFrom").value = draft.from;
+    el("awTo").value = draft.to;
+    drawTravel();
+    if (!a) el("awName").focus();
+  }
+  function closeTravel() {
+    draft = null;
+    resetDel();
+    msg("");
+    drawTravel();
+  }
+  function resetDel() {
+    delArmed = false;
+    if (delTimer) clearTimeout(delTimer);
+    const b = $("awDelete");
+    if (b) b.textContent = t("btn.remove");
+  }
+  function drawForm() {
+    const d = draft;
+    el("awFormTitle").textContent = t(d.isNew ? "away.new" : "away.edit");
+    el("awDelete").style.display = d.isNew ? "none" : "";
+    el("awItems").innerHTML = d.picks.length ? d.picks.map((p, i) => {
+      const r = routineById(p.kind, p.id);
+      return `<div class="rtitem awitem" data-i="${i}"><div class="rtmain"><span class="rtinm">${esc(r ? r.name : "?")} <span class="rtkind">${esc(kindWord(p.kind))}</span></span><div class="muschips awdays">${DAY_KEYS.map((k) => `<button type="button" class="mchip${p.days.has(k) ? " on" : ""}" data-d="${k}" aria-pressed="${p.days.has(k)}">${esc(dayShort(k))}</button>`).join("")}</div></div><button type="button" class="rtrm" aria-label="${esc(t("btn.remove"))}">✕</button></div>`;
+    }).join("") : `<div class="sxnote">${esc(t("away.none"))}</div>`;
+    el("awItems").querySelectorAll(".awitem").forEach((row) => {
+      const p = d.picks[+row.dataset.i];
+      row.querySelector(".rtrm").onclick = () => {
+        d.picks.splice(+row.dataset.i, 1);
+        drawForm();
+      };
+      row.querySelectorAll(".awdays button").forEach((b) => b.onclick = () => {
+        const k = b.dataset.d;
+        if (p.days.has(k)) p.days.delete(k);
+        else p.days.add(k);
+        drawForm();
+      });
+    });
+    el("awAddBtn").textContent = t(poolOpen ? "rt.adddone" : "away.add");
+    const pool2 = el("awPool");
+    pool2.style.display = poolOpen ? "" : "none";
+    if (poolOpen) {
+      const groups = KINDS.map((k) => ({ k, list: S.routines[k].filter((r) => !d.picks.some((p) => p.kind === k && p.id === r.id)) })).filter((g) => g.list.length);
+      pool2.innerHTML = groups.length ? groups.map((g) => `<div class="ctl-lbl">${esc(t(g.k === "lift" ? "rt.tab.lift" : g.k === "sx" ? "rt.tab.sx" : "rt.tab.cd"))}</div><div class="muschips">` + g.list.map((r) => `<button type="button" class="mchip" data-k="${g.k}" data-id="${esc(r.id)}">+ ${esc(r.name)}</button>`).join("") + "</div>").join("") : `<div class="sxnote">${esc(t(KINDS.some((k) => S.routines[k].length) ? "away.allin" : "away.noroutines"))}</div>`;
+      pool2.querySelectorAll("button").forEach((b) => b.onclick = () => {
+        d.picks.push({ kind: b.dataset.k, id: b.dataset.id, days: new Set(DAY_KEYS) });
+        drawForm();
+      });
+    }
+  }
+  async function save() {
+    const d = draft;
+    const name = el("awName").value.trim().slice(0, NAME_MAX);
+    const from2 = el("awFrom").value, to = el("awTo").value;
+    if (!name) {
+      msg(t("away.needname"), true);
+      el("awName").focus();
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from2) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      msg(t("away.needdates"), true);
+      return;
+    }
+    if (from2 > to) {
+      msg(t("away.order"), true);
+      return;
+    }
+    const clash = S.routines.away.find((a) => a.id !== d.id && from2 <= a.to && a.from <= to);
+    if (clash) {
+      msg(tf("away.clash", { name: clash.name, from: fmt(clash.from), to: fmt(clash.to) }), true);
+      return;
+    }
+    if (!AWAY_ID.test(d.id)) d.id = "t_" + Date.now().toString(36);
+    const week = emptyWeek();
+    d.picks.forEach((p) => DAY_KEYS.forEach((k) => {
+      if (p.days.has(k)) (week[p.kind][k] || (week[p.kind][k] = [])).push(p.id);
+    }));
+    const plan = { id: d.id, name, from: from2, to, week };
+    const i = S.routines.away.findIndex((a) => a.id === d.id);
+    if (i >= 0) S.routines.away[i] = plan;
+    else S.routines.away.push(plan);
+    S.routines.away.sort((p, q) => p.from.localeCompare(q.from));
+    refreshView();
+    const ok = await saveRoutines();
+    if (!ok) {
+      msg(t("msg.savefail"), true);
+      return;
+    }
+    draft = null;
+    resetDel();
+    msg("");
+    after();
+    flash(tf(d.isNew ? "away.saved.new" : "away.saved", { name }));
+  }
+  async function remove() {
+    const d = draft;
+    if (d.isNew) return;
+    if (!delArmed) {
+      delArmed = true;
+      el("awDelete").textContent = t("btn.tapagain");
+      msg(t("away.del.warn"), true);
+      delTimer = setTimeout(resetDel, 4e3);
+      return;
+    }
+    const a = S.routines.away.find((x) => x.id === d.id);
+    S.routines.away = S.routines.away.filter((x) => x.id !== d.id);
+    refreshView();
+    await saveRoutines();
+    draft = null;
+    resetDel();
+    msg("");
+    after();
+    if (a) flash(tf("away.deleted", { name: a.name }));
+  }
+  var refreshView = () => {
+    const f = $("fDate");
+    if (f && f.value) setViewDate(f.value);
+  };
+  function drawAwayNote() {
+    const box = $("awayNote");
+    if (!box) return;
+    const a = activeAway();
+    if (!a) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "";
+    $("awayNoteText").textContent = tf("away.note", { name: a.name, to: fmt(a.to), back: fmt(nextDay(a.to)) });
+  }
+  function initTravel() {
+    el("awNew").onclick = () => openTravel(null);
+    el("awRows").onclick = (ev) => {
+      const b = ev.target.closest("[data-awedit]");
+      if (b) openTravel(b.dataset.awedit);
+    };
+    el("awCancel").onclick = closeTravel;
+    el("awSave").onclick = () => {
+      void save();
+    };
+    el("awDelete").onclick = () => {
+      void remove();
+    };
+    el("awAddBtn").onclick = () => {
+      poolOpen = !poolOpen;
+      drawForm();
+    };
+  }
+  function travelPlanFor() {
+    const a = activeAway();
+    return a ? a.id : null;
+  }
+
+  // src/ui/routines.ts
+  var kind = "lift";
+  var draft2 = null;
+  var delArmed2 = false;
+  var delTimer2 = null;
+  var addOpen = false;
+  var el2 = (id) => $(id);
   var nameOf = (k, key) => {
     const x = k === "lift" ? exByKey(key) : k === "sx" ? stretchByKey(key) : cardioByKey(key);
     return x ? x.name : key;
@@ -8902,38 +9220,47 @@
     });
     return n;
   };
-  var msg = (m, err) => {
-    const b = el("rtMsg");
+  var msg2 = (m, err) => {
+    const b = el2("rtMsg");
     b.textContent = m;
     b.classList.toggle("err", !!err);
   };
   var routineNameFor = (days) => days.length === 7 ? t("rt.everyday") : days.length === 1 ? dayName(days[0]) : days.map((d) => dayShort(d)).join(" + ");
   function drawRoutines() {
-    const wrap = el("rtWrap");
+    const wrap = el2("rtWrap");
     if (!wrap) return;
-    el("rtKind").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === kind));
-    el("rtList").style.display = draft ? "none" : "";
-    el("rtForm").style.display = draft ? "" : "none";
-    if (draft) {
-      drawForm();
+    el2("rtKind").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === kind));
+    el2("awWrap").style.display = kind === "away" ? "" : "none";
+    if (kind === "away") {
+      el2("rtList").style.display = "none";
+      el2("rtForm").style.display = "none";
+      drawTravel();
       return;
     }
-    const list = S.routines[kind];
-    el("rtRows").innerHTML = list.length ? list.map((r) => {
-      const days = routineDays(kind, r.id), ss = kind === "lift" ? supersetCount(r) : 0;
-      const bits = [tn(kind === "lift" ? "rt.nlift" : kind === "sx" ? "rt.nsx" : "rt.ncd", r.items.length)];
+    el2("rtList").style.display = draft2 ? "none" : "";
+    el2("rtForm").style.display = draft2 ? "" : "none";
+    if (draft2) {
+      drawForm2();
+      return;
+    }
+    const rk = kind, list = S.routines[rk];
+    el2("rtRows").innerHTML = list.length ? list.map((r) => {
+      const days = routineDays(rk, r.id), ss = rk === "lift" ? supersetCount(r) : 0;
+      const bits = [tn(rk === "lift" ? "rt.nlift" : rk === "sx" ? "rt.nsx" : "rt.ncd", r.items.length)];
       if (ss) bits.push(tn("rt.nss", ss));
-      bits.push(days.length ? dayList(days) : t("rt.nodays"));
-      const peek = r.items.slice(0, 4).map((it) => nameOf(kind, it.k)).join(", ") + (r.items.length > 4 ? " …" : "");
+      const trips = plansUsing(rk, r.id);
+      bits.push(days.length ? dayList(days) : trips.length ? t("away.only") : t("rt.nodays"));
+      if (trips.length) bits.push(tf("away.inplan", { name: trips.map((a) => a.name).join(", ") }));
+      const peek = r.items.slice(0, 4).map((it) => nameOf(rk, it.k)).join(", ") + (r.items.length > 4 ? " …" : "");
       return `<div class="rtrow"><div class="rtnm">${esc(r.name)}<span>${esc(bits.join(" · "))}</span><span class="rtpeek">${esc(peek)}</span></div><button type="button" class="collbtn" data-rtedit="${esc(r.id)}">${esc(t("btn.edit"))}</button></div>`;
     }).join("") : `<div class="sxnote">${esc(t(kind === "lift" ? "rt.empty.lift" : kind === "sx" ? "rt.empty.sx" : "rt.empty.cd"))}</div>`;
-    el("rtNew").textContent = t(kind === "lift" ? "rt.new.lift" : kind === "sx" ? "rt.new.sx" : "rt.new.cd");
+    el2("rtNew").textContent = t(kind === "lift" ? "rt.new.lift" : kind === "sx" ? "rt.new.sx" : "rt.new.cd");
   }
   function openForm(k, id) {
     const r = id ? routineById(k, id) : null;
     kind = k;
     const cw = r ? cycleWeek(r, localDate()) : null;
-    draft = r ? {
+    draft2 = r ? {
       kind: k,
       id: r.id,
       name: r.name,
@@ -8944,23 +9271,23 @@
       weeks: r.weeks || 0,
       wk: cw ? cw.week : 1
     } : { kind: k, id: newRoutineId(), name: "", items: [], days: /* @__PURE__ */ new Set(), isNew: true, prog: "double", weeks: 0, wk: 1 };
-    resetDel();
-    msg("");
+    resetDel2();
+    msg2("");
     addOpen = !r;
-    el("rtName").value = draft.name;
-    el("rtSearch").value = "";
+    el2("rtName").value = draft2.name;
+    el2("rtSearch").value = "";
     drawRoutines();
-    if (!r) el("rtName").focus();
+    if (!r) el2("rtName").focus();
   }
   function closeForm() {
-    draft = null;
-    resetDel();
-    msg("");
+    draft2 = null;
+    resetDel2();
+    msg2("");
     drawRoutines();
   }
-  function resetDel() {
-    delArmed = false;
-    if (delTimer) clearTimeout(delTimer);
+  function resetDel2() {
+    delArmed2 = false;
+    if (delTimer2) clearTimeout(delTimer2);
     const b = $("rtDelete");
     if (b) b.textContent = t("btn.remove");
   }
@@ -8978,24 +9305,24 @@
     const c = cardioByKey(it.k);
     return box("mins", c && c.mins || "", t("unit.min"), t("rt.cfg.mins")) + x(box("sets", c && c.sets || 1, t("rt.setsu"), t("rt.sets")));
   }
-  function drawForm() {
-    const d = draft;
+  function drawForm2() {
+    const d = draft2;
     const lift = d.kind === "lift";
-    el("rtFormTitle").textContent = t(d.isNew ? lift ? "rt.new.lift" : d.kind === "sx" ? "rt.new.sx" : "rt.new.cd" : "rt.edit");
-    el("rtDelete").style.display = d.isNew ? "none" : "";
-    el("rtItems").innerHTML = d.items.length ? d.items.map((it, i) => {
+    el2("rtFormTitle").textContent = t(d.isNew ? lift ? "rt.new.lift" : d.kind === "sx" ? "rt.new.sx" : "rt.new.cd" : "rt.edit");
+    el2("rtDelete").style.display = d.isNew ? "none" : "";
+    el2("rtItems").innerHTML = d.items.length ? d.items.map((it, i) => {
       const last = i === d.items.length - 1, inSS = it.link || i > 0 && d.items[i - 1].link;
       const row = `<div class="rtitem${inSS ? " ss" : ""}${it.link ? " ssnext" : ""}" data-i="${i}"><span class="rtn">${i + 1}</span><div class="rtmain"><span class="rtinm">${esc(nameOf(d.kind, it.k))}${hiddenOf(d.kind, it.k) ? ' <span class="xtag">' + esc(t("coll.hidden")) + "</span>" : ""}</span><div class="rtcfg">${itemFields(d.kind, it)}</div></div><button type="button" class="rtmv" data-mv="-1"${i === 0 ? " disabled" : ""} aria-label="${esc(t("rt.up"))}">↑</button><button type="button" class="rtmv" data-mv="1"${last ? " disabled" : ""} aria-label="${esc(t("rt.down"))}">↓</button><button type="button" class="rtrm" aria-label="${esc(t("btn.remove"))}">✕</button></div>`;
       const link = lift && !last ? `<button type="button" class="rtlink${it.link ? " on" : ""}" data-link="${i}" aria-pressed="${!!it.link}">${esc(t(it.link ? "rt.linked" : "rt.link"))}</button>` : "";
       return row + link;
     }).join("") + (lift ? "" : `<div class="sxnote rtcfgnote">${esc(t(d.kind === "sx" ? "rt.cfg.hint.sx" : "rt.cfg.hint.cd"))}</div>`) : `<div class="sxnote">${esc(t("rt.noitems"))}</div>`;
-    el("rtItems").querySelectorAll(".rtitem").forEach((row) => {
+    el2("rtItems").querySelectorAll(".rtitem").forEach((row) => {
       const i = +row.dataset.i;
       row.querySelectorAll(".rtmv").forEach((b) => b.onclick = () => move(i, +b.dataset.mv));
       row.querySelector(".rtrm").onclick = () => {
         d.items.splice(i, 1);
         if (d.items.length) delete d.items[d.items.length - 1].link;
-        drawForm();
+        drawForm2();
       };
       row.querySelectorAll("input[data-f]").forEach((inp) => inp.oninput = () => {
         const f = inp.dataset.f, [lo, hi] = ITEM_FIELDS[d.kind][f], n = parseInt(inp.value, 10);
@@ -9003,111 +9330,111 @@
         else delete d.items[i][f];
       });
     });
-    el("rtItems").querySelectorAll(".rtlink").forEach((b) => b.onclick = () => {
+    el2("rtItems").querySelectorAll(".rtlink").forEach((b) => b.onclick = () => {
       const i = +b.dataset.link;
       if (d.items[i].link) delete d.items[i].link;
       else d.items[i].link = true;
-      drawForm();
+      drawForm2();
     });
-    el("rtAddBtn").textContent = t(addOpen ? "rt.adddone" : lift ? "rt.add.lift" : d.kind === "sx" ? "rt.add.sx" : "rt.add.cd");
-    el("rtAddBox").style.display = addOpen ? "" : "none";
+    el2("rtAddBtn").textContent = t(addOpen ? "rt.adddone" : lift ? "rt.add.lift" : d.kind === "sx" ? "rt.add.sx" : "rt.add.cd");
+    el2("rtAddBox").style.display = addOpen ? "" : "none";
     if (addOpen) drawAdd();
-    el("rtDays").innerHTML = DAY_KEYS.map((k) => `<button type="button" class="mchip${d.days.has(k) ? " on" : ""}" data-d="${k}" aria-pressed="${d.days.has(k)}">${esc(dayShort(k))}</button>`).join("");
-    el("rtDays").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el2("rtDays").innerHTML = DAY_KEYS.map((k) => `<button type="button" class="mchip${d.days.has(k) ? " on" : ""}" data-d="${k}" aria-pressed="${d.days.has(k)}">${esc(dayShort(k))}</button>`).join("");
+    el2("rtDays").querySelectorAll("button").forEach((b) => b.onclick = () => {
       const k = b.dataset.d;
       if (d.days.has(k)) d.days.delete(k);
       else d.days.add(k);
-      drawForm();
+      drawForm2();
     });
     drawProgForm();
   }
   function drawProgForm() {
-    const d = draft, box = el("rtProg");
+    const d = draft2, box = el2("rtProg");
     box.style.display = d.kind === "lift" ? "" : "none";
     if (d.kind !== "lift") return;
     const opt = (v, label, on) => `<option value="${v}"${on ? " selected" : ""}>${esc(label)}</option>`;
-    el("rtMethod").innerHTML = PROG_METHODS.map((m) => opt(m, t("prog.m." + m), d.prog === m)).join("");
-    el("rtMethodNote").textContent = t("prog.m." + d.prog + ".note") + (d.prog === "wave" && !d.weeks ? " " + t("prog.m.wave.need") : "");
-    el("rtWeeks").innerHTML = opt(0, t("rt.cyc.off"), !d.weeks) + Array.from({ length: CYCLE_MAX }, (_, i) => opt(i + 1, tn("rt.cyc.after", i + 1), d.weeks === i + 1)).join("");
-    el("rtWkBox").style.display = d.weeks ? "" : "none";
+    el2("rtMethod").innerHTML = PROG_METHODS.map((m) => opt(m, t("prog.m." + m), d.prog === m)).join("");
+    el2("rtMethodNote").textContent = t("prog.m." + d.prog + ".note") + (d.prog === "wave" && !d.weeks ? " " + t("prog.m.wave.need") : "");
+    el2("rtWeeks").innerHTML = opt(0, t("rt.cyc.off"), !d.weeks) + Array.from({ length: CYCLE_MAX }, (_, i) => opt(i + 1, tn("rt.cyc.after", i + 1), d.weeks === i + 1)).join("");
+    el2("rtWkBox").style.display = d.weeks ? "" : "none";
     if (d.wk > d.weeks + 1) d.wk = 1;
-    el("rtWeekNow").innerHTML = Array.from({ length: d.weeks + 1 }, (_, i) => opt(i + 1, i === d.weeks ? tf("rt.cyc.wkdl", { n: i + 1 }) : String(i + 1), d.wk === i + 1)).join("");
-    el("rtCycNote").textContent = d.weeks ? tf("rt.cyc.note", { n: d.weeks, dl: d.weeks + 1 }) : t("rt.cyc.offnote");
+    el2("rtWeekNow").innerHTML = Array.from({ length: d.weeks + 1 }, (_, i) => opt(i + 1, i === d.weeks ? tf("rt.cyc.wkdl", { n: i + 1 }) : String(i + 1), d.wk === i + 1)).join("");
+    el2("rtCycNote").textContent = d.weeks ? tf("rt.cyc.note", { n: d.weeks, dl: d.weeks + 1 }) : t("rt.cyc.offnote");
   }
   function drawAdd() {
-    const d = draft, q = el("rtSearch").value.trim().toLowerCase(), have = new Set(d.items.map((it) => it.k));
+    const d = draft2, q = el2("rtSearch").value.trim().toLowerCase(), have = new Set(d.items.map((it) => it.k));
     const cands = pool(d.kind).filter((x) => !have.has(x.key) && (!q || x.name.toLowerCase().indexOf(q) >= 0)).sort((a, b) => byName(a.name, b.name)).slice(0, 80);
-    el("rtPool").innerHTML = cands.length ? cands.map((x) => `<button type="button" class="mchip" data-k="${esc(x.key)}">+ ${esc(x.name)}</button>`).join("") : `<div class="sxnote">${esc(q ? tf("nomatch", { q }) : t(d.kind === "lift" ? "rt.pool.none.lift" : "rt.pool.none"))}</div>`;
-    el("rtPool").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el2("rtPool").innerHTML = cands.length ? cands.map((x) => `<button type="button" class="mchip" data-k="${esc(x.key)}">+ ${esc(x.name)}</button>`).join("") : `<div class="sxnote">${esc(q ? tf("nomatch", { q }) : t(d.kind === "lift" ? "rt.pool.none.lift" : "rt.pool.none"))}</div>`;
+    el2("rtPool").querySelectorAll("button").forEach((b) => b.onclick = () => {
       if (d.items.length >= MAX_ITEMS) {
-        msg(tf("rt.toomany", { n: MAX_ITEMS }), true);
+        msg2(tf("rt.toomany", { n: MAX_ITEMS }), true);
         return;
       }
       d.items.push({ k: b.dataset.k });
-      drawForm();
+      drawForm2();
     });
   }
   function move(i, by) {
-    const d = draft, j = i + by;
+    const d = draft2, j = i + by;
     if (j < 0 || j >= d.items.length) return;
     const [x] = d.items.splice(i, 1);
     d.items.splice(j, 0, x);
     if (d.items.length) delete d.items[d.items.length - 1].link;
-    drawForm();
+    drawForm2();
   }
-  async function save() {
-    const d = draft;
-    const name = el("rtName").value.trim().slice(0, NAME_MAX);
+  async function save2() {
+    const d = draft2;
+    const name = el2("rtName").value.trim().slice(0, NAME_MAX);
     if (!name) {
-      msg(t("rt.needname"), true);
-      el("rtName").focus();
+      msg2(t("rt.needname"), true);
+      el2("rtName").focus();
       return;
     }
     if (!d.items.length) {
-      msg(t("rt.needitems"), true);
+      msg2(t("rt.needitems"), true);
       return;
     }
     const clash = S.routines[d.kind].find((r) => r.id !== d.id && sameName(r.name, name));
     if (clash) {
-      msg(tf("rt.clash", { name }), true);
+      msg2(tf("rt.clash", { name }), true);
       return;
     }
     const cyc = d.kind === "lift" ? { prog: d.prog, weeks: d.weeks || void 0, start: d.weeks ? startFor(localDate(), d.wk) : void 0 } : {};
     putRoutine(d.kind, { id: d.id, name, items: d.items, ...cyc }, [...d.days]);
     const ok = await saveRoutines();
     if (!ok) {
-      msg(t("msg.savefail"), true);
+      msg2(t("msg.savefail"), true);
       return;
     }
-    draft = null;
-    resetDel();
-    msg("");
+    draft2 = null;
+    resetDel2();
+    msg2("");
     refreshLog();
     render();
     flash(tf(d.isNew ? "rt.saved.new" : "rt.saved", { name }));
   }
-  async function remove() {
-    const d = draft;
+  async function remove2() {
+    const d = draft2;
     if (d.isNew) return;
-    if (!delArmed) {
-      delArmed = true;
-      el("rtDelete").textContent = t("btn.tapagain");
-      msg(tf("rt.del.warn", { name: d.name || el("rtName").value }), true);
-      delTimer = setTimeout(resetDel, 4e3);
+    if (!delArmed2) {
+      delArmed2 = true;
+      el2("rtDelete").textContent = t("btn.tapagain");
+      msg2(tf("rt.del.warn", { name: d.name || el2("rtName").value }), true);
+      delTimer2 = setTimeout(resetDel2, 4e3);
       return;
     }
     const r = routineById(d.kind, d.id);
     deleteRoutine(d.kind, d.id);
     await saveRoutines();
-    draft = null;
-    resetDel();
-    msg("");
+    draft2 = null;
+    resetDel2();
+    msg2("");
     refreshLog();
     render();
     flash(tf("rt.deleted", { name: r ? r.name : "" }));
   }
   function refreshLog() {
-    buildExForm(S.entries.find((e) => e.date === el("fDate").value), el("fDay").value);
+    buildExForm(S.entries.find((e) => e.date === el2("fDate").value), el2("fDay").value);
     drawMob();
     drawCardio();
     drawDayRoutines();
@@ -9116,17 +9443,20 @@
   function drawDayRoutines() {
     const box = $("dayRt");
     if (!box) return;
-    const day = el("fDay").value || "mon";
+    drawAwayNote();
+    const head = box.querySelector(".ctl-lbl");
+    if (head) head.textContent = t(activeAway() ? "away.dayhead" : "rt.dayhead");
+    const day = el2("fDay").value || "mon";
     const on = KINDS.flatMap((k) => dayRoutines(day, k).map((r) => ({ k, r })));
     const tag = (k) => k === "lift" ? "" : ` <span class="rtkind">${esc(t(k === "sx" ? "rt.kind.sx" : "rt.kind.cd"))}</span>`;
-    el("dayRtList").innerHTML = on.length ? on.map(({ k, r }) => `<span class="rtchip">${esc(r.name)}${tag(k)}<button type="button" data-rk="${k}" data-rid="${esc(r.id)}" aria-label="${esc(tf("rt.takeoff", { name: r.name, day: dayName(day) }))}">✕</button></span>`).join("") : `<span class="rtnone">${esc(tf("rt.dayempty", { day: dayName(day) }))}</span>`;
-    el("dayRtList").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el2("dayRtList").innerHTML = on.length ? on.map(({ k, r }) => `<span class="rtchip">${esc(r.name)}${tag(k)}<button type="button" data-rk="${k}" data-rid="${esc(r.id)}" aria-label="${esc(tf("rt.takeoff", { name: r.name, day: dayName(day) }))}">✕</button></span>`).join("") : `<span class="rtnone">${esc(tf("rt.dayempty", { day: dayName(day) }))}</span>`;
+    el2("dayRtList").querySelectorAll("button").forEach((b) => b.onclick = () => {
       void takeOff(b.dataset.rk, b.dataset.rid, day);
     });
     drawDayCycles(day);
-    el("dayRtAdd").textContent = t(dayAddOpen ? "rt.adddone" : "rt.addtoday");
-    el("dayRtAdd").setAttribute("aria-expanded", String(dayAddOpen));
-    const pick = el("dayRtPick");
+    el2("dayRtAdd").textContent = t(dayAddOpen ? "rt.adddone" : "rt.addtoday");
+    el2("dayRtAdd").setAttribute("aria-expanded", String(dayAddOpen));
+    const pick = el2("dayRtPick");
     pick.style.display = dayAddOpen ? "" : "none";
     if (!dayAddOpen) return;
     const groups = KINDS.map((k) => ({ k, list: S.routines[k].filter((r) => (S.routines.week[k][day] || []).indexOf(r.id) < 0) })).filter((g) => g.list.length);
@@ -9138,7 +9468,7 @@
   function drawDayCycles(day) {
     const box = $("dayRtCyc");
     if (!box) return;
-    const date = el("fDate").value || localDate();
+    const date = el2("fDate").value || localDate();
     box.innerHTML = dayRoutines(day, "lift").map((r) => {
       const cw = cycleWeek(r, date);
       if (!cw) return "";
@@ -9149,7 +9479,7 @@
   async function setWeek(id, week) {
     const r = routineById("lift", id);
     if (!r || !r.weeks) return;
-    const date = el("fDate").value || localDate();
+    const date = el2("fDate").value || localDate();
     r.start = startFor(date, week);
     if (!await saveRoutines()) {
       flash(t("msg.savefail"));
@@ -9177,56 +9507,70 @@
     if (r) flash(tf("rt.tookoff", { name: r.name, day: dayName(day) }));
   }
   function initRoutines() {
-    el("rtKind").querySelectorAll("button").forEach((b) => b.onclick = () => {
-      if (draft) return;
+    el2("rtKind").querySelectorAll("button").forEach((b) => b.onclick = () => {
+      if (draft2) return;
       kind = b.dataset.k;
       drawRoutines();
     });
-    el("rtNew").onclick = () => openForm(kind, null);
-    el("rtRows").onclick = (ev) => {
+    el2("rtNew").onclick = () => openForm(kind, null);
+    el2("rtRows").onclick = (ev) => {
       const b = ev.target.closest("[data-rtedit]");
       if (b) openForm(kind, b.dataset.rtedit);
     };
-    el("rtCancel").onclick = closeForm;
-    el("rtSave").onclick = () => {
-      void save();
+    el2("rtCancel").onclick = closeForm;
+    el2("rtSave").onclick = () => {
+      void save2();
     };
-    el("rtDelete").onclick = () => {
-      void remove();
+    el2("rtDelete").onclick = () => {
+      void remove2();
     };
-    el("rtName").oninput = () => {
-      if (draft) draft.name = el("rtName").value;
+    el2("rtName").oninput = () => {
+      if (draft2) draft2.name = el2("rtName").value;
     };
-    el("rtAddBtn").onclick = () => {
+    el2("rtAddBtn").onclick = () => {
       addOpen = !addOpen;
-      drawForm();
-      if (addOpen) el("rtSearch").focus();
+      drawForm2();
+      if (addOpen) el2("rtSearch").focus();
     };
-    el("rtSearch").oninput = drawAdd;
-    el("rtMethod").onchange = () => {
-      if (draft) {
-        draft.prog = el("rtMethod").value;
+    el2("rtSearch").oninput = drawAdd;
+    el2("rtMethod").onchange = () => {
+      if (draft2) {
+        draft2.prog = el2("rtMethod").value;
         drawProgForm();
       }
     };
-    el("rtWeeks").onchange = () => {
-      if (draft) {
-        draft.weeks = +el("rtWeeks").value || 0;
+    el2("rtWeeks").onchange = () => {
+      if (draft2) {
+        draft2.weeks = +el2("rtWeeks").value || 0;
         drawProgForm();
       }
     };
-    el("rtWeekNow").onchange = () => {
-      if (draft) draft.wk = +el("rtWeekNow").value || 1;
+    el2("rtWeekNow").onchange = () => {
+      if (draft2) draft2.wk = +el2("rtWeekNow").value || 1;
     };
-    el("dayRtCyc").onchange = (ev) => {
+    el2("dayRtCyc").onchange = (ev) => {
       const s = ev.target.closest("select[data-cyc]");
       if (s) void setWeek(s.dataset.cyc, +s.value);
     };
-    el("dayRtAdd").onclick = () => {
+    el2("dayRtAdd").onclick = () => {
       dayAddOpen = !dayAddOpen;
       drawDayRoutines();
     };
-    el("dayRtManage").onclick = () => {
+    el2("dayRtManage").onclick = () => {
+      const c = $("cardRoutines");
+      if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    initTravel();
+    onTravelSaved(() => {
+      refreshLog();
+      render();
+      drawRoutines();
+    });
+    el2("awayEdit").onclick = () => {
+      if (draft2) return;
+      kind = "away";
+      openTravel(travelPlanFor());
+      drawRoutines();
       const c = $("cardRoutines");
       if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
     };
@@ -9234,18 +9578,18 @@
 
   // src/ui/sync.js
   function drawVersion() {
-    const el4 = $("appVer");
-    if (!el4) return;
+    const el5 = $("appVer");
+    if (!el5) return;
     const android = !!window.AndroidFile;
     const line = tf("ver.line", {
       name: t("ver.app"),
       v: APP_VERSION,
       where: t(android ? "ver.android" : location.protocol === "file:" ? "ver.file" : "ver.web")
     });
-    el4.textContent = line;
+    el5.textContent = line;
     if (!android && window.caches && caches.keys) caches.keys().then((ks) => {
       const k = ks.find((x) => /^tally-[0-9a-f]{12}$/.test(x));
-      if (k) el4.textContent = line + " · " + tf("ver.build", { id: k.slice(6, 13) });
+      if (k) el5.textContent = line + " · " + tf("ver.build", { id: k.slice(6, 13) });
     }).catch(() => {
     });
   }
@@ -9263,10 +9607,10 @@
     box.focus();
     box.select();
   }
-  function smsg(msg3, err) {
+  function smsg(msg4, err) {
     const m = $("syncMsg");
     if (!m) return;
-    m.textContent = msg3 || "";
+    m.textContent = msg4 || "";
     m.className = "syncmsg" + (err ? " err" : "");
   }
   function pickFile() {
@@ -9680,14 +10024,14 @@
     fillForm(ds2);
   }
   function dpRender() {
-    const sel = $("fDate").value, today = localDate();
+    const sel = $("fDate").value, today2 = localDate();
     const lead = new Date(V.dpY, V.dpM, 1).getDay();
     const days = new Date(V.dpY, V.dpM + 1, 0).getDate();
     let h = DAYS2.map((d) => `<div class="dp-dow">${esc(dayShort(d.key))}</div>`).join("");
     for (let i = 0; i < lead; i++) h += '<button type="button" class="dp-day blank" disabled></button>';
     for (let d = 1; d <= days; d++) {
       const ds2 = V.dpY + "-" + String(V.dpM + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
-      h += `<button type="button" class="dp-day${ds2 === sel ? " sel" : ""}${ds2 === today ? " today" : ""}" data-d="${ds2}" aria-label="${fmtDMY(ds2)}">${d}</button>`;
+      h += `<button type="button" class="dp-day${ds2 === sel ? " sel" : ""}${ds2 === today2 ? " today" : ""}" data-d="${ds2}" aria-label="${fmtDMY(ds2)}">${d}</button>`;
     }
     $("dpTitle").textContent = t("mon." + DP_MONTH[V.dpM]) + " " + V.dpY;
     $("dpGrid").innerHTML = h;
@@ -9761,9 +10105,9 @@
 
   // src/ui/body.js
   function calcHint(id) {
-    const el4 = $(id), out = $(id + "Sum");
-    if (!el4 || !out) return;
-    const raw = el4.value.trim(), v = calcVal(raw);
+    const el5 = $(id), out = $(id + "Sum");
+    if (!el5 || !out) return;
+    const raw = el5.value.trim(), v = calcVal(raw);
     out.textContent = v != null && /[+*/-]/.test(raw.slice(1)) ? "= " + v : "";
     calcLeft(id, raw ? calcVal(raw.replace(/[+*/-]+$/, "")) : 0);
     drawEstBtns();
@@ -9782,10 +10126,10 @@
     out.innerHTML = esc(head) + " · <b>" + esc(tail) + "</b>";
   }
   function calcSettle(id) {
-    const el4 = $(id);
-    if (!el4) return;
-    const v = calcVal(el4.value);
-    if (v != null && /[+*/-]/.test(el4.value.trim().slice(1))) el4.value = v;
+    const el5 = $(id);
+    if (!el5) return;
+    const v = calcVal(el5.value);
+    if (v != null && /[+*/-]/.test(el5.value.trim().slice(1))) el5.value = v;
     calcHint(id);
   }
   var EST_F = [["fWeight", "weight"], ["fKcal", "kcal"], ["fProt", "prot"]];
@@ -9816,12 +10160,12 @@
     flash(t("est.done"));
   }
   function calcAdd(id) {
-    const el4 = $(id);
-    if (!el4) return;
-    el4.value = el4.value.trim().replace(/[+*/-]$/, "") + "+";
-    el4.focus();
+    const el5 = $(id);
+    if (!el5) return;
+    el5.value = el5.value.trim().replace(/[+*/-]$/, "") + "+";
+    el5.focus();
     try {
-      el4.setSelectionRange(el4.value.length, el4.value.length);
+      el5.setSelectionRange(el5.value.length, el5.value.length);
     } catch (e) {
     }
     calcHint(id);
@@ -9948,6 +10292,7 @@
     b.textContent = t(on ? "f.fast.on" : "f.fast");
   }
   function fillForm(date) {
+    setViewDate(date);
     drawSched();
     const f = fillBody(date);
     drawFast();
@@ -10237,10 +10582,10 @@
     render();
   }
   async function gymAddOwn() {
-    const el4 = $("gymName"), name = el4.value.trim();
+    const el5 = $("gymName"), name = el5.value.trim();
     if (!name) return;
     S.gym = normGym({ set: S.gym.set, have: S.gym.have, own: S.gym.own.concat([{ name }]) });
-    el4.value = "";
+    el5.value = "";
     await persistGym();
     drawGym();
   }
@@ -10277,9 +10622,9 @@
     };
     const rows = S.entries.slice(-V.histShown).reverse();
     const est = new Map(S.entries.filter((e) => e.est).map((e) => [e.date, e]));
-    const estCell = (e, f, fmt) => {
+    const estCell = (e, f, fmt2) => {
       const x = est.get(e.date);
-      return x && x.est[f] && x[f] != null ? `<span class="est" title="${esc(t("hist.est"))}">≈${fmt(x[f])}</span>` : null;
+      return x && x.est[f] && x[f] != null ? `<span class="est" title="${esc(t("hist.est"))}">≈${fmt2(x[f])}</span>` : null;
     };
     body.innerHTML = rows.map((e) => {
       const d = DAYS2.some((x) => x.key === e.day) ? e.day : null;
@@ -10449,7 +10794,7 @@
     } catch (e) {
     }
   };
-  var el2 = (id) => $(id);
+  var el3 = (id) => $(id);
   var autoOn = () => get(AUTO_KEY) !== "0";
   function check(byHand) {
     if (phase === "checking" || phase === "downloading" || phase === "installing") return;
@@ -10551,18 +10896,18 @@
   }
   function draw() {
     if (!hasUpdater()) return;
-    const msg3 = el2("updMsg"), go3 = el2("updInstall"), allow = el2("updAllow"), getBtn = el2("updGet"), auto = el2("updAuto"), row = el2("updAutoRow");
+    const msg4 = el3("updMsg"), go3 = el3("updInstall"), allow = el3("updAllow"), getBtn = el3("updGet"), auto = el3("updAuto"), row = el3("updAutoRow");
     const busy = phase === "checking" || phase === "downloading" || phase === "installing";
-    if (msg3) msg3.textContent = phase === "checking" ? t("upd.checking") : phase === "latest" ? t("upd.latest") : phase === "found" ? tf("upd.avail", { v: found.version }) + (!filesOnly() && updaterShell() >= 2 ? " " + t("upd.apknote") : "") : phase === "ready" ? tf("upd.ready", { v: found ? found.version : "" }) : phase === "downloading" ? tf("upd.down", { n: pct }) : phase === "installing" ? t("upd.installing") : phase === "confirm" ? t("upd.confirm") : phase === "cancelled" ? t("upd.cancelled") : phase === "allow" ? t("upd.allow") : phase === "error" ? t("upd.err." + why) + (detail ? " " + tf("upd.detail", { d: detail }) : "") : "";
+    if (msg4) msg4.textContent = phase === "checking" ? t("upd.checking") : phase === "latest" ? t("upd.latest") : phase === "found" ? tf("upd.avail", { v: found.version }) + (!filesOnly() && updaterShell() >= 2 ? " " + t("upd.apknote") : "") : phase === "ready" ? tf("upd.ready", { v: found ? found.version : "" }) : phase === "downloading" ? tf("upd.down", { n: pct }) : phase === "installing" ? t("upd.installing") : phase === "confirm" ? t("upd.confirm") : phase === "cancelled" ? t("upd.cancelled") : phase === "allow" ? t("upd.allow") : phase === "error" ? t("upd.err." + why) + (detail ? " " + tf("upd.detail", { d: detail }) : "") : "";
     if (go3) {
       go3.style.display = found && (phase === "found" || phase === "cancelled" || phase === "allow" || phase === "error" && why !== "offline") ? "" : "none";
       if (found) go3.textContent = tf("upd.install", { v: found.version });
     }
     if (allow) allow.style.display = phase === "allow" ? "" : "none";
-    const rs = el2("updRestart");
+    const rs = el3("updRestart");
     if (rs) rs.style.display = phase === "ready" ? "" : "none";
     if (getBtn) getBtn.style.display = phase === "error" && (why === "install" || why === "verify" || why === "net") ? "" : "none";
-    const chk = el2("updCheck");
+    const chk = el3("updCheck");
     if (chk) {
       chk.style.display = "";
       chk.disabled = busy;
@@ -10572,18 +10917,18 @@
       auto.textContent = t(autoOn() ? "upd.auto.on" : "upd.auto.off");
       auto.setAttribute("aria-pressed", String(autoOn()));
     }
-    const bar = el2("updNudge");
+    const bar = el3("updNudge");
     if (bar) {
       const show3 = !!found && get(SKIP_KEY) !== found.version && (phase === "found" || phase === "ready" || !quiet && (phase === "downloading" || phase === "installing" || phase === "confirm" || phase === "allow"));
       bar.style.display = show3 ? "" : "none";
       if (show3) {
-        const txt = el2("updNudgeText");
-        if (txt) txt.textContent = phase === "found" || phase === "ready" ? tf("upd.nudge", { v: found.version }) : msg3 ? msg3.textContent : "";
-        const g = el2("updNudgeGo");
+        const txt = el3("updNudgeText");
+        if (txt) txt.textContent = phase === "found" || phase === "ready" ? tf("upd.nudge", { v: found.version }) : msg4 ? msg4.textContent : "";
+        const g = el3("updNudgeGo");
         if (g) g.style.display = phase === "found" ? "" : "none";
-        const a = el2("updNudgeAllow");
+        const a = el3("updNudgeAllow");
         if (a) a.style.display = phase === "allow" ? "" : "none";
-        const r = el2("updNudgeRestart");
+        const r = el3("updNudgeRestart");
         if (r) r.style.display = phase === "ready" ? "" : "none";
       }
     }
@@ -10592,7 +10937,7 @@
     if (!hasUpdater()) return;
     onUpdateEvent(handle);
     const on = (id, fn) => {
-      const b = el2(id);
+      const b = el3(id);
       if (b) b.onclick = fn;
     };
     on("updInstall", install);
@@ -10814,7 +11159,7 @@
       const col = document.createElement("div");
       col.className = "pcol";
       let html2 = `<div class="pname">${esc(ex.name)}</div><div class="ptarget">${esc(exNote(ex))}</div>`;
-      const today = localDate(), cn = coachFor(ex, weekdayKey(today), today, true);
+      const today2 = localDate(), cn = coachFor(ex, weekdayKey(today2), today2, true);
       const next = cn ? `<div class="pnext">${coachLine(ex, cn)}</div>` : "";
       if (!sess.length) {
         html2 += `<div class="plast" style="color:var(--ink-faint)">—<span class="pd">${esc(t("prog.notlogged"))}</span></div>` + next;
@@ -10841,8 +11186,8 @@
   function drawReview() {
     const grid = $("revGrid");
     if (!grid) return;
-    const today = localDate(), start = weekStart(today), todayIdx = (/* @__PURE__ */ new Date(today + "T12:00:00")).getDay();
-    const wk = S.entries.filter((e) => e.date >= start && e.date <= today), ptg = protTarget2(), pok = protOk2(), tgt = S.settings.kcalTarget;
+    const today2 = localDate(), start = weekStart(today2), todayIdx = (/* @__PURE__ */ new Date(today2 + "T12:00:00")).getDay();
+    const wk = S.entries.filter((e) => e.date >= start && e.date <= today2), ptg = protTarget2(), pok = protOk2(), tgt = S.settings.kcalTarget;
     const done = wk.filter(trained), planned = sessionTarget(), cr = calRecommend2(), rec = cr.enough ? cr.target : null;
     const plannedSoFar = DAYS2.filter((d, i) => i <= todayIdx && sessionEx(d.key).length).length;
     const recs = [];
@@ -10852,7 +11197,7 @@
       if (before.length && inWk.length && recordsBeaten(ex, recordsOf(ex, before), recordsOf(ex, inWk)).length) recs.push(ex.short || ex.name);
     });
     const wp = S.entries.filter((e) => e.weight != null), dW = weekTrendChange(wp, start), wIn = wp.some((e) => e.date >= start);
-    const wkE = S.entries.filter((e) => e.date >= start && e.date <= today), isEst = (e, f) => !!(e.est && e.est[f]);
+    const wkE = S.entries.filter((e) => e.date >= start && e.date <= today2), isEst = (e, f) => !!(e.est && e.est[f]);
     const kd = wkE.filter((e) => kcalOf(e) != null), pd = wkE.filter((e) => protOf(e) != null), kEst = kd.filter((e) => isEst(e, "kcal")).length, pEst = pd.filter((e) => isEst(e, "prot")).length;
     const kAvg = kd.length ? Math.round(kd.reduce((a, e) => a + kcalOf(e), 0) / kd.length) : null;
     const pAvg = pd.length ? Math.round(pd.reduce((a, e) => a + protOf(e), 0) / pd.length) : null;
@@ -10882,8 +11227,8 @@
     if (PAGES2.indexOf(k) < 0) k = "body";
     V.curPage = k;
     PAGES2.forEach((p) => {
-      const el4 = $("pg-" + p);
-      if (el4) el4.classList.toggle("on", p === k);
+      const el5 = $("pg-" + p);
+      if (el5) el5.classList.toggle("on", p === k);
     });
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.pg === k));
     const bar = $("dayBar");
@@ -10959,7 +11304,7 @@
     drawDayRoutines();
     const wrap = $("sched");
     if (!wrap) return;
-    const today = weekdayKey($("fDate") && $("fDate").value ? $("fDate").value : localDate());
+    const today2 = weekdayKey($("fDate") && $("fDate").value ? $("fDate").value : localDate());
     wrap.innerHTML = DAYS2.map((d) => {
       const ks = sessionEx(d.key);
       const names = ks.map((k) => {
@@ -10967,7 +11312,7 @@
         return esc(e ? e.short : k);
       });
       const body = names.length ? names.slice(0, 3).join("<br>") + (names.length > 3 ? "<br>+" + (names.length - 3) : "") : esc(t("day.restlower"));
-      return `<div class="day${ks.length ? "" : " rest"}${d.key === today ? " today" : ""}" data-day="${d.key}"><b>${esc(dayShort(d.key))}</b>${body}</div>`;
+      return `<div class="day${ks.length ? "" : " rest"}${d.key === today2 ? " today" : ""}" data-day="${d.key}"><b>${esc(dayShort(d.key))}</b>${body}</div>`;
     }).join("");
   }
 
@@ -10999,17 +11344,17 @@
   var at = 0;
   var root = null;
   var opened = [];
-  var visible = (el4) => !!el4 && el4.offsetParent !== null && el4.getBoundingClientRect().height > 0;
+  var visible = (el5) => !!el5 && el5.offsetParent !== null && el5.getBoundingClientRect().height > 0;
   function target(s) {
     showPage(s.page);
-    let el4 = document.querySelector(s.sel);
-    const shut = el4 && el4.closest(".card.folded");
+    let el5 = document.querySelector(s.sel);
+    const shut = el5 && el5.closest(".card.folded");
     if (shut) {
       shut.classList.remove("folded");
       opened.push(shut);
     }
-    if (el4 && s.card) el4 = el4.closest(".card");
-    return visible(el4) ? el4 : null;
+    if (el5 && s.card) el5 = el5.closest(".card");
+    return visible(el5) ? el5 : null;
   }
   function build() {
     const r = document.createElement("div");
@@ -11028,10 +11373,10 @@
     r.querySelector("#tourNext").onclick = () => go(1);
     return r;
   }
-  function place(el4) {
+  function place(el5) {
     if (!root) return;
     const ring = root.querySelector(".tour-ring"), card = root.querySelector(".tour-card");
-    const b = el4.getBoundingClientRect(), pad = 6, vh = window.innerHeight, vw = window.innerWidth;
+    const b = el5.getBoundingClientRect(), pad = 6, vh = window.innerHeight, vw = window.innerWidth;
     const top = Math.max(4, b.top - pad), bottom = Math.min(vh - 4, b.bottom + pad);
     Object.assign(ring.style, { top: top + "px", left: Math.max(4, b.left - pad) + "px", width: Math.min(vw - 8, b.width + pad * 2) + "px", height: Math.max(24, bottom - top) + "px" });
     const roomBelow = vh - bottom, roomAbove = top;
@@ -11041,8 +11386,8 @@
   }
   function show() {
     if (!root) return;
-    const s = steps[at], el4 = target(s);
-    if (!el4) {
+    const s = steps[at], el5 = target(s);
+    if (!el5) {
       steps.splice(at, 1);
       if (at >= steps.length) {
         void endTour();
@@ -11051,9 +11396,9 @@
       show();
       return;
     }
-    const tall = el4.getBoundingClientRect().height > window.innerHeight * 0.5;
-    if (tall) window.scrollTo(0, el4.getBoundingClientRect().top + window.scrollY - 12);
-    else el4.scrollIntoView({ block: "center" });
+    const tall = el5.getBoundingClientRect().height > window.innerHeight * 0.5;
+    if (tall) window.scrollTo(0, el5.getBoundingClientRect().top + window.scrollY - 12);
+    else el5.scrollIntoView({ block: "center" });
     $("tourCount").textContent = tf("tour.count", { n: at + 1, of: steps.length });
     $("tourTitle").textContent = t("tour." + s.key + ".h");
     $("tourText").textContent = t("tour." + s.key + ".b");
@@ -11062,7 +11407,7 @@
     $("tourBack").disabled = at === 0;
     $("tourNext").textContent = t(at === steps.length - 1 ? "tour.done" : "tour.next");
     requestAnimationFrame(() => {
-      place(el4);
+      place(el5);
       root.querySelector(".tour-card").focus({ preventScroll: true });
     });
   }
@@ -11078,8 +11423,8 @@
   }
   var reflow = () => {
     if (root && steps[at]) {
-      const el4 = target(steps[at]);
-      if (el4) place(el4);
+      const el5 = target(steps[at]);
+      if (el5) place(el5);
     }
   };
   function tourOpen() {
@@ -11193,33 +11538,33 @@
   var picked2 = /* @__PURE__ */ new Set();
   var mode = "add";
   var undo = null;
-  var el3 = (id) => $(id);
-  var msg2 = (m) => {
-    el3("cpMsg").textContent = m;
+  var el4 = (id) => $(id);
+  var msg3 = (m) => {
+    el4("cpMsg").textContent = m;
   };
   var andList = (xs) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
   function draw2() {
     const empty = dayPlanEmpty(from), p = dayPlan(from);
-    el3("cpTitle").textContent = tf("copy.title", { day: dayName(from) });
-    el3("cpWhat").textContent = empty ? tf("copy.empty", { day: dayName(from) }) : tf("copy.what", { day: dayName(from), list: andList([[p.lifts.length, "copy.lifts"], [p.sx.length, "copy.sx"], [p.cd.length, "copy.cd"]].filter(([n]) => n > 0).map(([n, k]) => tn(k, n))) });
-    el3("cpDays").innerHTML = DAY_KEYS.filter((d) => d !== from).map((d) => `<button type="button" class="mchip${picked2.has(d) ? " on" : ""}" data-d="${d}" aria-pressed="${picked2.has(d)}">${esc(dayShort(d))}</button>`).join("");
-    el3("cpDays").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el4("cpTitle").textContent = tf("copy.title", { day: dayName(from) });
+    el4("cpWhat").textContent = empty ? tf("copy.empty", { day: dayName(from) }) : tf("copy.what", { day: dayName(from), list: andList([[p.lifts.length, "copy.lifts"], [p.sx.length, "copy.sx"], [p.cd.length, "copy.cd"]].filter(([n]) => n > 0).map(([n, k]) => tn(k, n))) });
+    el4("cpDays").innerHTML = DAY_KEYS.filter((d) => d !== from).map((d) => `<button type="button" class="mchip${picked2.has(d) ? " on" : ""}" data-d="${d}" aria-pressed="${picked2.has(d)}">${esc(dayShort(d))}</button>`).join("");
+    el4("cpDays").querySelectorAll("button").forEach((b) => b.onclick = () => {
       const d = b.dataset.d;
       if (picked2.has(d)) picked2.delete(d);
       else picked2.add(d);
       draw2();
     });
-    el3("cpMode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
-    el3("cpHowNote").textContent = mode === "add" ? t("copy.add.note") : tf("copy.replace.note", { day: dayName(from) });
-    el3("cpGo").disabled = empty;
-    el3("cpUndo").style.display = undo ? "" : "none";
+    el4("cpMode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+    el4("cpHowNote").textContent = mode === "add" ? t("copy.add.note") : tf("copy.replace.note", { day: dayName(from) });
+    el4("cpGo").disabled = empty;
+    el4("cpUndo").style.display = undo ? "" : "none";
   }
   function cpOpen() {
-    from = el3("fDay").value || "mon";
+    from = el4("fDay").value || "mon";
     picked2 = /* @__PURE__ */ new Set();
     mode = "add";
     undo = null;
-    msg2("");
+    msg3("");
     draw2();
     dlgOpen("cpWrap");
   }
@@ -11230,12 +11575,12 @@
   async function go2() {
     if (dayPlanEmpty(from)) return;
     if (!picked2.size) {
-      msg2(t("copy.pick"));
+      msg3(t("copy.pick"));
       return;
     }
     const to = DAY_KEYS.filter((d) => picked2.has(d));
     undo = await copyDayRoutines(from, to, mode);
-    msg2(tf("copy.done", { day: dayName(from), days: to.map((d) => dayShort(d)).join(", ") }));
+    msg3(tf("copy.done", { day: dayName(from), days: to.map((d) => dayShort(d)).join(", ") }));
     picked2 = /* @__PURE__ */ new Set();
     draw2();
     render();
@@ -11244,23 +11589,23 @@
     if (!undo) return;
     await restoreWeek(undo);
     undo = null;
-    msg2(t("copy.undone"));
+    msg3(t("copy.undone"));
     draw2();
     render();
   }
   function initCopyDay() {
-    el3("copyDayBtn").onclick = cpOpen;
-    el3("cpX").onclick = cpClose;
-    el3("cpWrap").onclick = (ev) => {
-      if (ev.target === el3("cpWrap")) cpClose();
+    el4("copyDayBtn").onclick = cpOpen;
+    el4("cpX").onclick = cpClose;
+    el4("cpWrap").onclick = (ev) => {
+      if (ev.target === el4("cpWrap")) cpClose();
     };
-    el3("cpGo").onclick = () => {
+    el4("cpGo").onclick = () => {
       void go2();
     };
-    el3("cpUndo").onclick = () => {
+    el4("cpUndo").onclick = () => {
       void undoCopy();
     };
-    el3("cpMode").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    el4("cpMode").querySelectorAll("button").forEach((b) => b.onclick = () => {
       mode = b.dataset.m === "replace" ? "replace" : "add";
       draw2();
     });
@@ -11268,6 +11613,10 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.3", date: "2026-12-15", notes: [
+      "Travel plans (Routines → Travel): pick the dates you are away and the easier routines to do then. Between those dates they replace your usual week in the log; your usual routines are left as they are and come back by themselves the day after.",
+      "While a trip runs, the Workout card says so, and changes to a day’s routines go to the trip, not your usual week."
+    ] },
     { v: "10.2.2", date: "2026-12-15", notes: [
       "Fixed: after setting which week of a deload cycle you are in, a movement could come back as “first session” at 0 kg, or not go up when it should. The week before your cycle began was wrongly treated as a deload week and left out. Earlier training now always counts.",
       "Each past session is judged by the routine it was done in, so one routine’s deload week no longer hides another routine’s sessions."
@@ -11460,8 +11809,8 @@
   // src/ui/start.js
   (async function() {
     try {
-      const today = localDate();
-      $("fDate").value = today;
+      const today2 = localDate();
+      $("fDate").value = today2;
       document.querySelectorAll(".field").forEach((f) => {
         const lab = f.querySelector("label"), inp = f.querySelector("input,select");
         if (lab && inp) {
@@ -11742,10 +12091,10 @@
       initFold();
       document.querySelectorAll(".foldhead").forEach((h) => h.onclick = () => chartFoldToggle(h.querySelector(".foldbtn").dataset.fold));
       $("sched").onclick = (ev) => {
-        const el4 = ev.target.closest(".day");
-        if (!el4) return;
-        $("fDay").value = el4.dataset.day;
-        buildExForm(S.entries.find((e) => e.date === $("fDate").value), el4.dataset.day);
+        const el5 = ev.target.closest(".day");
+        if (!el5) return;
+        $("fDay").value = el5.dataset.day;
+        buildExForm(S.entries.find((e) => e.date === $("fDate").value), el5.dataset.day);
       };
       $("dpGrid").onclick = (ev) => {
         const b = ev.target.closest("[data-d]");
@@ -11856,7 +12205,7 @@
       syncRestSegs();
       drawExactNotice();
       applyLang();
-      fillForm(today);
+      fillForm(today2);
       render();
       $("abCard").innerHTML = aboutHtml();
       if (S.loadFailed) flash(t("msg.loadfail.read"), true);
@@ -11881,8 +12230,8 @@
       return true;
     }
     const open2 = [["abWrap", abClose], ["kpWrap", kpClose], ["shWrap", shClose], ["sxWrap", sxClose], ["cdWrapSheet", cdClose], ["dpWrap", dpClose], ["cpWrap", cpClose], ["clWrap", clClose]].find(([id]) => {
-      const el4 = $(id);
-      return el4 && el4.classList.contains("show");
+      const el5 = $(id);
+      return el5 && el5.classList.contains("show");
     });
     if (!open2) return false;
     open2[1]();

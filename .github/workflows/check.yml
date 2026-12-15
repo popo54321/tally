@@ -79,6 +79,9 @@ jobs:
       - name: Lifted today above Save entry
         run: node tests/liftnow.mjs
 
+      - name: Travel plans (replace the usual week between two dates)
+        run: node tests/travel.mjs
+
 
   # The Android app built and signed with a throwaway key, so native code (Updater.java and friends) is
   # compiled and packaged on every push, not first at release time. Nothing is published.

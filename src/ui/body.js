@@ -19,6 +19,7 @@ import { drawSched, render } from './nav';
 import { exportPayload } from './sync';
 import { setDateDisplay } from './datepicker';
 import { liftedMsg } from './liftnow';
+import { setViewDate } from '../state/routines';
 
 export function calcHint(id){
   const el=$(id), out=$(id+'Sum'); if(!el||!out) return;
@@ -173,6 +174,7 @@ export function drawFast(){
   b.textContent=t(on?'f.fast.on':'f.fast');
 }
 export function fillForm(date){
+  setViewDate(date);   // a travel plan covering this date replaces the usual week
   drawSched();
   const f=fillBody(date);
   drawFast();

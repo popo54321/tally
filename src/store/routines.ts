@@ -30,11 +30,33 @@ export function cleanItem(kind: Kind, it: Any): RItem {
 /** Movement routines can also carry a progression method and a deload cycle (see core/progression). */
 export interface Routine extends Cycle { id: string; name: string; items: RItem[] }
 export type Week = Record<string, string[]>;
-export interface Routines { lift: Routine[]; sx: Routine[]; cd: Routine[]; week: Record<Kind, Week>; plan?: string }
+/**
+ * A travel plan: from one date to another (both included), its own week of routines replaces the usual one.
+ * The usual week is left as it is, so it simply comes back the day after.
+ */
+export interface Away { id: string; name: string; from: string; to: string; week: Record<Kind, Week> }
+export interface Routines { lift: Routine[]; sx: Routine[]; cd: Routine[]; week: Record<Kind, Week>; away: Away[]; plan?: string }
 
 export const ROUTINE_ID = /^r_[a-z0-9]{1,24}$/;
 export const MAX_ROUTINES = 60, MAX_ITEMS = 40, NAME_MAX = 40;
-export const emptyRoutines = (): Routines => ({ lift: [], sx: [], cd: [], week: { lift: {}, sx: {}, cd: {} } });
+export const AWAY_ID = /^t_[a-z0-9]{1,24}$/;
+export const MAX_AWAY = 30;
+export const emptyWeek = (): Record<Kind, Week> => ({ lift: {}, sx: {}, cd: {} });
+export const emptyRoutines = (): Routines => ({ lift: [], sx: [], cd: [], week: emptyWeek(), away: [] });
+const okDate = (s: Any): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z'));
+/** Weekday lists that point only at routines that exist, of their own kind, each once. */
+function normWeek(wk: Any, mine: Record<Kind, Set<string>>): Record<Kind, Week> {
+  const out = emptyWeek();
+  if (!wk || typeof wk !== 'object') return out;
+  for (const kind of KINDS) {
+    const w = wk[kind]; if (!w || typeof w !== 'object') continue;
+    DAY_KEYS.forEach(d => {
+      const a = Array.isArray(w[d]) ? w[d].filter((id: Any, i: number, arr: Any[]) => typeof id === 'string' && mine[kind].has(id) && arr.indexOf(id) === i) : [];
+      if (a.length) out[kind][d] = a;
+    });
+  }
+  return out;
+}
 
 /** Cleans whatever was saved: unknown entries dropped, each routine id and each entry once, weekdays pointing only at routines of their own kind. */
 export function normRoutines(x: Any, exists: Record<Kind, (k: string) => unknown>): Routines {
@@ -64,6 +86,17 @@ export function normRoutines(x: Any, exists: Record<Kind, (k: string) => unknown
       if (a.length) out.week[kind][d] = a;
     });
   }
+  // travel plans: valid dates (from on or before to), not overlapping an earlier one, routines that exist
+  const mine = { lift: new Set(out.lift.map(r => r.id)), sx: new Set(out.sx.map(r => r.id)), cd: new Set(out.cd.map(r => r.id)) };
+  const aids = new Set<string>();
+  (Array.isArray(x.away) ? x.away : []).forEach((a: Any) => {
+    if (out.away.length >= MAX_AWAY || !a || typeof a.id !== 'string' || !AWAY_ID.test(a.id) || aids.has(a.id)) return;
+    if (!okDate(a.from) || !okDate(a.to) || a.from > a.to) return;
+    if (out.away.some(o => a.from <= o.to && o.from <= a.to)) return;
+    aids.add(a.id);
+    out.away.push({ id: a.id, name: String(a.name == null ? '' : a.name).trim().slice(0, NAME_MAX) || 'Travel', from: a.from, to: a.to, week: normWeek(a.week, mine) });
+  });
+  out.away.sort((p, q) => p.from.localeCompare(q.from));
   if (typeof x.plan === 'string') out.plan = x.plan;
   return out;
 }

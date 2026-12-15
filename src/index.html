@@ -209,6 +209,7 @@
       <div class="dayrt" id="dayRt"><div class="dayrthead"><span class="ctl-lbl" data-i18n="rt.dayhead">Routines</span><span id="dayRtList"></span></div>
         <div class="dayrtbtns"><button type="button" class="ghostbtn" id="dayRtAdd" aria-expanded="false">Add a routine…</button><button type="button" class="ghostbtn" id="dayRtManage" data-i18n="rt.manage">Make or edit routines</button></div>
         <div id="dayRtPick" style="display:none"></div><div id="dayRtCyc"></div></div>
+      <div class="awaynote" id="awayNote" style="display:none"><span id="awayNoteText"></span><button type="button" class="ghostbtn" id="awayEdit" data-i18n="away.editbtn">Edit travel plan</button></div>
       <div class="copyrow"><button type="button" class="ghostbtn" id="copyDayBtn" data-i18n="copy.btn">Copy this day to…</button></div>
       <div class="restctl">
         <div class="seg" id="segRest">
@@ -273,7 +274,7 @@
     <div class="card col-12" id="cardRoutines">
       <div class="lbl" data-i18n-html="rt.title">Routines <span class="sub-note">· workout, stretch and cardio kept separate · put them on weekdays and they all show up in that day’s log</span></div>
       <div id="rtWrap">
-        <div class="seg" id="rtKind"><button type="button" data-k="lift" data-i18n="rt.tab.lift">Workout</button><button type="button" data-k="sx" data-i18n="rt.tab.sx">Stretch</button><button type="button" data-k="cd" data-i18n="rt.tab.cd">Cardio</button></div>
+        <div class="seg" id="rtKind"><button type="button" data-k="lift" data-i18n="rt.tab.lift">Workout</button><button type="button" data-k="sx" data-i18n="rt.tab.sx">Stretch</button><button type="button" data-k="cd" data-i18n="rt.tab.cd">Cardio</button><button type="button" data-k="away" data-i18n="away.tab">Travel</button></div>
         <div id="rtList"><div id="rtRows"></div><button type="button" class="addmove" id="rtNew">+ New workout routine</button></div>
         <div id="rtForm" style="display:none">
           <div class="ctl-lbl" id="rtFormTitle"></div>
@@ -287,6 +288,20 @@
             <div class="sxnote" id="rtCycNote"></div></div>
           <div class="sxnote" id="rtMsg"></div>
           <div class="sh-foot"><button type="button" id="rtCancel" data-i18n="btn.cancel">Cancel</button><button type="button" id="rtDelete" data-i18n="btn.remove">Remove</button><button type="button" class="prim" id="rtSave" data-i18n="btn.saveshort">Save</button></div>
+        </div>
+        <div id="awWrap" style="display:none">
+          <div id="awList"><div class="sxnote" data-i18n="away.intro">Going away? A travel plan replaces your usual routines between two dates, then your usual week comes back by itself.</div><div id="awRows"></div><button type="button" class="addmove" id="awNew" data-i18n="away.newbtn">+ New travel plan</button></div>
+          <div id="awForm" style="display:none">
+            <div class="ctl-lbl" id="awFormTitle"></div>
+            <div class="field"><label for="awName" data-i18n="rt.name">Name</label><input type="text" id="awName" maxlength="40" autocomplete="off" data-i18n-ph="away.name.ph" placeholder="e.g. Bali trip"></div>
+            <div class="awdates"><div class="field"><label for="awFrom" data-i18n="away.from">From</label><input type="date" id="awFrom"></div><div class="field"><label for="awTo" data-i18n="away.to">To (last day)</label><input type="date" id="awTo"></div></div>
+            <div class="ctl-lbl" data-i18n="away.while">Routines while away</div>
+            <div id="awItems"></div>
+            <button type="button" class="ghostbtn" id="awAddBtn"></button>
+            <div id="awPool" style="display:none"></div>
+            <div class="sxnote" id="awMsg"></div>
+            <div class="sh-foot"><button type="button" id="awCancel" data-i18n="btn.cancel">Cancel</button><button type="button" id="awDelete" data-i18n="btn.remove">Remove</button><button type="button" class="prim" id="awSave" data-i18n="btn.saveshort">Save</button></div>
+          </div>
         </div>
       </div>
     </div>

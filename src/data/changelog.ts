@@ -3,6 +3,10 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.3', date: '2026-12-15', notes: [
+    'Travel plans (Routines → Travel): pick the dates you are away and the easier routines to do then. Between those dates they replace your usual week in the log; your usual routines are left as they are and come back by themselves the day after.',
+    'While a trip runs, the Workout card says so, and changes to a day’s routines go to the trip, not your usual week.',
+  ] },
   { v: '10.2.2', date: '2026-12-15', notes: [
     'Fixed: after setting which week of a deload cycle you are in, a movement could come back as “first session” at 0 kg, or not go up when it should. The week before your cycle began was wrongly treated as a deload week and left out. Earlier training now always counts.',
     'Each past session is judged by the routine it was done in, so one routine’s deload week no longer hides another routine’s sessions.',

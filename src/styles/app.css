@@ -476,6 +476,16 @@
   .liftnow{font-size:13.5px;color:var(--ink-dim);text-align:center;margin:14px 0 2px;line-height:1.5}
   .liftnow b{color:var(--ink)}
   .liftnow:empty{display:none}
+  .awaynote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px solid var(--brass);border-radius:9px;padding:9px 11px;margin:-4px 0 12px;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--brass) 10%,transparent)}
+  .awaynote span{flex:1 1 200px}
+  .awdates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .awdays{margin-top:6px}
+  .awdays .mchip{padding:5px 8px;font-size:11px}
+  #awItems .awitem{align-items:flex-start}
+  .rtrow.awold .rtnm{opacity:.6}
+  #awAddBtn{margin-top:10px}
+  #awPool{margin-top:8px}
+  #awMsg.err{color:var(--orange)}
   .coachapply #shApplyBox{margin-top:10px}
   .cabtns{display:flex;gap:8px;margin:8px 0 10px}
   .cabtns .ghostbtn{padding:6px 12px}

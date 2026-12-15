@@ -3,7 +3,7 @@
 import { DAY_KEYS, type DayKey } from '../core/dates';
 import { normCycle } from '../core/progression';
 import { STORE } from '../store/kv';
-import { RKEY, KINDS, MAX_ROUTINES, cleanItem, emptyRoutines, normRoutines, type Kind, type Routine, type Routines, type RItem } from '../store/routines';
+import { RKEY, KINDS, MAX_ROUTINES, cleanItem, emptyRoutines, normRoutines, type Away, type Kind, type Routine, type Routines, type RItem } from '../store/routines';
 import { S } from './app';
 import { savePlan, exByKey, stretchByKey, cardioByKey } from './persist';
 
@@ -18,26 +18,42 @@ export function planSig(): string {
   return JSON.stringify(DAY_KEYS.map(d => [S.planExtras[d] || [], Object.entries(S.planSets[d] || {}).sort(), S.planSx[d] || [], S.planCd[d] || []]));
 }
 
-/** Routines on a weekday, of one kind, in the order they were added. */
-export function dayRoutines(day: string, kind: Kind): Routine[] {
-  const ids = S.routines.week[kind][day] || [];
+// ---- travel plans ----
+/** The date being looked at (the log's date): a travel plan covering it replaces the usual week. */
+let viewDate: string | null = null;
+/** The travel plan running on a date, if any. */
+export const awayOn = (date: string | null): Away | null => (date && S.routines.away.find(a => date >= a.from && date <= a.to)) || null;
+/** The travel plan running on the date being looked at, if any. */
+export const activeAway = (): Away | null => awayOn(viewDate);
+/** The weekly routines in force on the date being looked at: a travel plan's, else the usual week. */
+export const activeWeek = (): Routines['week'] => { const a = activeAway(); return a ? a.week : S.routines.week; };
+/** Called when the log's date changes: works the plan out for that date (a travel plan's week, or the usual one). */
+export function setViewDate(date: string): void { viewDate = date; derivePlan(); }
+
+/** Routines on a weekday, of one kind, in the order they were added (in the week in force on the date being looked at). */
+export function dayRoutines(day: string, kind: Kind, week: Routines['week'] = activeWeek()): Routine[] {
+  const ids = week[kind][day] || [];
   return ids.map(id => S.routines[kind].find(r => r.id === id)).filter(Boolean) as Routine[];
 }
 export const routineById = (kind: Kind, id: string) => S.routines[kind].find(r => r.id === id) || null;
 /** Weekdays a routine is on. */
 export const routineDays = (kind: Kind, id: string): DayKey[] => DAY_KEYS.filter(d => (S.routines.week[kind][d] || []).indexOf(id) >= 0);
 
-/** Works the weekly plan out from the routines: every routine on a day, one after the other, each entry once. */
-export function derivePlan(): void {
+/**
+ * Works the weekly plan out from the routines: every routine on a day, one after the other, each entry once.
+ * usual: the usual week (what is saved for older versions), else the week in force on the date being looked at.
+ */
+export function derivePlan(usual = false): void {
+  const week = usual ? S.routines.week : activeWeek();
   const lifts: Record<string, string[]> = {}, sets: Record<string, Record<string, number>> = {}, sx: Record<string, string[]> = {}, cd: Record<string, string[]> = {};
   DAY_KEYS.forEach(d => {
     const L: string[] = [], N: Record<string, number> = {};
-    dayRoutines(d, 'lift').forEach(r => r.items.forEach(it => { if (L.indexOf(it.k) < 0) { L.push(it.k); if (it.sets) N[it.k] = it.sets; } }));
+    dayRoutines(d, 'lift', week).forEach(r => r.items.forEach(it => { if (L.indexOf(it.k) < 0) { L.push(it.k); if (it.sets) N[it.k] = it.sets; } }));
     if (L.length) lifts[d] = L;
     if (Object.keys(N).length) sets[d] = N;
     for (const [kind, map] of [['sx', sx], ['cd', cd]] as const) {
       const a: string[] = [];
-      dayRoutines(d, kind).forEach(r => r.items.forEach(it => { if (a.indexOf(it.k) < 0) a.push(it.k); }));
+      dayRoutines(d, kind, week).forEach(r => r.items.forEach(it => { if (a.indexOf(it.k) < 0) a.push(it.k); }));
       if (a.length) map[d] = a;
     }
   });
@@ -106,10 +122,13 @@ export async function loadRoutines(nameFor: (days: DayKey[]) => string): Promise
 
 /** Saves routines and the weekly plan worked out from them (which older versions and backups read). */
 export async function saveRoutines(): Promise<boolean> {
-  derivePlan();
+  derivePlan(true);   // the usual week is what older versions and the fingerprint see, never a travel plan
   const okPlan = await savePlan();
-  try { await STORE.set(RKEY, JSON.stringify(Object.assign({}, S.routines, { plan: planSig() }))); return okPlan; }
-  catch (e) { console.error('routines save failed', e); return false; }
+  let ok = okPlan;
+  try { await STORE.set(RKEY, JSON.stringify(Object.assign({}, S.routines, { plan: planSig() }))); }
+  catch (e) { console.error('routines save failed', e); ok = false; }
+  derivePlan();
+  return ok;
 }
 
 /** Takes routines from a backup: the file's own routines if it has them, else made from its plan. */
@@ -120,13 +139,14 @@ export function routinesFromBackup(data: { routines?: unknown }, nameFor: (days:
 }
 
 // ---- edits ----
-export function addToDay(kind: Kind, id: string, day: string): boolean {
-  const w = S.routines.week[kind], a = w[day] || (w[day] = []);
+/** Puts a routine on a weekday of the week in force (a travel plan's while one runs), or of the week given. */
+export function addToDay(kind: Kind, id: string, day: string, week: Routines['week'] = activeWeek()): boolean {
+  const w = week[kind], a = w[day] || (w[day] = []);
   if (a.indexOf(id) >= 0) return false;
   a.push(id); return true;
 }
-export function removeFromDay(kind: Kind, id: string, day: string): void {
-  const w = S.routines.week[kind], a = (w[day] || []).filter(x => x !== id);
+export function removeFromDay(kind: Kind, id: string, day: string, week: Routines['week'] = activeWeek()): void {
+  const w = week[kind], a = (w[day] || []).filter(x => x !== id);
   if (a.length) w[day] = a; else delete w[day];
 }
 /** Saves a routine (new or changed) and puts it on exactly these weekdays. */
@@ -137,11 +157,12 @@ export function putRoutine(kind: Kind, r: Routine, days: string[]): void {
   const clean: Routine = { id: r.id, name: r.name, items };
   if (kind === 'lift') Object.assign(clean, normCycle(r));
   if (i >= 0) list[i] = clean; else list.push(clean);
-  DAY_KEYS.forEach(d => { if (days.indexOf(d) >= 0) addToDay(kind, r.id, d); else removeFromDay(kind, r.id, d); });
+  // a routine's own weekdays are always the usual week's
+  DAY_KEYS.forEach(d => { if (days.indexOf(d) >= 0) addToDay(kind, r.id, d, S.routines.week); else removeFromDay(kind, r.id, d, S.routines.week); });
 }
 export function deleteRoutine(kind: Kind, id: string): void {
   S.routines[kind] = S.routines[kind].filter(r => r.id !== id);
-  DAY_KEYS.forEach(d => removeFromDay(kind, id, d));
+  DAY_KEYS.forEach(d => { removeFromDay(kind, id, d, S.routines.week); S.routines.away.forEach(a => removeFromDay(kind, id, d, a.week)); });
 }
 /** Removes a movement, stretch or cardio from every routine (when it is deleted for good). */
 export function dropFromRoutines(kind: Kind, key: string): boolean {
@@ -178,18 +199,18 @@ export function routineFor(day: string, kind: Kind, key: string): Routine | null
 }
 
 // ---- copying a weekday's routines to other weekdays (Copy this day to…) ----
-export type WeekSnapshot = Routines['week'];
-export const weekSnapshot = (): WeekSnapshot => clone(S.routines.week);
-export async function restoreWeek(w: WeekSnapshot): Promise<void> { S.routines.week = clone(w); await saveRoutines(); }
+export type WeekSnapshot = { week: Routines['week']; away: Routines['away'] };
+export const weekSnapshot = (): WeekSnapshot => clone({ week: S.routines.week, away: S.routines.away });
+export async function restoreWeek(w: WeekSnapshot): Promise<void> { S.routines.week = clone(w.week); S.routines.away = clone(w.away); derivePlan(); await saveRoutines(); }
 /** 'add' keeps what a day has and adds the routines it lacks; 'replace' makes the day the same. Returns the week before, for Undo. */
 export async function copyDayRoutines(from: DayKey, to: DayKey[], mode: 'add' | 'replace'): Promise<WeekSnapshot> {
-  const before = weekSnapshot();
+  const before = weekSnapshot(), week = activeWeek();   // a travel plan's week while one runs
   for (const kind of KINDS) {
-    const src = (S.routines.week[kind][from] || []).slice();
+    const src = (week[kind][from] || []).slice();
     for (const d of to) {
       if (d === from) continue;
-      if (mode === 'replace') { if (src.length) S.routines.week[kind][d] = src.slice(); else delete S.routines.week[kind][d]; }
-      else src.forEach(id => addToDay(kind, id, d));
+      if (mode === 'replace') { if (src.length) week[kind][d] = src.slice(); else delete week[kind][d]; }
+      else src.forEach(id => addToDay(kind, id, d, week));
     }
   }
   await saveRoutines();
