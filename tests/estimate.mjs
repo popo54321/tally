@@ -110,5 +110,17 @@ ok(Object.values(stats).every(s => s.cover >= 0.6), 'the ± range is never overc
   ok(none.logShare === 1 && none.formula === null && Math.abs(none.tdee - none.c.tdee) < 1e-9, 'without a profile the logs stand alone');
   ok(r.sd < none.sd, 'with a profile the range is narrower than logs alone');
 }
+// 5. The window counts as full once weigh-ins reach back to its first day, however the days inside are spread.
+{
+  const o = { calPeriod: 28, sex: 'male', calRate: 0 };
+  const run = f => C.calRecommend(Array.from({ length: 180 }, (_, i) => f(i)), o);
+  const daily = i => ({ date: date(i), weight: 85 - i * 0.02, kcal: 2400 });
+  ok(!run(daily).partial, 'months of daily weigh-ins: full');
+  ok(!run(i => i === 179 ? { date: date(i), kcal: 900 } : daily(i)).partial, 'food logged today before weighing in: still full');
+  ok(!run(i => i === 152 ? { date: date(i), kcal: 2400 } : daily(i)).partial, 'no weigh-in on the window\'s first day: still full');
+  ok(!run(i => i % 7 ? { date: date(i), kcal: 2400 } : daily(i)).partial, 'weighing once a week: full');
+  const short = C.calRecommend(Array.from({ length: 10 }, (_, i) => daily(i)), o);
+  ok(short.partial && short.covered === 10, 'ten days of logging: partial, covering 10 of 28');
+}
 console.log(fails ? `\n${fails} estimate check(s) FAILED` : '\nall estimate checks passed');
 if (fails) process.exitCode = 1;

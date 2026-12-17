@@ -255,7 +255,7 @@ export function drawCalibration(){
   const shaky = (perKg!=null && (perKg<16 || perKg>60)) || c.spanDays<21;
   const meta=v=>'<b style="color:var(--brass-bright)">'+v+'</b>';
   const remark = !r.enough ? tf('calib.early',{d:meta(c.spanDays), w:meta(c.weighIns), k:meta(c.kcalDays)})
-               : r.partial ? tf('calib.partial',{d:meta(c.spanDays), p:meta(S.settings.calPeriod)}) : '';
+               : r.partial ? tf('calib.partial',{d:meta(r.covered), p:meta(S.settings.calPeriod)}) : '';
   const goalLbl = S.settings.calRate!==0 ? tf('calib.for',{rate:(S.settings.calRate>0?'+':'−')+Math.abs(S.settings.calRate)+' kg/wk'}) : t('calib.tomaintain');
   out.innerHTML=`
     <div class="calib-grid">

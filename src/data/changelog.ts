@@ -3,6 +3,9 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.3.1', date: '2026-12-17', notes: [
+    'Fixed: the calorie estimate kept saying “window not full yet” for people who had logged for months. It only counted the window as full if you had weighed in on both its first and its last day, so logging food before your morning weigh-in, missing one weigh-in, or weighing weekly all set it off. It now counts as full once your weigh-ins go back to the start of the window.',
+  ] },
   { v: '10.3', date: '2026-12-15', notes: [
     'Travel plans (Routines → Travel): pick the dates you are away and the easier routines to do then. Between those dates they replace your usual week in the log; your usual routines are left as they are and come back by themselves the day after.',
     'While a trip runs, the Workout card says so, and changes to a day’s routines go to the trip, not your usual week.',

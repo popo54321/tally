@@ -133,7 +133,11 @@ export function calRecommend(days: Day[], o: { calPeriod: number; sex: Sex; calR
   const has = c.tdee != null && c.sd != null;
   const prior = profileTdee(days, o);
   const b = has ? blendEstimate({ tdee: c.tdee as number, sd: c.sd as number }, prior ? prior.tdee : null) : null;
-  return { c, enough, partial: has && c.spanDays < o.calPeriod,
+  // The window is full once weigh-ins go back to its first day. Not having weighed on that exact day, or on
+  // the latest day (food logged before the morning weigh-in), or weighing weekly, does not make it partial.
+  const firstW = days.find(e => e.weight != null);
+  const covered = firstW ? Math.min(o.calPeriod, dnum(days[days.length - 1].date) - dnum(firstW.date) + 1) : 0;
+  return { c, enough, covered, partial: has && covered < o.calPeriod,
     tdee: b ? b.tdee : null, sd: b ? b.sd : null, logShare: b ? b.logShare : null, formula: prior ? prior.tdee : null,
     target: b ? kcalTargetFor(b.tdee, o.sex, o.calRate) : null,
     floored: !!b && b.tdee + o.calRate * KCAL_PER_KG / 7 < kcalFloor(o.sex) };
