@@ -1,0 +1,325 @@
+# Project report: Tally
+
+What was asked, decided, added, changed, removed and kept in this project, from the first day. **Update it in every pull request or push** (the rule is in `CLAUDE.md`). To catch up, read as far as "Complete log"; the log is for looking things up.
+
+## What this project is
+
+Tally is a private training and body log. You record weight, food, lifts, body measurements, stretches and cardio, and it works out a daily calorie estimate from your own logs, a protein target, what to lift next time, and how many sets each muscle gets a week.
+
+- **Web app:** https://popo54321.github.io/tally/, installable on any phone or computer.
+- **Android app:** an APK from the Releases page.
+- **Free, with no account, adverts or subscription.** Logs stay on the device.
+- **Built with** TypeScript and JavaScript in `src/`, joined into one `index.html`. See `src/README.md` for the folders and `tests/README.md` for the checks.
+
+*How to read this report: it was put together afterwards from commits, releases and project files. Most instructions were given in chats that aren't stored here, so a decision is marked "owner" only where the project says so.*
+
+## Where it stands now
+
+As of 24 December 2026:
+
+- **Version:** 10.3.1, released 17 December (PR #1). There are 41 releases, from v5.6 to v10.3.1.
+- **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
+- **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
+- **Limits to know about:**
+  - Nothing is backed up automatically. People save a backup file themselves, and the app reminds them (README).
+  - On iPhone, the Home Screen app and Safari keep separate data (README).
+  - The screen-picture comparison is no longer run automatically, because it took too long (c84c149). Run `npm run pictures` by hand after a visual change.
+
+## Latest changes
+
+Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-24: This report
+
+- **Asked for:** a report of all the movement of the project, kept from now on by every AI, and written backwards for everything done so far.
+- **Added:** `PROJECT-REPORT.md`; Po's rules for every AI in `CLAUDE.md` (a new file); `AGENTS.md`, which points other AI tools to it.
+- **Changed:** nothing in the app.
+- **Removed:** nothing.
+- **Decisions:** the past is written only from what the repository holds. Where no reason was written down, it says "reason not recorded".
+- **Checked:** every pull request, release and commit is in the log at the end. **Not checked:** the chats where most instructions were given, because GitHub doesn't hold them.
+
+## The story so far
+
+**1. First web app (21 August to 14 October, up to 5.5).** The first commit was an installable offline app in English and Thai, copied from an existing Android build (f26d8e7). Most commits until 13 October are named only "Update", so their reasons aren't recorded. Thai was removed on 13 October (8ecda09). Cardio targets, deleting logged items and weekly sets per muscle arrived in 5.4 and 5.5 (release notes).
+
+**2. Android releases and a busy week (28 October to 1 November, 5.6 to 7.9).** Android builds started coming from GitHub. The library grew to 592 lifts, 103 stretches and 28 cardio types. Protein became one simple daily target. The calorie estimate began to show as soon as it could be worked out, with a warning while it was early. A welcome message explained the idea: use only the part you need, consistent logging matters more than exact logging, and your own numbers win (6.8, 6.9). The Android app dropped "Pro" from its name (7.2). Stretches and cardio got sets, charts were reworked, and text size became adjustable.
+
+**3. Small tools (4 to 7 November, 8.0 and 8.1).** A plate calculator, then "target and what's left" under Energy and Protein.
+
+**4. The rebuild (10 November, 9.0 and 9.1).** The app had been one large file. It was split into clear parts, step by step. Before any change, every screen of 8.1 was photographed and every calculation recorded. Each step had to match: 602 of 602 pictures and 58 calculations at the end (e8a07a7). Version 9.0 added only "copy this day". Version 9.1 then made the calorie estimate steadier and showed a likely range.
+
+**5. Routines and self-updating (12 to 15 November, 9.2 to 9.8.1).** A guided tour was added. Named routines replaced pinning exercises to weekdays (9.4). The Android app learned to update itself (9.7). The first method was blocked on some phones, so 9.7.2 switched to Android's standard install screen, and from 9.8 most updates need no install. Three small releases (9.7.1, 9.7.3, 9.8.1) existed only to try the updater.
+
+**6. Missed days, coaching and travel (24 November to 17 December, 9.9 to 10.3.1).** Tally shows how much was lifted today, with a fun comparison (9.9). Progression methods and lighter "deload" weeks came in 10.0. Filling in missed days went through three designs on 13 December (see Changed). Travel plans arrived in 10.3, and two faults were fixed in 10.2.2 and 10.3.1.
+
+## Decisions
+
+| Date | Decision | Who made it | Why | Source | Still in force? |
+|---|---|---|---|---|---|
+| 21 Aug | Everything stays on the device, with no account or server | Not recorded | Privacy | f26d8e7, README | Yes |
+| 13 Oct | English only | Not recorded | Reason not recorded | 8ecda09 | Yes |
+| 29 Oct | One protein target a day instead of a figure per kilogram | Not recorded | One number covers nearly everyone (method notes in `src/i18n/en.ts`) | 56fb5dd | Yes |
+| 29 Oct | Calorie windows of 14, 28 or 91 days | Not recorded | Whole weeks hold the same mix of weekdays and weekends; "All" skewed the estimate | ec92189, 144df80 | Yes |
+| 29 Oct | A planned number of sets always wins | Not recorded | The app kept putting 2 sets back to 3 | 471e076 | Yes |
+| 30 Oct | Consistent logging is enough; it need not be exact | Owner's published statement | People misjudge the same food the same way each time | 538a056 | Yes |
+| 31 Oct | Free for good: no adverts, paywall or premium tier | Owner's published statement | The maker doesn't like subscriptions | 7c31c0d, e24bb45, README | Yes |
+| 31 Oct | Rename the app but keep its hidden ID | Not recorded | So updates install over old copies and keep data | 0beb075 | Yes |
+| 10 Nov | Rebuild without changing any screen or number | Not recorded | Reason for the rebuild not recorded | 070a174 to e8a07a7 | Done |
+| 14 Nov | Routines replace weekday pins | Not recorded | Reason not recorded | d18a396 | Yes |
+| 14 Nov | Compare each version with the last reviewed one | Not recorded | Reason not recorded | 19cd99b | Yes |
+| 14 Nov | The app goes online only to update itself | Not recorded | Easy updates while logs stay offline | 846c0b6 | Yes; changed the August promise of no requests at all |
+| 13 Dec | Estimate a missed day only when asked | Not recorded | "Nothing is filled in by itself any more" (release notes) | 28527d7 | Yes; replaced 10.0 and 10.1 |
+
+## Added
+
+- **Food and body:** early estimate with warning (6.0), likely range (9.1), target and what's left (8.1), fasting days (7.5), estimates for missed days (10.0 to 10.2).
+- **Training:** bigger library (5.8, 7.0), stretch and cardio sets (7.4), plate calculator (8.0), routines and supersets (9.4), coaching after a failed step up (9.3), progression methods and deload weeks (10.0), travel plans (10.3).
+- **Screens:** trend charts for mobility and cardio (7.0), text size from 90% to 150% (7.7), folding cards (9.3), guided tour (9.2), welcome message (6.8).
+- **Updates:** install prompt (6.1), self-updating Android app (9.7), What's new and a full update log (9.8).
+
+## Changed
+
+- **Rep ranges** were renamed twice on 29 October: Strength, then Heavy and Build, then Power and Muscle (ae0d895, 6ea4d89, 5951079).
+- **Fasting day** began as a zero entry and became a mark that leaves the log alone, within 7.5 (bbb8953, 89d1c60).
+- **Missed days** began as a card to fill in (10.0), then filled themselves (10.1), then became a ≈ button beside an empty box (10.2). The protein estimate moved to your usual daily amount (10.2.1).
+- **The calorie estimate** stopped being called a measurement (6.6), respects a target you set yourself (6.8), and handles odd weigh-ins better (9.1).
+- **Chart windows** settled on 14, 28 and 91 days or All (7.0), opening on 28 days (7.3).
+- **Full strength chart:** tapping a ninth movement now swaps out the oldest one instead of refusing (d6385e1).
+
+## Removed or reverted
+
+| When | What | Why |
+|---|---|---|
+| 13 Oct | Thai version | Reason not recorded (8ecda09) |
+| 29 Oct | Calorie window "All" and the 21-day window | "All" skewed the estimate; 90 days, then 91, took the other's place (ec92189, 144df80) |
+| 29 Oct | "Size (8 to 12)" rep range | A second strength range replaced it; existing choices were kept as Custom (ae0d895) |
+| 29 Oct | Install card in a lower position | Moved back up within the same version (a9ec06c, 6c403c0); reason not recorded |
+| 31 Oct | The name "Tally Pro" | Reason not recorded (0beb075) |
+| 4 Nov | Plates button on each lift | The calculator stands alone; it never reached a release (b19b147) |
+| 14 Nov | Pin buttons | Routines replaced them (d18a396) |
+| 13 Dec | Automatic filling of missed days | Estimates only when asked (28527d7) |
+
+Some versions were never published on their own. 5.9 went out inside 6.0, 7.3 inside 7.4, 7.6 and 7.7 inside 7.8, and 9.3 inside 9.4. 10.2 went out as 10.2.1.
+
+## What stayed the same
+
+- Offline use, no account, and free for everyone.
+- Old backups and old data still load. The app can also go back to an earlier version without losing days (2493675).
+- Numbers typed by the person beat the app's suggestions.
+- One Android signing key and one app ID, so updates keep the data.
+
+## Problems found and how they were fixed
+
+| Problem | Fix |
+|---|---|
+| 5.6 shipped without its planned features | 5.7 carried them (1854d36) |
+| A hand-edited backup could reset settings | Bad sections are ignored (6.5, 6fd05c0) |
+| The Android app swallowed links to other sites | They open in the phone's browser (b6fe818) |
+| Chart labels were unreadable on phones | Charts are drawn at their real width (7.8, 651df9c) |
+| Updating was aborted on some phones | Android's standard install screen (9.7.2, 4025ddf), then most updates without any install (9.8, cb096e2) |
+| Setting a deload week could bring a lift back at 0 kg | Earlier training always counts; tested on 4,000 random histories (10.2.2, f956473) |
+| The calorie window said "not full yet" after months of logging | It is full once weigh-ins go back to its first day (10.3.1, PR #1) |
+
+## Open questions and next steps
+
+- The reason for dropping Thai isn't recorded. Ask before adding or refusing languages.
+- The screen files moved from the old version are meant to become typed files one at a time (`src/README.md`). No date is recorded.
+- The project has no handover file for new chats, only the README files.
+- `tests/README.md` lists fewer feature checks than `npm test` now runs (`estimate` to `routines`; later ones such as `backfill`, `progression` and `travel` are missing).
+- No planned features are recorded.
+
+## Complete log
+
+Newest first, up to 24 December 2026, made by script from GitHub and the git history. Later work goes under "Latest changes" above.
+
+### Every pull request
+
+| # | Opened | Outcome | Title | Branch |
+|---|---|---|---|---|
+| [1](https://github.com/popo54321/tally/pull/1) | 2026-12-17 | merged 2026-12-17 | Tally 10.3.1: calorie window no longer stays "not full yet" after months of logging | `claude/nice-heisenberg-goyt2k` |
+
+### Every release
+
+| Date | Version | Title |
+|---|---|---|
+| 2026-12-17 | v10.3.1 | Tally 10.3.1 |
+| 2026-12-15 | v10.3 | Tally 10.3 |
+| 2026-12-15 | v10.2.2 | Tally 10.2.2 |
+| 2026-12-13 | v10.2.1 | Tally 10.2.1 |
+| 2026-12-13 | v10.1 | Tally 10.1 |
+| 2026-12-13 | v10.0 | Tally 10.0 |
+| 2026-11-24 | v9.9 | Tally 9.9 |
+| 2026-11-15 | v9.8.1 | Tally 9.8.1 |
+| 2026-11-15 | v9.8 | Tally 9.8 |
+| 2026-11-15 | v9.7.3 | Tally 9.7.3 |
+| 2026-11-15 | v9.7.2 | Tally 9.7.2 |
+| 2026-11-15 | v9.7.1 | Tally 9.7.1 |
+| 2026-11-14 | v9.7 | Tally 9.7 |
+| 2026-11-14 | v9.6 | Tally 9.6 |
+| 2026-11-14 | v9.5 | Tally 9.5 |
+| 2026-11-14 | v9.4 | Tally 9.4 |
+| 2026-11-12 | v9.2 | Tally 9.2 |
+| 2026-11-10 | v9.1 | Tally 9.1 |
+| 2026-11-10 | v9.0 | Tally 9.0 |
+| 2026-11-07 | v8.1 | Tally 8.1 |
+| 2026-11-04 | v8.0 | Tally 8.0 |
+| 2026-11-01 | v7.9 | Tally 7.9 |
+| 2026-10-31 | v7.8 | Tally 7.8 |
+| 2026-10-31 | v7.5 | Tally 7.5 |
+| 2026-10-31 | v7.4 | Tally 7.4 |
+| 2026-10-31 | v7.2 | Tally 7.2 |
+| 2026-10-31 | v7.1 | Tally 7.1 |
+| 2026-10-31 | v7.0 | Tally 7.0 |
+| 2026-10-30 | v6.9 | Tally 6.9 |
+| 2026-10-30 | v6.8 | Tally 6.8 |
+| 2026-10-30 | v6.7 | Tally 6.7 |
+| 2026-10-30 | v6.6 | Tally 6.6 |
+| 2026-10-29 | v6.5 | Tally 6.5 |
+| 2026-10-29 | v6.4 | Tally 6.4 |
+| 2026-10-29 | v6.3 | Tally 6.3 |
+| 2026-10-29 | v6.2 | Tally 6.2 |
+| 2026-10-29 | v6.1 | Tally 6.1 |
+| 2026-10-29 | v6.0 | Tally 6.0 |
+| 2026-10-29 | v5.8 | Tally 5.8 |
+| 2026-10-28 | v5.7 | Tally 5.7 |
+| 2026-10-28 | v5.6 | Tally 5.6 |
+
+### Every commit on the main branch (127)
+
+| Date | Commit | What | Files | Lines added | Lines removed |
+|---|---|---|---|---|---|
+| 2026-12-17 | `058b978` | Tests: baseline moves to the published 10.3.1 | 1 | 2 | 2 |
+| 2026-12-17 | `d1c28d4` | Tally 10.3.1: the calorie window no longer stays "not full yet" after months of logging | 8 | 34 | 9 |
+| 2026-12-15 | `5ee8a4b` | Tests: baseline moves to the published 10.3 | 2 | 2 | 3 |
+| 2026-12-15 | `53f6319` | Tally 10.3: travel plans | 17 | 1044 | 322 |
+| 2026-12-15 | `c11937b` | Tests: baseline moves to the published 10.2.2 | 1 | 2 | 2 |
+| 2026-12-15 | `f956473` | Tally 10.2.2: setting the deload week no longer wipes earlier training | 7 | 83 | 11 |
+| 2026-12-13 | `db01dc8` | Tests: baseline moves to the published 10.2.1 | 1 | 2 | 2 |
+| 2026-12-13 | `805ed70` | Tally 10.2.1: protein estimates use your usual daily protein | 8 | 28 | 31 |
+| 2026-12-13 | `264cb70` | Tests: baseline moves to the published 10.2 | 2 | 2 | 4 |
+| 2026-12-13 | `28527d7` | Tally 10.2: estimate buttons on the day page, no automatic fill | 17 | 251 | 258 |
+| 2026-12-13 | `f3be2a9` | Tests: baseline moves to the published 10.1 | 2 | 2 | 3 |
+| 2026-12-13 | `55957b3` | Tests: a newer version is 99.0, now that 10.0 is out | 1 | 1 | 1 |
+| 2026-12-13 | `c23a5fc` | Tally 10.1: missed days fill themselves | 21 | 570 | 740 |
+| 2026-12-13 | `13b024e` | Tests: baseline moves to the published 10.0 | 2 | 2 | 12 |
+| 2026-12-13 | `d3a2842` | Tally 10.0: fill missed days; progression methods and deload weeks | 35 | 1653 | 305 |
+| 2026-11-24 | `c34bc3f` | Tests: baseline moves to the published 9.9 | 2 | 2 | 3 |
+| 2026-11-24 | `9f663bc` | Tally 9.9: lifted today above Save entry | 15 | 253 | 8 |
+| 2026-11-15 | `0171013` | Tests: baseline moves to the published 9.8.1 | 1 | 2 | 2 |
+| 2026-11-15 | `e7d8f89` | Tally 9.8.1: version bump only, to try an app-files update from 9.8 (no install) | 5 | 7 | 5 |
+| 2026-11-15 | `0bad936` | Tests: baseline moves to the published 9.8 | 2 | 2 | 5 |
+| 2026-11-15 | `cb096e2` | Tally 9.8: most Android updates without an install; release notes | 25 | 613 | 36 |
+| 2026-11-15 | `2456976` | Release notes: 9.7.2 no longer claims the install screen works on every phone | 3 | 4 | 4 |
+| 2026-11-15 | `8928d2b` | Tally 9.8: release notes | 17 | 538 | 46 |
+| 2026-11-15 | `fc34426` | Tests: baseline moves to the published 9.7.3 | 1 | 2 | 2 |
+| 2026-11-15 | `6df73a1` | Tally 9.7.3: version bump only, to try the in-app update from 9.7.2 | 4 | 5 | 5 |
+| 2026-11-15 | `c84c149` | Tests: no screen-picture check in CI or npm test (too slow; npm run pictures by hand); baseline moves to the published 9.7.2 | 5 | 11 | 24 |
+| 2026-11-15 | `4025ddf` | Tally 9.7.2: updates use Android's standard install screen | 14 | 131 | 80 |
+| 2026-11-15 | `cfe113f` | Tests: baseline moves to the published 9.7.1 | 1 | 2 | 2 |
+| 2026-11-15 | `3468236` | Tally 9.7.1: version bump only, to try the in-app update from 9.7 | 4 | 5 | 5 |
+| 2026-11-14 | `476cf1a` | Tests: baseline moves to the published 9.7 | 2 | 2 | 7 |
+| 2026-11-14 | `846c0b6` | Tally 9.7: the Android app updates itself; your data is 100% offline | 24 | 1045 | 133 |
+| 2026-11-14 | `661a54e` | Tests: baseline moves to the published 9.6 | 2 | 2 | 14 |
+| 2026-11-14 | `d3e44f8` | Tally 9.6: wording pass | 13 | 118 | 98 |
+| 2026-11-14 | `180af42` | Tests: baseline moves to the published 9.5 | 2 | 2 | 5 |
+| 2026-11-14 | `c3d11e3` | Tally 9.5: stretch and cardio routines set their own targets | 14 | 253 | 67 |
+| 2026-11-14 | `19cd99b` | Tests: compare with the last reviewed version instead of 8.1 | 19 | 350 | 7486 |
+| 2026-11-14 | `d18a396` | Tally 9.4: routines replace weekday pins | 33 | 1764 | 459 |
+| 2026-11-14 | `666d40c` | Tally 9.3: coaching headroom after a failed weight step; lifted-today line | 18 | 271 | 29 |
+| 2026-11-14 | `d6385e1` | Tally 9.3: apply coaching to many movements; full strength chart swaps instead of refusing | 14 | 360 | 52 |
+| 2026-11-14 | `685b259` | Tally 9.3: fold any card; plates on both sides or one side | 24 | 400 | 68 |
+| 2026-11-12 | `49bce7d` | Redeploy the website for 9.2 | 0 | 0 | 0 |
+| 2026-11-12 | `525b722` | Tally 9.2: How to use tour | 17 | 2836 | 2347 |
+| 2026-11-10 | `5b1029a` | Tally 9.1: steadier, honest maintenance estimate | 13 | 299 | 71 |
+| 2026-11-10 | `e8a07a7` | Tally 9.0: the rebuilt app, plus copy a day | 9 | 8414 | 5923 |
+| 2026-11-10 | `9aae947` | Tests: 8.1 wording must stay identical; only the copy-a-day wording is new | 1 | 1 | 1 |
+| 2026-11-10 | `09086d3` | Rebuild step 6: copy a whole day's plan to other days | 12 | 279 | 8 |
+| 2026-11-10 | `f235e63` | Rebuild step 5, batch 6: the old single file is gone | 33 | 3145 | 2870 |
+| 2026-11-10 | `cb0e937` | Rebuild step 5, batch 5: screen state gathered into ui/view.ts | 2 | 208 | 203 |
+| 2026-11-10 | `f79644d` | Rebuild step 5, batch 4: loading and saving move to state/persist.ts | 5 | 250 | 198 |
+| 2026-11-10 | `ef53a55` | Rebuild step 5, batch 3: one central app state instead of 15 loose variables | 2 | 391 | 371 |
+| 2026-11-10 | `a918b8b` | Rebuild step 5, batch 2: data tidying moves to store/schema.ts | 5 | 323 | 241 |
+| 2026-11-10 | `edc1813` | Rebuild step 5, batch 1: all wording moves to i18n/ | 5 | 1567 | 1556 |
+| 2026-11-10 | `2493675` | Rebuild step 4: new day storage with six-month packing | 7 | 368 | 28 |
+| 2026-11-10 | `927e13c` | Rebuild step 3, batch 5: libraries, themes, equipment and colour maths move out | 7 | 845 | 815 |
+| 2026-11-10 | `b86c285` | Rebuild step 3, batch 4: strength, records and weekly sets move to core/ | 6 | 195 | 112 |
+| 2026-11-10 | `f71fa7f` | Rebuild step 3, batch 3: weight trend and calorie estimate move to core/ | 5 | 127 | 54 |
+| 2026-11-10 | `2b5dc7c` | Rebuild step 3, batch 2: nutrition, body and plate maths move to core/ | 6 | 171 | 91 |
+| 2026-11-10 | `5323e71` | Rebuild step 3, batch 1: dates, number formatting and meal sums move to core/ | 10 | 166 | 44 |
+| 2026-11-10 | `e40c155` | Tests: wait for messages to fade, ignore a few faint stray blended pixels | 3 | 22 | 10 |
+| 2026-11-10 | `75ec79d` | Rebuild step 2: project skeleton and build step | 15 | 7930 | 3 |
+| 2026-11-10 | `070a174` | Rebuild step 1: record the 8.1 app as permanent tests | 16 | 7678 | 0 |
+| 2026-11-07 | `777c2bb` | Tally 8.1: target and what's left under Energy and Protein | 3 | 27 | 6 |
+| 2026-11-04 | `b19b147` | Plate calculator stands alone: no Plates button on lifts | 2 | 10 | 37 |
+| 2026-11-04 | `f3e016e` | Tally 8.0: plate calculator | 3 | 191 | 8 |
+| 2026-11-01 | `b456788` | Tally 7.9: calorie dot on the Nutrition card | 3 | 42 | 14 |
+| 2026-10-31 | `651df9c` | Tally 7.8: readable chart labels on phones | 3 | 33 | 20 |
+| 2026-10-31 | `ce3f7c8` | Tally 7.7 (build 05ad098e4c9e) | 3 | 37 | 7 |
+| 2026-10-31 | `150bb1f` | Tally 7.6 (build da51911bafe1) | 3 | 18 | 14 |
+| 2026-10-31 | `72f586a` | Fasting note: log what you eat; only nothing counts as 0 (build 19c9b110631f) | 2 | 4 | 4 |
+| 2026-10-31 | `89d1c60` | Fasting day is a mark, not a 0 log (build 11ad04b2b678) | 2 | 50 | 38 |
+| 2026-10-31 | `bbb8953` | Tally 7.5 (build 25dc08013dc5) | 3 | 32 | 14 |
+| 2026-10-31 | `bfa54b6` | Cardio sets (build ee93cd7eb31c) | 2 | 50 | 30 |
+| 2026-10-31 | `17bf6f3` | Tally 7.4 (build d0c4707c50fe) | 3 | 58 | 26 |
+| 2026-10-31 | `0dd49a5` | Tally 7.3 (build 1f3fd7ba9bf7) | 3 | 56 | 22 |
+| 2026-10-31 | `0beb075` | Tally 7.2 (build 2163ef4da412) | 8 | 14 | 19 |
+| 2026-10-31 | `e24bb45` | Support wording: no ads, no paywall (build 577e3dc344e8) | 3 | 6 | 6 |
+| 2026-10-31 | `7c31c0d` | Tally 7.1 (build 2c89b7ae89a0) | 4 | 11 | 13 |
+| 2026-10-31 | `eb9f33f` | Tally 7.0 (build a866ea8f46e1) | 2 | 90 | 5 |
+| 2026-10-31 | `9ec75f8` | Stretches and cardio join the day plan, Guide and My Gym (build db1be788bf08) | 2 | 447 | 39 |
+| 2026-10-31 | `e168bd8` | Tally 7.0 (build ec4c41e1c4e4) | 3 | 215 | 29 |
+| 2026-10-30 | `538a056` | Tally 6.9 (build fb5fea8e43ba) | 3 | 9 | 9 |
+| 2026-10-30 | `fecd27c` | Tally 6.8 (build 4f9c950bfe33) | 2 | 53 | 4 |
+| 2026-10-30 | `8f958f9` | Own calorie target is respected by the weekly review (build 7d02c8422f56) | 3 | 12 | 10 |
+| 2026-10-30 | `c9a4099` | Tally 6.7 (build 94cb560d381a) | 3 | 45 | 5 |
+| 2026-10-30 | `daf85ee` | Support Tally card and README: new wording (build 8fc3c817810e) | 3 | 15 | 6 |
+| 2026-10-30 | `5823011` | Tally 6.6 (build 053059750a72) | 5 | 40 | 32 |
+| 2026-10-29 | `6fd05c0` | Tally 6.5 (build 214b90e6acb9) | 4 | 31 | 23 |
+| 2026-10-29 | `471e076` | Tally 6.4 (build bbeb885dbb8e) | 3 | 8 | 8 |
+| 2026-10-29 | `a0d71df` | Calorie target note; estimate counter matches the two-weigh-in rule (build add99f1ab5c3) | 2 | 7 | 6 |
+| 2026-10-29 | `15617d5` | Tally 6.3 (build 03c436d85f8e) | 3 | 7 | 4 |
+| 2026-10-29 | `6c403c0` | Install card back directly under Support Tally (build 7eb91dc79a1c) | 2 | 6 | 6 |
+| 2026-10-29 | `a9ec06c` | Install card moves below Sync and Appearance (build 27cef733854c) | 2 | 6 | 6 |
+| 2026-10-29 | `9f7340f` | Tally 6.2 (build 7eb91dc79a1c) | 3 | 17 | 17 |
+| 2026-10-29 | `f9a8ca5` | Donate: Ko-fi for international, EasyDonate for Thailand (build 2e273551ecaa) | 2 | 11 | 13 |
+| 2026-10-29 | `b6fe818` | Support Tally card with Ko-fi; Android opens outside links in the browser | 3 | 41 | 3 |
+| 2026-10-29 | `2786311` | Tally 6.1 (build 4d22936bc884) | 7 | 72 | 7 |
+| 2026-10-29 | `e39077f` | My Gym grouped by type; exercise lists A-Z (build 2e09d2cbc182) | 2 | 40 | 14 |
+| 2026-10-29 | `1e2403c` | Tally 6.0 (build 0ab49a33006f) | 2 | 19 | 9 |
+| 2026-10-29 | `88dd74a` | Tally 5.9 (build 1e528496a16d) | 3 | 35 | 13 |
+| 2026-10-29 | `5951079` | Rep ranges renamed: Power 3-6, Muscle 6-8 (build 944ef6bd7501) | 2 | 7 | 7 |
+| 2026-10-29 | `6ea4d89` | Rep ranges renamed: Heavy 3-6, Build 6-8 (build 7e53578862b0) | 2 | 7 | 7 |
+| 2026-10-29 | `ae0d895` | Rep ranges: Strength 3-6, Strength 6-8, Endurance 15-20 (build 96ecc0a43f4c) | 2 | 9 | 9 |
+| 2026-10-29 | `8001cf9` | Library: 592 movements, 48 kinds of equipment (build 27f615772412) | 2 | 502 | 8 |
+| 2026-10-29 | `fe1a498` | Library: 355 movements with bodyweight levels (build 89f9d1cbd489) | 2 | 658 | 44 |
+| 2026-10-29 | `144df80` | Calorie window: 91 days, not 90 (build cfeb0939f219) | 2 | 7 | 7 |
+| 2026-10-29 | `ec92189` | Calorie window: 14 / 28 / 90 days (build f1c4aacc076c) | 2 | 9 | 11 |
+| 2026-10-29 | `56fb5dd` | Tally 5.8 (build 174997a922ab) | 3 | 74 | 138 |
+| 2026-10-28 | `1854d36` | Tally 5.7 (build 05413711c00d) | 3 | 63 | 14 |
+| 2026-10-28 | `e25812e` | Release workflow: version optional | 1 | 4 | 2 |
+| 2026-10-28 | `68272d5` | Release workflow: named errors | 1 | 13 | 5 |
+| 2026-10-28 | `5b41ee5` | Tally 5.6 (build 3b6f1e5e398f) | 27 | 899 | 4 |
+| 2026-10-14 | `e1e6d37` | Tally 5.5 (build f689fa4f4444) | 2 | 455 | 943 |
+| 2026-10-13 | `66f919f` | Tally 5.4 (build 6022cf10ac03) | 2 | 414 | 509 |
+| 2026-10-13 | `a2a40ee` | Update 8ecda09 | 2 | 12 | 6 |
+| 2026-10-13 | `8ecda09` | Update 58ad226 | 4 | 211 | 774 |
+| 2026-10-12 | `58ad226` | Update b119425 | 2 | 19 | 13 |
+| 2026-10-12 | `b119425` | Update 1449982 | 2 | 739 | 17 |
+| 2026-10-12 | `1449982` | Update 0b1ef0a | 1 | 6 | 1 |
+| 2026-10-12 | `0b1ef0a` | Update 99d8cf8 | 2 | 332 | 21 |
+| 2026-09-17 | `99d8cf8` | Update 109c77f | 2 | 119 | 6 |
+| 2026-08-22 | `109c77f` | Update 02c494a | 2 | 16 | 8 |
+| 2026-08-21 | `02c494a` | Update 7c25a06 | 2 | 50 | 25 |
+| 2026-08-21 | `7c25a06` | Update 248fd6d | 2 | 36 | 37 |
+| 2026-08-21 | `248fd6d` | Update 724d4f4 | 3 | 79 | 55 |
+| 2026-08-21 | `724d4f4` | Update 81cf848 | 2 | 95 | 7 |
+| 2026-08-21 | `81cf848` | Pin line endings so a rebuild diffs cleanly on Windows | 1 | 3 | 0 |
+| 2026-08-21 | `f26d8e7` | Tally web app — installable, offline, English and Thai | 12 | 4788 | 0 |
+
+Commits below sit only on side branches. Many are the original steps of a pull request that was squashed into one commit on the main branch, so they aren't necessarily lost work.
+
+### Commits only on side branches (1)
+
+| Date | Commit | What | Files | Lines added | Lines removed |
+|---|---|---|---|---|---|
+| 2026-10-28 | `7494845` | Tally 5.6 (build b74e4f7f8b72) | 2 | 62 | 13 |
