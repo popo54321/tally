@@ -3,6 +3,12 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.3.2', date: '2026-12-26', notes: [
+    'Next-session targets now go set by set. Your weakest set is asked for one more rep and the others for at least what they did: after 6, 6, 3 the guide says 6, 6, 4. It used to say 4 on every set, which was less than you had just done.',
+    'The same applies to holds, to sets below the bottom of the range, and when you build back up after a weight that was too heavy.',
+    'Fixed: tapping the timer alert on Android could restart Tally and drop the sets still waiting in your workout. The form now comes back as you left it, with waiting sets and any reps you had typed, whenever the app restarts within 12 hours.',
+    'Looking at another day, or changing a routine during a workout, no longer clears sets you had started either.',
+  ] },
   { v: '10.3.1', date: '2026-12-17', notes: [
     'Fixed: the calorie estimate kept saying “window not full yet” for people who had logged for months. It only counted the window as full if you had weighed in on both its first and its last day, so logging food before your morning weigh-in, missing one weigh-in, or weighing weekly all set it off. It now counts as full once your weigh-ins go back to the start of the window.',
   ] },

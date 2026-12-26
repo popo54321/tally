@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-/yPKMm6mbKTlCFpAXwqBvYnbLSTu8Gr11nHAlZMllQs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-C2LacVeTA9Pg/sU4ym6mw/5ZqgPeKcOcGhk5ciiVaY8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1177,7 +1177,7 @@
         </div>
         <div class="method">
           <div class="m-h" data-i18n="meth.coach.h">Next-session suggestions · patient double progression</div>
-          <div class="m-b" data-i18n-html="meth.coach.b">Each movement can carry a rep range: pick Power (3–6 reps), Muscle (6–8) or Endurance (15–20), or set your own. The coach reads your last session of that movement at its heaviest load, so warm-up sets never count. <br><br><b>Reps first, then load, and one target for every set.</b> At the same weight it asks for one more rep than your weakest set managed, on every set, within the range: last time 7, 6, 7 means at least 7 on all three next time. Straight sets at one weight are prescribed as one number, and the weakest set is exactly what stands between you and the next weight. A set that beats the target is ahead of it, not asked for less. Once every working set reaches the top in <b>two sessions running</b>, it adds the weight step and the target starts again from the bottom. One clean session earns a second go at the same weight rather than a heavier bar: one good day is as often a good night’s sleep as real progress. <br><br>A set below the bottom of the range keeps the weight and makes the bottom the target. Holds climb five seconds at a time. A step of zero means reps only, and at the top it suggests raising the range. <br><br>The suggestions are placeholders. What you type is what is recorded, and the advice itself is never stored: it is read off your history every time, so correcting a past session changes it.</div>
+          <div class="m-b" data-i18n-html="meth.coach.b">Each movement can carry a rep range: pick Power (3–6 reps), Muscle (6–8) or Endurance (15–20), or set your own. The coach reads your last session of that movement at its heaviest load, so warm-up sets never count. <br><br><b>Reps first, then load, and a target for each set.</b> At the same weight your weakest set is asked for one more rep, and the others for at least what they did last time, within the range: last time 6, 6, 3 means 6, 6, 4 next time, and 5, 5, 5 means 6, 6, 6. The weakest set is what stands between you and the next weight, so that is where the push goes. No set is ever asked for less than it did, unless it went past the top of the range. Once every working set reaches the top in <b>two sessions running</b>, it adds the weight step and the target starts again from the bottom. One clean session earns a second go at the same weight rather than a heavier bar: one good day is as often a good night’s sleep as real progress. <br><br>A set below the bottom of the range keeps the weight, and that set’s target is the bottom. Holds climb five seconds at a time. A step of zero means reps only, and at the top it suggests raising the range. <br><br>The suggestions are placeholders. What you type is what is recorded, and the advice itself is never stored: it is read off your history every time, so correcting a past session changes it.</div>
         </div>
         <div class="method">
           <div class="m-h" data-i18n="meth.rec.h">Records · estimated one-rep max</div>
@@ -1633,6 +1633,14 @@
     const top = Math.max(...ws.map((s) => s.kg));
     return { load: top, reps: ws.filter((s) => s.kg === top).map((s) => s.reps) };
   }
+  function nextAims(reps, min, top, inc) {
+    const weakest = Math.min(...reps) + inc;
+    return reps.map((r) => Math.min(top, Math.max(min, weakest, r)));
+  }
+  function aimsFor(plan, n) {
+    const low = Math.min(...plan.targets);
+    return Array.from({ length: n || plan.targets.length }, (_, i) => i < plan.targets.length ? plan.targets[i] : low);
+  }
   function coachNext(ex, sessions) {
     if (!ex || ex.repMin == null || ex.repMax == null) return null;
     const mn = ex.repMin, mx = ex.repMax, step = ex.step || 0, inc = repInc(ex);
@@ -1640,10 +1648,7 @@
     if (!hist.length) return { kind: "first", load: ex.def || 0, targets: [mn], last: null };
     const last = hist[hist.length - 1];
     const clean = (w) => w.reps.every((r) => r >= mx);
-    const climb = (w) => {
-      const aim = Math.min(mx, Math.max(mn, Math.min(...w.reps) + inc));
-      return w.reps.map(() => aim);
-    };
+    const climb = (w) => nextAims(w.reps, mn, mx, inc);
     const head = ex.unit === "sec" ? 0 : ex.head == null ? HEAD_DEF : ex.head;
     if (step > 0 && head > 0) {
       let j = -1;
@@ -1653,10 +1658,7 @@
       }
       if (j >= 0 && hist.slice(j + 1).every((w) => w.load < hist[j].load)) {
         const top = mx + head, fail = hist[j].load;
-        const build2 = (w) => {
-          const aim = Math.min(top, Math.max(mn, Math.min(...w.reps) + inc));
-          return w.reps.map(() => aim);
-        };
+        const build2 = (w) => nextAims(w.reps, mn, top, inc);
         if (j === hist.length - 1) return { kind: "back", load: hist[j - 1].load, targets: build2(hist[j - 1]), last, fail, top };
         if (last.reps.every((r) => r >= top)) return { kind: "retry", load: Math.round((last.load + step) * 100) / 100, targets: last.reps.map(() => mn), last, fail, top };
         return { kind: "climb", load: last.load, targets: build2(last), last, fail, top };
@@ -2783,6 +2785,7 @@
   var GKEY = "tally:gym:v1";
   var BKEY = "tally:backup:v1";
   var UKEY = "tally:undo:v1";
+  var DRAFT_KEY = "tally:draft:v1";
   var ABOUT_KEY = "tally:aboutSeen:v1";
   var RETIRED_KEYS = ["tally:stretches:v1", "tally:cardio:v1", "tally:lang:v1", "tally:fills:v1"];
   var SAFE_KEY = /^[A-Za-z0-9_-]{1,64}$/;
@@ -3623,6 +3626,20 @@
       return false;
     }
   }
+  async function loadDraft() {
+    try {
+      const v = await STORE.get(DRAFT_KEY);
+      return v ? JSON.parse(v) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  async function saveDraft(d) {
+    try {
+      await STORE.set(DRAFT_KEY, JSON.stringify(d));
+    } catch (e) {
+    }
+  }
   async function loadSettings() {
     try {
       const v = await STORE.get(SKEY);
@@ -4161,12 +4178,12 @@
     "chart.trend": "trend",
     "chart.unfold": "Show this chart",
     "chart.weight": 'Weight Trend <span class="sub-note">· the line is the smoothed trend; the dots are each weigh-in · press and drag on the chart to pick a day</span>',
-    "coach.back": "{fail} was a step too far (last time {last}); back to this weight, at least {aim} on every set, and once every set reaches {top}, try {fail} again",
-    "coach.climb": "same weight, at least {aim} on every set (last time {last}); once every set reaches {top}, try {fail} again",
+    "coach.back": "{fail} was a step too far (last time {last}); back to this weight, at least {aims}, and once every set reaches {top}, try {fail} again",
+    "coach.climb": "same weight, at least {aims} (last time {last}); once every set reaches {top}, try {fail} again",
     "coach.retry": "every set reached {top}: try the heavier weight again",
     "coach.confirm": "same weight, every set reached {max}; {left} more like that and it goes up",
     "coach.first": "first session: find a weight you can do for {min}–{max} {unit}",
-    "coach.floor": "same weight, get every set to at least {aim} first (last time {last})",
+    "coach.floor": "same weight, at least {aims} to get every set into the range (last time {last})",
     "coach.next": "Next",
     "coach.wk": "Week {wk} of {of}",
     "coach.deload": "deload week ({wk} of {of}): about 10% lighter, half the sets, {min} {unit} each. Easy on purpose",
@@ -4178,8 +4195,10 @@
     "coach.dup.heavy": "heavy day: {aim} {unit} per set; the weight comes from your best recent sets",
     "coach.dup.medium": "medium day: {aim} {unit} per set; the weight comes from your best recent sets",
     "coach.dup.light": "light day: {aim} {unit} per set; the weight comes from your best recent sets",
-    "coach.reps": "same weight, at least {aim} on every set (last time {last})",
-    "coach.secs": "at least {aim} s on every hold (last time {last})",
+    "coach.reps": "same weight, at least {aims} (last time {last})",
+    "coach.secs": "at least {aims} (last time {last})",
+    "coach.each": "{aim} on every set",
+    "coach.eachsec": "{aim}s on every hold",
     "coach.top": "every set reached {max} in {n} sessions running; raise the range or give it a weight step",
     "coach.up": "up {step} kg, every set reached {max} in {n} sessions running",
     "col.bg": "Page background",
@@ -5081,7 +5100,7 @@
     "meth.bmr.h": "Starting energy estimate · Mifflin-St Jeor",
     "meth.cardio.b": "Tally doesn’t estimate calories burned. Machines and watches often overestimate exercise burn, and adding those numbers back to your target can quietly undo a deficit. You don’t need them: your adaptive maintenance estimate is worked out from what you eat and what your weight actually does, so the energy your cardio burns is already in it. Do more cardio and the estimate rises to match within a couple of weeks; do less and it falls. If your cardio changes a lot from week to week, the estimate lags behind by a week or two.",
     "meth.cardio.h": "Cardio and calories",
-    "meth.coach.b": "Each movement can carry a rep range: pick Power (3–6 reps), Muscle (6–8) or Endurance (15–20), or set your own. The coach reads your last session of that movement at its heaviest load, so warm-up sets never count. <br><br><b>Reps first, then load, and one target for every set.</b> At the same weight it asks for one more rep than your weakest set managed, on every set, within the range: last time 7, 6, 7 means at least 7 on all three next time. Straight sets at one weight are prescribed as one number, and the weakest set is exactly what stands between you and the next weight. A set that beats the target is ahead of it, not asked for less. Once every working set reaches the top in <b>two sessions running</b>, it adds the weight step and the target starts again from the bottom. One clean session earns a second go at the same weight rather than a heavier bar: one good day is as often a good night’s sleep as real progress. <br><br>A set below the bottom of the range keeps the weight and makes the bottom the target. Holds climb five seconds at a time. A step of zero means reps only, and at the top it suggests raising the range. <br><br>The suggestions are placeholders. What you type is what is recorded, and the advice itself is never stored: it is read off your history every time, so correcting a past session changes it.",
+    "meth.coach.b": "Each movement can carry a rep range: pick Power (3–6 reps), Muscle (6–8) or Endurance (15–20), or set your own. The coach reads your last session of that movement at its heaviest load, so warm-up sets never count. <br><br><b>Reps first, then load, and a target for each set.</b> At the same weight your weakest set is asked for one more rep, and the others for at least what they did last time, within the range: last time 6, 6, 3 means 6, 6, 4 next time, and 5, 5, 5 means 6, 6, 6. The weakest set is what stands between you and the next weight, so that is where the push goes. No set is ever asked for less than it did, unless it went past the top of the range. Once every working set reaches the top in <b>two sessions running</b>, it adds the weight step and the target starts again from the bottom. One clean session earns a second go at the same weight rather than a heavier bar: one good day is as often a good night’s sleep as real progress. <br><br>A set below the bottom of the range keeps the weight, and that set’s target is the bottom. Holds climb five seconds at a time. A step of zero means reps only, and at the top it suggests raising the range. <br><br>The suggestions are placeholders. What you type is what is recorded, and the advice itself is never stored: it is read off your history every time, so correcting a past session changes it.",
     "meth.coach.h": "Next-session suggestions · patient double progression",
     "meth.prot.b": "<b>100 g a day for women, 140 g for men.</b> Research puts the point where extra protein stops helping muscle at about 1.6 g per kg of a healthy body weight. For a woman up to about 175 cm that comes to 100 g or less, and for a man up to about 190 cm, 140 g or less, so one number covers nearly everyone who is not a professional athlete. Body fat needs no protein, so carrying more of it does not raise the number.<br><br><b>Anything from three quarters of it is fine.</b> That matches the low end of current guidelines (1.2 g per kg). Muscle responds to what you eat over weeks, not on any single day, so a low day now and then costs nothing.<br><br>Pregnancy and breastfeeding raise the need. Set your own number then, or whenever you have been given one.",
     "meth.prot.h": "Protein · one number, no maths",
@@ -6411,7 +6430,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.3.1";
+  var APP_VERSION = "10.3.2";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -6593,8 +6612,9 @@
     if (ex.unit === "sec" && !kg) return "";
     return kg + " kg";
   }
-  function coachLine(ex, plan) {
-    const sec = ex.unit === "sec";
+  function coachLine(ex, plan, n) {
+    const sec = ex.unit === "sec", aims = aimsFor(plan, n);
+    const each = aims.every((a) => a === aims[0]) ? tf(sec ? "coach.eachsec" : "coach.each", { aim: aims[0] }) : aims.map((a) => sec ? a + "s" : a).join(", ");
     const v = {
       min: ex.repMin,
       max: ex.repMax,
@@ -6604,6 +6624,7 @@
       inc: repInc(ex),
       left: Math.max(1, CLEAN_TO_STEP - (plan.run || 0)),
       aim: plan.targets[0],
+      aims: each,
       last: plan.last ? plan.last.reps.map((r) => sec ? r + "s" : r).join(", ") : "",
       top: plan.top,
       fail: plan.fail != null ? fmtLoad(ex, plan.fail) : "",
@@ -6725,6 +6746,42 @@
   var exportObject2 = exportObject;
   var saveUndo2 = saveUndo;
   var loadUndo2 = loadUndo;
+
+  // src/ui/logdraft.ts
+  var DRAFT_HOURS = 12;
+  var D = null;
+  function savedSig(date) {
+    const l = (S.entries.find((e) => e.date === date) || {}).lifts || {};
+    return JSON.stringify(Object.keys(l).sort().map((k) => [k, l[k]]));
+  }
+  var fits = (d, date, day) => !!d && d.date === date && d.day === day && Date.now() - d.at < DRAFT_HOURS * 36e5 && d.saved === savedSig(date);
+  var draftFor = (date, day) => fits(D, date, day) ? D : null;
+  function draftEdit(date, day, change) {
+    if (!fits(D, date, day)) D = { at: 0, date, day, saved: savedSig(date), moves: {}, added: [], dropped: [] };
+    const d = D;
+    change(d);
+    d.at = Date.now();
+    void saveDraft(d);
+  }
+  function draftSaved(had) {
+    if (!had) return;
+    D = had;
+    had.saved = savedSig(had.date);
+    had.at = Date.now();
+    void saveDraft(had);
+  }
+  var numText = (x) => typeof x === "string" && /^\d*\.?\d*$/.test(x) ? x : "";
+  async function draftLoad() {
+    D = null;
+    const x = await loadDraft();
+    if (!x || typeof x !== "object" || typeof x.date !== "string" || typeof x.day !== "string" || typeof x.saved !== "string" || typeof x.at !== "number") return;
+    const keys = (a) => Array.isArray(a) ? a.filter((k) => typeof k === "string") : [];
+    const moves = {};
+    Object.entries(x.moves && typeof x.moves === "object" ? x.moves : {}).forEach(([k, rows]) => {
+      if (Array.isArray(rows)) moves[k] = rows.filter((r) => r && typeof r === "object").map((r) => ({ kg: numText(r.kg), reps: numText(r.reps), aim: numText(r.aim) || null }));
+    });
+    D = { at: x.at, date: x.date, day: x.day, saved: x.saved, moves, added: keys(x.added), dropped: keys(x.dropped) };
+  }
 
   // src/platform/alarm.js
   var hasAlarm = () => {
@@ -8076,7 +8133,8 @@
   function appendExBlock(wrap, ex, dayKey) {
     const rt = routineFor(dayKey, "lift", ex.key);
     const onDate = $("fDate").value, curE = S.entries.find((e) => e.date === onDate);
-    const plan = curE && liftsOf(curE, ex.key).length ? null : coachFor(ex, dayKey, onDate);
+    const kept = draftFor(onDate, dayKey), waiting = !!kept && (kept.moves[ex.key] || []).some((r) => r.aim && !r.reps);
+    const plan = curE && liftsOf(curE, ex.key).length && !waiting ? null : coachFor(ex, dayKey, onDate);
     const rchip = ex.repMin != null && ex.repMax != null ? `<span class="rtag">${ex.repMin}–${ex.repMax}${ex.unit === "sec" ? "s" : ""}</span>` : "";
     const mark = rt ? `<em class="xtag pin still" title="${esc(tf("rt.fromtip", { name: rt.name }))}">${esc(rt.name)}</em>` : `<em class="xtag still">${esc(t("ex.added"))}</em>`;
     const block = document.createElement("div");
@@ -8087,16 +8145,39 @@
         <button class="addset" data-ex="${esc(ex.key)}">+ ${esc(t("ex.set"))}</button>
         <button class="exdrop" data-ex="${esc(ex.key)}" title="${esc(t("ex.droptip"))}" aria-label="${esc(t("ex.droptip"))}">✕</button>
       </div>
-    </div>${plan ? `<div class="coachline">${coachLine(ex, plan)}</div>` : ""}<div class="sets" id="sets-${esc(ex.key)}"></div>`;
+    </div>${plan ? `<div class="coachline">${coachLine(ex, plan, plannedSets(dayKey, ex.key))}</div>` : ""}<div class="sets" id="sets-${esc(ex.key)}"></div>`;
     block.querySelector(".addset").onclick = () => {
       const rows = $("sets-" + ex.key).querySelectorAll(".setrow");
       addSetRow(ex, rows.length ? rows[rows.length - 1].querySelector(".kg").value : ex.def, "");
+      keepRows(ex.key);
     };
     block.querySelector(".exdrop").onclick = () => dropMovement(ex.key, dayKey);
     wrap.appendChild(block);
     return block;
   }
+  function keepRows(key) {
+    const box = $("sets-" + key);
+    if (!box) return;
+    const rows = [...box.querySelectorAll(".setrow")].map((r) => {
+      const rp = r.querySelector(".rp");
+      return { kg: r.querySelector(".kg").value, reps: rp.value, aim: rp.classList.contains("aim") ? rp.placeholder : null };
+    });
+    draftEdit($("fDate").value, $("fDay").value, (d) => {
+      d.moves[key] = rows;
+    });
+  }
+  function initLogDraft() {
+    $("exWrap").addEventListener("input", (ev) => {
+      const box = ev.target.closest(".sets");
+      if (box) keepRows(box.id.slice(5));
+    });
+  }
   function prefillEx(ex, dayKey, cur) {
+    const kept = draftFor($("fDate").value, dayKey);
+    if (kept && kept.moves[ex.key]) {
+      kept.moves[ex.key].forEach((r) => addSetRow(ex, r.kg, r.reps, r.aim));
+      return;
+    }
     const sameDay = cur && cur.lifts && cur.lifts[ex.key];
     if (sameDay && sameDay.length) {
       sameDay.forEach((s) => addSetRow(ex, s.kg, s.reps));
@@ -8109,12 +8190,8 @@
       for (let i = 0; i < k; i++) addSetRow(ex, plan.load, "", plan.targets[0]);
       return;
     }
-    if (plan && (want || plan.kind === "first")) {
-      for (let i = 0; i < n; i++) addSetRow(ex, plan.load, "", plan.targets[Math.min(i, plan.targets.length - 1)]);
-      return;
-    }
     if (plan) {
-      plan.targets.forEach((r) => addSetRow(ex, plan.load, "", r));
+      aimsFor(plan, plan.kind === "first" ? n : want).forEach((r) => addSetRow(ex, plan.load, "", r));
       return;
     }
     const last = lastSessionOf(ex.key, dayKey);
@@ -8126,10 +8203,14 @@
   function buildExForm(cur, dayKey) {
     const wrap = $("exWrap");
     wrap.innerHTML = "";
-    const skip = SKIP[$("fDate").value] || /* @__PURE__ */ new Set();
+    const kept = draftFor($("fDate").value, dayKey), skip = /* @__PURE__ */ new Set([...SKIP[$("fDate").value] || [], ...kept ? kept.dropped : []]);
     const keys = sessionEx(dayKey).filter((k) => !skip.has(k) || cur && cur.lifts && cur.lifts[k]);
     if (cur && cur.lifts) Object.keys(cur.lifts).forEach((k) => {
       if (exByKey(k) && keys.indexOf(k) < 0) keys.push(k);
+    });
+    if (kept) kept.added.forEach((k) => {
+      const ex = exByKey(k);
+      if (ex && !ex.retired && !skip.has(k) && keys.indexOf(k) < 0) keys.push(k);
     });
     SS_NEXT = /* @__PURE__ */ new Map();
     SS_LAST = /* @__PURE__ */ new Map();
@@ -8173,7 +8254,12 @@
     const wrap = $("exWrap");
     const note = wrap.querySelector(".restnote");
     if (note) note.remove();
-    const dayKey = $("fDay").value;
+    const dayKey = $("fDay").value, date = $("fDate").value;
+    if (SKIP[date]) SKIP[date].delete(key);
+    draftEdit(date, dayKey, (d) => {
+      d.dropped = d.dropped.filter((k) => k !== key);
+      if (!d.added.includes(key)) d.added.push(key);
+    });
     appendExBlock(wrap, ex, dayKey);
     prefillEx(ex, dayKey, S.entries.find((e) => e.date === $("fDate").value));
     return true;
@@ -8183,6 +8269,11 @@
     if (box && box.parentNode) box.parentNode.remove();
     const date = $("fDate").value;
     (SKIP[date] || (SKIP[date] = /* @__PURE__ */ new Set())).add(key);
+    draftEdit(date, dayKey, (d) => {
+      delete d.moves[key];
+      d.added = d.added.filter((k) => k !== key);
+      if (!d.dropped.includes(key)) d.dropped.push(key);
+    });
     if (!$("exWrap").children.length) buildExForm(S.entries.find((e) => e.date === $("fDate").value), dayKey);
   }
   var SKIP = {};
@@ -8218,6 +8309,7 @@
     row.querySelector(".rmset").onclick = () => {
       row.remove();
       renumber(ex);
+      keepRows(ex.key);
     };
     box.appendChild(row);
     renumber(ex);
@@ -10522,11 +10614,13 @@
       flash(t("msg.nothingtosave"), true);
       return;
     }
+    const kept = draftFor(date, $("fDay").value);
     const i = S.entries.findIndex((e) => e.date === date);
     if (i >= 0) S.entries[i] = entry;
     else S.entries.push(entry);
     S.entries.sort((a, b) => a.date.localeCompare(b.date));
     const ok = await persist();
+    if (ok) draftSaved(kept);
     render();
     if (ok) {
       const rec = recordsNewOn(date);
@@ -11162,8 +11256,8 @@
       const col = document.createElement("div");
       col.className = "pcol";
       let html2 = `<div class="pname">${esc(ex.name)}</div><div class="ptarget">${esc(exNote(ex))}</div>`;
-      const today2 = localDate(), cn = coachFor(ex, weekdayKey(today2), today2, true);
-      const next = cn ? `<div class="pnext">${coachLine(ex, cn)}</div>` : "";
+      const today2 = localDate(), day = weekdayKey(today2), cn = coachFor(ex, day, today2, true);
+      const next = cn ? `<div class="pnext">${coachLine(ex, cn, plannedSets(day, ex.key))}</div>` : "";
       if (!sess.length) {
         html2 += `<div class="plast" style="color:var(--ink-faint)">—<span class="pd">${esc(t("prog.notlogged"))}</span></div>` + next;
         col.innerHTML = html2;
@@ -11616,6 +11710,12 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.3.2", date: "2026-12-26", notes: [
+      "Next-session targets now go set by set. Your weakest set is asked for one more rep and the others for at least what they did: after 6, 6, 3 the guide says 6, 6, 4. It used to say 4 on every set, which was less than you had just done.",
+      "The same applies to holds, to sets below the bottom of the range, and when you build back up after a weight that was too heavy.",
+      "Fixed: tapping the timer alert on Android could restart Tally and drop the sets still waiting in your workout. The form now comes back as you left it, with waiting sets and any reps you had typed, whenever the app restarts within 12 hours.",
+      "Looking at another day, or changing a routine during a workout, no longer clears sets you had started either."
+    ] },
     { v: "10.3.1", date: "2026-12-17", notes: [
       "Fixed: the calorie estimate kept saying “window not full yet” for people who had logged for months. It only counted the window as full if you had weighed in on both its first and its last day, so logging food before your morning weigh-in, missing one weigh-in, or weighing weekly all set it off. It now counts as full once your weigh-ins go back to the start of the window."
     ] },
@@ -12139,6 +12239,7 @@
       initSelfUpdate();
       initChangelog();
       initLiftNow();
+      initLogDraft();
       $("kpWrap").onclick = (ev) => {
         if (ev.target === $("kpWrap")) kpClose();
       };
@@ -12211,6 +12312,7 @@
       syncRestSegs();
       drawExactNotice();
       applyLang();
+      await draftLoad();
       fillForm(today2);
       render();
       $("abCard").innerHTML = aboutHtml();

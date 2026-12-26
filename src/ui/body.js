@@ -13,6 +13,7 @@ import { t, tf, tn } from '../i18n/index';
 import { $, cap, esc, flash, fmtDelta, setDot } from './dom';
 import { ACTIVITY_HELP, actHours, actName, actNote, bfNeedsText, calRecommend, dayEntry, deltaOf, effAge, kcalBand, kcalState, lastNumOf, persist, persistSettings, protAuto, protOk, protTarget, recordsNewOn } from './shared';
 import { buildExForm, readExForm } from './workout-log';
+import { draftFor, draftSaved } from './logdraft';
 import { drawCardio } from './cardio';
 import { drawMob } from './mobility';
 import { drawSched, render } from './nav';
@@ -343,10 +344,11 @@ export async function saveEntry(){
   }));
   const hasData = !!entry && (entry.fast||entry.weight!=null||entry.kcal!=null||entry.prot!=null||!!entry.mob||!!entry.cardio||!!entry.meas||Object.keys(entry.lifts).length>0);
   if(!hasData){ flash(t('msg.nothingtosave'),true); return; }
+  const kept=draftFor(date, $("fDay").value);
   const i=S.entries.findIndex(e=>e.date===date);
   if(i>=0) S.entries[i]=entry; else S.entries.push(entry);
   S.entries.sort((a,b)=>a.date.localeCompare(b.date));
-  const ok=await persist(); render();
+  const ok=await persist(); if(ok) draftSaved(kept); render();
   if(ok){
     const rec=recordsNewOn(date);
     const pn = fprot==null ? '' : ' · '+tf(entry.prot>=protTarget() ? 'msg.prot.hit' : entry.prot>=protOk() ? 'msg.prot.ok' : 'msg.prot.low', {g:entry.prot});

@@ -3,7 +3,7 @@
 import { localDate, validDate } from '../core/dates';
 import { STORE } from '../store/kv';
 import { DaysStore } from '../store/days';
-import { SKEY, XKEY, PKEY, SXKEY, EKEY, TKEY, CDKEY, GKEY, BKEY, UKEY, RETIRED_KEYS, KNOWN_SETTINGS, CX_KEY,
+import { SKEY, XKEY, PKEY, SXKEY, EKEY, TKEY, CDKEY, GKEY, BKEY, UKEY, RETIRED_KEYS, DRAFT_KEY, KNOWN_SETTINGS, CX_KEY,
   normEntries, normSettings, normTheme, normCustomEx, normExEdits, normCardio, normStretch, normPlan, normPlanSets,
   normDayLists, everyDay, normGym } from '../store/schema';
 import { S, type Move, type Stretch, type Cardio } from './app';
@@ -45,6 +45,12 @@ export async function saveDays(): Promise<boolean> {
   try { await DAYS.save(S.entries); return true; }
   catch (e) { console.error('save failed', e); return false; }
 }
+
+// ---- the unfinished workout form ----
+export async function loadDraft(): Promise<unknown> {
+  try { const v = await STORE.get(DRAFT_KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+}
+export async function saveDraft(d: unknown): Promise<void> { try { await STORE.set(DRAFT_KEY, JSON.stringify(d)); } catch (e) { /* the form still works, it is only not kept */ } }
 
 // ---- settings ----
 export async function loadSettings(): Promise<void> {
