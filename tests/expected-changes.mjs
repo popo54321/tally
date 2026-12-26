@@ -6,9 +6,6 @@
 //   add moved: true when only the picture may shift (a card above it grew); its words must still match.
 // Say why next to each one. When the baseline moves forward (after a review, and at every publish), empty this list.
 export const EXPECTED = [
-  { what: 'calc:coachNext', why: '10.3.2: aims go set by set (6, 6, 3 asks for 6, 6, 4, not 4 on every set)' },
-  { what: 'text:coach.*', why: '10.3.2: the advice line lists the aim of each set' },
-  { what: 'text:meth.coach.b', why: '10.3.2: how the aims are worked out' },
   // { what: /\/workout\/\d+-cardLog$/, why: 'example: the workout card gets a new button' },
 ];
 
