@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-C2LacVeTA9Pg/sU4ym6mw/5ZqgPeKcOcGhk5ciiVaY8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-BD+qlwq4+lbLyMdp0O8h/7nF88zsfa7FFXd6kGNhNQM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2786,6 +2786,7 @@
   var BKEY = "tally:backup:v1";
   var UKEY = "tally:undo:v1";
   var DRAFT_KEY = "tally:draft:v1";
+  var PLACE_KEY = "tally:place:v1";
   var ABOUT_KEY = "tally:aboutSeen:v1";
   var RETIRED_KEYS = ["tally:stretches:v1", "tally:cardio:v1", "tally:lang:v1", "tally:fills:v1"];
   var SAFE_KEY = /^[A-Za-z0-9_-]{1,64}$/;
@@ -3070,11 +3071,11 @@
     DAY_KEYS.forEach((d) => {
       const a = p[d];
       if (!Array.isArray(a)) return;
-      const keep = [];
+      const keep2 = [];
       a.forEach((k) => {
-        if (typeof k === "string" && has(k) && keep.indexOf(k) < 0) keep.push(k);
+        if (typeof k === "string" && has(k) && keep2.indexOf(k) < 0) keep2.push(k);
       });
-      if (keep.length) out[d] = keep;
+      if (keep2.length) out[d] = keep2;
     });
     return out;
   }
@@ -3097,11 +3098,11 @@
     DAY_KEYS.forEach((d) => {
       const a = p[d];
       if (!Array.isArray(a)) return;
-      const keep = [];
+      const keep2 = [];
       a.forEach((k) => {
-        if (typeof k === "string" && exists(k) && keep.indexOf(k) < 0) keep.push(k);
+        if (typeof k === "string" && exists(k) && keep2.indexOf(k) < 0) keep2.push(k);
       });
-      if (keep.length) out[d] = keep;
+      if (keep2.length) out[d] = keep2;
     });
     return out;
   }
@@ -3637,6 +3638,20 @@
   async function saveDraft(d) {
     try {
       await STORE.set(DRAFT_KEY, JSON.stringify(d));
+    } catch (e) {
+    }
+  }
+  async function loadPlace() {
+    try {
+      const v = await STORE.get(PLACE_KEY);
+      return v ? JSON.parse(v) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  async function savePlace(p) {
+    try {
+      await STORE.set(PLACE_KEY, JSON.stringify(p));
     } catch (e) {
     }
   }
@@ -6430,7 +6445,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.3.2";
+  var APP_VERSION = "10.3.3";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -8678,11 +8693,11 @@
     tx.setAttribute("font-size", fs.toFixed(1));
     tx.textContent = label;
   }
-  function chartScrubEnd(id, keep) {
+  function chartScrubEnd(id, keep2) {
     const svg = $(id), g = svg.querySelector(".chbub"), m = svg.querySelector(".chmark");
     if (g) g.remove();
     if (m) m.classList.remove("live");
-    if (keep && SCRUB[id]) CHART_DAY[id] = SCRUB[id];
+    if (keep2 && SCRUB[id]) CHART_DAY[id] = SCRUB[id];
     delete SCRUB[id];
     chartPickDraw(id);
   }
@@ -11394,9 +11409,9 @@
   function drawSched() {
     const sel = $("fDay");
     if (sel) {
-      const keep = sel.value;
+      const keep2 = sel.value;
       sel.innerHTML = DAYS2.map((d) => `<option value="${d.key}">${esc(dayLabel(d.key))}</option>`).join("");
-      if (keep && DAYS2.some((d) => d.key === keep)) sel.value = keep;
+      if (keep2 && DAYS2.some((d) => d.key === keep2)) sel.value = keep2;
     }
     drawDayRoutines();
     const wrap = $("sched");
@@ -11604,6 +11619,32 @@
     }
   }
 
+  // src/ui/place.ts
+  var PLACE_HOURS = 2;
+  var ready = false;
+  function keep() {
+    if (ready) void savePlace({ page: V.curPage, y: Math.round(window.scrollY), at: Date.now() });
+  }
+  async function initPlace() {
+    const p = await loadPlace();
+    if (p && typeof p.at === "number" && Date.now() - p.at < PLACE_HOURS * 36e5 && typeof p.page === "string" && PAGES2.includes(p.page)) {
+      showPage(p.page);
+      if (typeof p.y === "number" && p.y > 0) window.scrollTo(0, p.y);
+    }
+    ready = true;
+    let wait = null;
+    const soon = () => {
+      if (wait) clearTimeout(wait);
+      wait = setTimeout(keep, 200);
+    };
+    window.addEventListener("scroll", soon, { passive: true });
+    document.addEventListener("click", soon);
+    document.addEventListener("input", soon);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) keep();
+    });
+  }
+
   // src/state/plan.ts
   function dayPlan(day) {
     const lifts = (S.planExtras[day] || []).filter((k, i, a) => {
@@ -11710,6 +11751,9 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.3.3", date: "2026-12-26", notes: [
+      "When Tally restarts, after a tapped timer alert for example, it opens on the page you were on and at the same spot, not on Body. After more than 2 hours away it opens on Body as usual."
+    ] },
     { v: "10.3.2", date: "2026-12-26", notes: [
       "Next-session targets now go set by set. Your weakest set is asked for one more rep and the others for at least what they did: after 6, 6, 3 the guide says 6, 6, 4. It used to say 4 on every set, which was less than you had just done.",
       "The same applies to holds, to sets below the bottom of the range, and when you build back up after a weight that was too heavy.",
@@ -12316,6 +12360,7 @@
       fillForm(today2);
       render();
       $("abCard").innerHTML = aboutHtml();
+      await initPlace();
       if (S.loadFailed) flash(t("msg.loadfail.read"), true);
       else {
         await abMaybeShow();

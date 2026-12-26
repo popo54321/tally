@@ -51,7 +51,7 @@ try {
   const before = d.raw;
   await o.page.fill('#fWeight', '87.7'); await o.page.click('#saveBtn'); await o.page.waitForTimeout(400);
   d = await dump(o.page);
-  const changed = Object.keys(d.raw).filter(k => d.raw[k] !== before[k]).sort();
+  const changed = Object.keys(d.raw).filter(k => k !== 'tally:place:v1' && d.raw[k] !== before[k]).sort();   // place: the open page, not logged data
   ok(changed.join() === 'tally:days-format,tally:entries:v1,tally:month:2026-11', 'saving today changes only this month, the 8.1 copy and the format note (' + changed.join(', ') + ')');
   ok(d.days.find(x => x.date === '2026-11-10').weight === 87.7, 'the new weight is saved');
   ok(JSON.stringify(JSON.parse(d.raw['tally:entries:v1'])) === JSON.stringify(d.days), '8.1 copy matches the new layout');

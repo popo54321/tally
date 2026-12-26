@@ -12,6 +12,7 @@ import { bakFromNudge, drawBackup } from './backup';
 import { bfModeSet, calcAdd, calcHint, calcSettle, drawEstBtns, estimateInto, fillForm, saveEntry, setAge, setManualTarget, setProtManual, setSex, toggleFast } from './body';
 import { buildExForm, initLogDraft } from './workout-log';
 import { draftLoad } from './logdraft';
+import { initPlace } from './place';
 import { cdAvail, chartFoldToggle, chartScrubBind, drawCdTrend, drawSxTrend, setChartPeriod, sxAvail, toggleChartEx, toggleLogChip } from './charts';
 import { cdClose, cdDelete, cdOpen, cdRowEdit, cdSave, drawCardio, startCardioTimer, toggleCardio } from './cardio';
 import { cdFromLib, kpClose, kpLibPick, kpNew, kpOpen, kpPick, kpRender, sxFromLib } from './picker';
@@ -212,6 +213,7 @@ import { initLiftNow } from './liftnow';
   await draftLoad();
   fillForm(today); render();
   $("abCard").innerHTML=aboutHtml();
+  await initPlace();
   if(S.loadFailed) flash(t('msg.loadfail.read'),true);
   else { await abMaybeShow(); clMaybeShow(!S.entries.length); }
   updaterStarted();   // the app started properly: the Android shell keeps newly downloaded app files

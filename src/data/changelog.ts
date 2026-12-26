@@ -3,6 +3,9 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.3.3', date: '2026-12-26', notes: [
+    'When Tally restarts, after a tapped timer alert for example, it opens on the page you were on and at the same spot, not on Body. After more than 2 hours away it opens on Body as usual.',
+  ] },
   { v: '10.3.2', date: '2026-12-26', notes: [
     'Next-session targets now go set by set. Your weakest set is asked for one more rep and the others for at least what they did: after 6, 6, 3 the guide says 6, 6, 4. It used to say 4 on every set, which was less than you had just done.',
     'The same applies to holds, to sets below the bottom of the range, and when you build back up after a weight that was too heavy.',
