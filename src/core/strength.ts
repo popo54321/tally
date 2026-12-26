@@ -33,6 +33,20 @@ export function workSets(sets: LiftSet[] | null | undefined): { load: number; re
 export type CoachPlan = { kind: string; load: number; targets: number[]; last: { load: number; reps: number[] } | null; run?: number; fail?: number; top?: number; wk?: number; of?: number; half?: boolean };
 
 /**
+ * Next aims at the same weight, set by set: the weakest sets go up one step and the others hold what they did, so
+ * 6, 6, 3 becomes 6, 6, 4 and never 4, 4, 4. Never below the bottom of the range, never above `top`.
+ */
+export function nextAims(reps: number[], min: number, top: number, inc: number): number[] {
+  const weakest = Math.min(...reps) + inc;
+  return reps.map(r => Math.min(top, Math.max(min, weakest, r)));
+}
+/** A plan's aims for a session of `n` sets. Sets beyond last time's number take the lowest aim. */
+export function aimsFor(plan: { targets: number[] }, n?: number | null): number[] {
+  const low = Math.min(...plan.targets);
+  return Array.from({ length: n || plan.targets.length }, (_, i) => i < plan.targets.length ? plan.targets[i] : low);
+}
+
+/**
  * What to do next time, from earlier sessions (oldest first): build reps within the range, repeat a clean
  * top-of-range session, then add load.
  */
@@ -43,7 +57,7 @@ export function coachNext(ex: Move | null | undefined, sessions: LiftSet[][] | n
   if (!hist.length) return { kind: 'first', load: ex.def || 0, targets: [mn], last: null };
   const last = hist[hist.length - 1];
   const clean = (w: { reps: number[] }) => w.reps.every(r => r >= mx);
-  const climb = (w: { reps: number[] }) => { const aim = Math.min(mx, Math.max(mn, Math.min(...w.reps) + inc)); return w.reps.map(() => aim); };
+  const climb = (w: { reps: number[] }) => nextAims(w.reps, mn, mx, inc);
   // Headroom: a step up where a set fell below the range was too big. Go back to the weight before it and
   // build every set to the top of the range plus the headroom, then try the heavier weight again.
   const head = ex.unit === 'sec' ? 0 : (ex.head == null ? HEAD_DEF : ex.head);
@@ -52,7 +66,7 @@ export function coachNext(ex: Move | null | undefined, sessions: LiftSet[][] | n
     for (let i = hist.length - 1; i >= 1; i--) if (hist[i].load > hist[i - 1].load && hist[i].reps.some(r => r < mn)) { j = i; break; }
     if (j >= 0 && hist.slice(j + 1).every(w => w.load < hist[j].load)) {
       const top = mx + head, fail = hist[j].load;
-      const build = (w: { reps: number[] }) => { const aim = Math.min(top, Math.max(mn, Math.min(...w.reps) + inc)); return w.reps.map(() => aim); };
+      const build = (w: { reps: number[] }) => nextAims(w.reps, mn, top, inc);
       if (j === hist.length - 1) return { kind: 'back', load: hist[j - 1].load, targets: build(hist[j - 1]), last, fail, top };
       if (last.reps.every(r => r >= top)) return { kind: 'retry', load: Math.round((last.load + step) * 100) / 100, targets: last.reps.map(() => mn), last, fail, top };
       return { kind: 'climb', load: last.load, targets: build(last), last, fail, top };

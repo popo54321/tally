@@ -139,5 +139,31 @@ ok(C.progNext({ key: 'x' }, hist, { prog: 'linear' }, '2026-12-01') === null, 'n
   ok(lost === 0, `guard: training from before a cycle began is never left out (${lost} cases differed)`);
 }
 
+// ---- 10.3.2: aims go set by set (was: the weakest set plus one, on every set, so 6, 6, 3 asked for 4, 4, 4) ----
+{
+  const aims = (x, ...sessions) => C.coachNext(x, sessions.map(([kg, ...reps]) => S('', kg, ...reps).sets));
+  const p36 = { repMin: 3, repMax: 6, step: 2.5, def: 0 }, is = (q, kind, ...t) => q.kind === kind && JSON.stringify(q.targets) === JSON.stringify(t);
+  ok(is(aims(p36, [40, 5, 5, 5], [40, 6, 6, 3]), 'reps', 6, 6, 4), '6, 6, 3 after 5, 5, 5: next is 6, 6, 4');
+  ok(is(aims(p36, [92.5, 6, 4, 4]), 'reps', 6, 5, 5), '6, 4, 4: next is 6, 5, 5');
+  ok(is(aims(p36, [40, 5, 5, 5]), 'reps', 6, 6, 6), '5, 5, 5: next is 6, 6, 6');
+  ok(is(aims(p36, [47.5, 3, 3]), 'reps', 4, 4), '3, 3: next is 4, 4');
+  ok(is(aims({ ...p36, repMin: 6, repMax: 12 }, [40, 10, 9, 4]), 'floor', 10, 9, 6), 'a set under the range: only that set is asked for the bottom');
+  ok(is(aims(p36, [40, 8, 6, 5]), 'reps', 6, 6, 6), 'past the top of the range: the top is enough');
+  ok(is(aims(p36, [30, 8, 6, 6], [32.5, 2, 1, 1]), 'back', 8, 7, 7), 'building back up after a step too far works the same way');
+  ok(is(aims({ repMin: 20, repMax: 40, step: 0, unit: 'sec' }, [0, 32, 30, 20]), 'reps', 32, 30, 25), 'holds too, five seconds at a time');
+  ok(JSON.stringify(C.aimsFor({ targets: [6, 6, 4] }, 4)) === '[6,6,4,4]' && JSON.stringify(C.aimsFor({ targets: [6, 6, 4] }, 2)) === '[6,6]' && JSON.stringify(C.aimsFor({ targets: [6, 6, 4] })) === '[6,6,4]',
+    'more sets planned than last time take the lowest aim; fewer use the first ones');
+  let seed = 11, less = 0, stuck = 0, n = 0; const rnd = m => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % m; };
+  for (let i = 0; i < 5000; i++) {
+    const x = { repMin: 3 + rnd(6), step: [0, 2.5][rnd(2)], def: 0 }; x.repMax = x.repMin + 1 + rnd(6);
+    const reps = Array.from({ length: 1 + rnd(5) }, () => 1 + rnd(16)), q = aims(x, [40, ...reps]);
+    if (q.kind !== 'reps' && q.kind !== 'floor') continue;
+    n++;
+    if (q.targets.some((a, j) => a < Math.min(reps[j], x.repMax))) less++;
+    if (Math.min(...q.targets) <= Math.min(...reps)) stuck++;
+  }
+  ok(n > 1000 && !less && !stuck, `guard: in ${n} random sessions no set is asked for less than it did, and the weakest always for more (${less}, ${stuck})`);
+}
+
 console.log(fails ? `\n${fails} failed` : '\nall passed');
 process.exit(fails ? 1 : 0);

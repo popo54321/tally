@@ -5,7 +5,7 @@ import { exByKey } from '../state/persist';
 import { fmtDM, localDate, weekdayKey, within7 } from '../core/dates';
 import { t, tf } from '../i18n/index';
 import { $, esc } from './dom';
-import { coachFor, coachLine, exNote, fmtSets, liftsOf, planKeys, recordsLine } from './shared';
+import { coachFor, coachLine, exNote, fmtSets, liftsOf, planKeys, plannedSets, recordsLine } from './shared';
 
 export function drawProg(){
   const wrap=$("progWrap"); wrap.innerHTML='';
@@ -15,8 +15,8 @@ export function drawProg(){
     const sess=S.entries.filter(e=>liftsOf(e,ex.key).length).map(e=>({date:e.date,sets:e.lifts[ex.key]}));
     const col=document.createElement('div'); col.className='pcol';
     let html=`<div class="pname">${esc(ex.name)}</div><div class="ptarget">${esc(exNote(ex))}</div>`;
-    const today=localDate(), cn=coachFor(ex, weekdayKey(today), today, true);   // today's own sets count here
-    const next=cn ? `<div class="pnext">${coachLine(ex,cn)}</div>` : '';
+    const today=localDate(), day=weekdayKey(today), cn=coachFor(ex, day, today, true);   // today's own sets count here
+    const next=cn ? `<div class="pnext">${coachLine(ex,cn,plannedSets(day,ex.key))}</div>` : '';
     if(!sess.length){
       html+=`<div class="plast" style="color:var(--ink-faint)">—<span class="pd">${esc(t('prog.notlogged'))}</span></div>`+next;
       col.innerHTML=html; wrap.appendChild(col); return;

@@ -15,9 +15,9 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 ## Where it stands now
 
-As of 24 December 2026:
+As of 26 December 2026:
 
-- **Version:** 10.3.1, released 17 December (PR #1). There are 41 releases, from v5.6 to v10.3.1.
+- **Version:** 10.3.1 is the released one (17 December, PR #1). 10.3.2 is ready and waits for its pull request to be merged and its Android release to be made. There are 41 releases, from v5.6 to v10.3.1.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,23 @@ As of 24 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-26: Targets set by set, and the workout form survives a restart (10.3.2)
+
+- **Asked for (Po):** after 6, 6, 3 the guide should push for 6, 6, 4, not 4, 4, 4; check how the guide picks its numbers and make it better. Then: tapping the timer alert brought Tally back with only the one logged set, and the two waiting sets gone.
+- **Changed:**
+  - Next-session targets are worked out for each set. The weakest sets go up by one rep (five seconds for holds) and the others hold what they did, between the bottom and top of the range. This covers ordinary sessions, sets below the range, and building back up after a weight that was too heavy. Before, the weakest set plus one was asked of every set.
+  - The advice line lists the same numbers as the boxes, also when the day plans more or fewer sets than last time. The method note in Settings explains the new rule.
+  - The Android timer alert returns to the open screen. Before, it closed the screen and started the app again.
+- **Added:** the workout form is kept on the device as you left it for 12 hours: waiting sets, reps typed but not saved, and movements added or dropped for the day (`src/ui/logdraft.ts`). It is not part of backups. New test: `tests/logdraft.mjs`.
+- **Removed:** nothing.
+- **Kept:** two sessions at the top before the weight goes up; a heavier weight starts from the bottom of the range; the linear, weekly wave and undulating methods and the deload week still give one number for every set, because that is how those methods work.
+- **Decisions:**
+  - The weakest set is measured against the last session only, as in Po's example (6, 6, 4, although the third set had done 5 the time before).
+  - The form is kept as well as fixing the alert, because Android can also close the app by itself when memory is short, and because that part reaches phones without a full install.
+  - The Android shell number stays at 2, so phones on 9.8 or later still get this update without an install. The alert fix itself is in the Android shell, so it needs the 10.3.2 app file installed once. Without it, a tap still restarts Tally, but the sets come back.
+- **Checked:** every automatic check, 5,000 random sessions for the new rule, the restart in a real browser, and the form at phone and computer size. **Not checked:** the alert on a real Android phone.
+- **Known and left:** weight, food and body measurement boxes typed but not saved are still lost if Android closes the app by itself.
 
 ### 2026-12-24: This report
 

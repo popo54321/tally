@@ -35,7 +35,7 @@ calculator, folded chart, copy a day, routine editor, adding a routine).
 
 `estimate` (maintenance estimate against simulated people), `storage` (updating from 8.1 data, saving,
 six-month packing, going back to the previous version, crashes, damage), `copyday`, `tour`, `fold`,
-`plates`, `coachapply`, `chartpick`, `headroom`, `routines`. Sample data: `npm run fixtures` rebuilds
+`plates`, `coachapply`, `chartpick`, `headroom`, `routines`, `logdraft` (the workout form comes back after a restart). Sample data: `npm run fixtures` rebuilds
 `tests/fixtures/` (only when it should change).
 
 The frozen 8.1 app, which the rebuild was checked against up to 9.4, is kept on the `legacy-8.1` branch.

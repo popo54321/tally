@@ -79,6 +79,9 @@ jobs:
       - name: Lifted today above Save entry
         run: node tests/liftnow.mjs
 
+      - name: The workout form comes back after a restart
+        run: node tests/logdraft.mjs
+
       - name: Travel plans (replace the usual week between two dates)
         run: node tests/travel.mjs
 

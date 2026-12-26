@@ -3,7 +3,7 @@ import * as P from '../state/persist';
 import * as core from '../core/index';
 import * as schema from '../store/schema';
 import { CD_LIB, LIB, SX_LIB, libByKey } from '../data/library';
-import { CLEAN_TO_STEP, recordsOf, repInc } from '../core/strength';
+import { aimsFor, CLEAN_TO_STEP, recordsOf, repInc } from '../core/strength';
 import { GROUPS, GROUP_KEYS, MUSCLE_KEYS } from '../data/muscles';
 import { PLAN_SETS_DEF, normEntry } from '../store/schema';
 import { S } from '../state/app';
@@ -15,7 +15,7 @@ import { $, esc, flash } from './dom';
 import { dayRoutines, planItem, routineFor, saveRoutines } from '../state/routines';
 import { progNext, wasDeload } from '../core/progression';
 
-export const APP_VERSION = '10.3.1';
+export const APP_VERSION = '10.3.2';
 export const kcalFloor = () => core.kcalFloor(S.settings.sex);
 export const kcalBand = target => core.kcalBand(target, S.settings.sex);
 export const kcalState = (avg, target) => core.kcalState(avg, target, S.settings.sex);
@@ -142,10 +142,12 @@ export function fmtLoad(ex, kg){
   if(ex.unit==='sec' && !kg) return '';
   return kg+' kg';
 }
-export function coachLine(ex, plan){
-  const sec=ex.unit==='sec';
+/** The advice in words. n: how many sets the day plans, so the line and the set rows show the same aims. */
+export function coachLine(ex, plan, n){
+  const sec=ex.unit==='sec', aims=aimsFor(plan, n);
+  const each=aims.every(a=>a===aims[0]) ? tf(sec?'coach.eachsec':'coach.each', {aim:aims[0]}) : aims.map(a=>sec?a+'s':a).join(', ');
   const v={min:ex.repMin, max:ex.repMax, unit:t(sec?'sh.coach.secs':'sh.coach.reps'), step:ex.step, n:CLEAN_TO_STEP,
-           inc:repInc(ex), left:Math.max(1, CLEAN_TO_STEP-(plan.run||0)), aim:plan.targets[0],
+           inc:repInc(ex), left:Math.max(1, CLEAN_TO_STEP-(plan.run||0)), aim:plan.targets[0], aims:each,
            last:plan.last ? plan.last.reps.map(r=>sec?r+'s':r).join(', ') : '',
            top:plan.top, fail:plan.fail!=null ? fmtLoad(ex, plan.fail) : '', miss:plan.fail, wk:plan.wk, of:plan.of};
   const msg = plan.kind==='reps' && sec ? tf('coach.secs', v) : tf('coach.'+plan.kind, v);
