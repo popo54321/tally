@@ -17,7 +17,7 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 As of 26 December 2026:
 
-- **Version:** 10.3.1 is the released one (17 December, PR #1). 10.3.2 is ready and waits for its pull request to be merged and its Android release to be made. There are 41 releases, from v5.6 to v10.3.1.
+- **Version:** 10.3.2, released 26 December (PR #3) on the website and for Android. 10.3.3 is ready in PR #4. There are 42 releases, from v5.6 to v10.3.2.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,21 @@ As of 26 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-26: Tally reopens where you were (10.3.3, PR #4)
+
+- **Asked for (Po):** after tapping the timer alert, go to the Workout page, not Body.
+- **Added:** the open page and how far down it was are kept on the device (`src/ui/place.ts`, not part of backups). After a restart Tally opens there.
+- **Changed / removed:** nothing else.
+- **Kept:** Tally opens on Body after more than 2 hours away.
+- **Decisions:** it returns to whichever page you left, not always Workout, so it also suits other pages. The 2-hour limit was chosen by the AI: long enough for rests and cardio, short enough that a new visit starts on Body.
+- **Checked:** every automatic check, and the restart in a real browser. **Not checked:** a real Android phone.
+
+### 2026-12-26: 10.3.2 published
+
+- **Asked for (Po):** merge PR #3 and publish the Android release.
+- **Changed:** the tests now compare with 10.3.2, and the list of expected differences is empty again. Nothing in the app.
+- **Checked:** the website serves 10.3.2, and the release holds the app file and the no-install update. **Not checked:** installing it on a real phone.
 
 ### 2026-12-26: Targets set by set, and the workout form survives a restart (10.3.2)
 

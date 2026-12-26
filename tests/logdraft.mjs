@@ -80,6 +80,25 @@ try {
     ok(o.errors.length === 0, 'no page errors (' + o.errors.join(' | ') + ')');
     await o.ctx.close();
   }
+  {
+    // back to the page and the spot you left
+    const o = await open(), p = o.page;
+    const at = () => p.evaluate(() => [document.querySelector('#tabs button.on').dataset.pg, Math.round(window.scrollY)]);
+    const again = async () => { await p.reload(); await p.waitForTimeout(500); return at(); };
+    await p.locator(`#sets-${B}`).evaluate(x => window.scrollTo(0, x.getBoundingClientRect().top + window.scrollY - 100)); await p.waitForTimeout(400);
+    const was = await at(), now = await again();
+    ok(was[1] > 0 && now[0] === 'workout' && Math.abs(now[1] - was[1]) <= 2, `after a restart: the Workout page, same spot (${was} -> ${now})`);
+    await p.waitForTimeout(300);
+    
+    // leaving the page keeps the place, so the test's own value goes in as the next page starts
+    await p.addInitScript(() => { const v = sessionStorage.getItem('__place'); if (v) localStorage.setItem('tally:place:v1', v); });
+    const setPlace = v => p.evaluate(v => sessionStorage.setItem('__place', v), v), t = await p.evaluate(() => Date.now());
+    await setPlace(JSON.stringify({ page: 'workout', y: 0, at: t - 3 * 3600e3 }));
+    ok((await again())[0] === 'body', 'after 3 hours away: the Body page as usual');
+    for (const bad of ['{', JSON.stringify({ page: 'nope', at: t })]) { await setPlace(bad); ok((await again())[0] === 'body' && !(await p.$('.initfail')), 'an unreadable place opens Body: ' + bad.slice(0, 14)); }
+    ok(o.errors.length === 0, 'no page errors (' + o.errors.join(' | ') + ')');
+    await o.ctx.close();
+  }
   const rec = fs.readFileSync(path.join(ROOT, 'android/app/java/com/bodyandiron/traininglog/AlarmReceiver.java'), 'utf8');
   ok(/setFlags\([^)]*FLAG_ACTIVITY_SINGLE_TOP/.test(rec), 'Android: the timer alert returns to the open screen instead of restarting it');
 } finally { await browser.close(); server.close(); }
