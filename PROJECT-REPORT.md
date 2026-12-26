@@ -17,7 +17,7 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 As of 26 December 2026:
 
-- **Version:** 10.3.2, released 26 December (PR #3) on the website and for Android. 10.3.3 is ready in PR #4. There are 42 releases, from v5.6 to v10.3.2.
+- **Version:** 10.3.3, released 26 December (PR #4) on the website and for Android. There are 43 releases, from v5.6 to v10.3.3.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,11 @@ As of 26 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-26: 10.3.3 published
+
+- **Asked for (Po):** "Just merge everything you finished from now on".
+- **Changed:** finished work in Tally is merged without asking each time. The tests now compare with 10.3.3. Nothing in the app.
 
 ### 2026-12-26: Tally reopens where you were (10.3.3, PR #4)
 
