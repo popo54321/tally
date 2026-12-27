@@ -78,6 +78,10 @@
   .addbtn:active{background:var(--line-soft);color:var(--ink)}
   .estbtn{font-size:16px}
   .estbtn[hidden]{display:none}
+  .gapfill{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0}
+  .gapfill .sxnote{margin:0}
+  .gapfill .ghostbtn{min-height:44px}
+  .gapfill[hidden],.gapfill [hidden]{display:none}
   input.isest{color:var(--ink-dim);font-style:italic}
   .calcsum{font-family:var(--font-mono);font-size:11px;line-height:13px;color:var(--brass);margin-top:5px;min-height:13px}
 

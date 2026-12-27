@@ -3,6 +3,11 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '10.4', date: '2026-12-27', notes: [
+    'Missed several days in a row? Open any of them on the Body page and tap “Fill all”. Calories and protein go into every empty day of the gap at once, with Undo. Weight stays empty, and anything you logged yourself is kept.',
+    'After a gap of 7 days or more, the ≈ numbers you saved now follow your new weigh-ins for 14 days, because the first weigh-ins after a trip are mostly water. After that they stay fixed. Numbers you typed never change, and Save entry tells you when ≈ days were updated.',
+    'Fixed: in a gap that ran up to yesterday, each day could get a different estimate. All its days are now read together.',
+  ] },
   { v: '10.3.3', date: '2026-12-26', notes: [
     'When Tally restarts, after a tapped timer alert for example, it opens on the page you were on and at the same spot, not on Body. After more than 2 hours away it opens on Body as usual.',
   ] },

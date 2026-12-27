@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-BD+qlwq4+lbLyMdp0O8h/7nF88zsfa7FFXd6kGNhNQM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-oKqS/Vm8un4ZfGnirVN6ERvut3pjmNhCcXwNKGbRZmQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -108,6 +108,10 @@
   .addbtn:active{background:var(--line-soft);color:var(--ink)}
   .estbtn{font-size:16px}
   .estbtn[hidden]{display:none}
+  .gapfill{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0}
+  .gapfill .sxnote{margin:0}
+  .gapfill .ghostbtn{min-height:44px}
+  .gapfill[hidden],.gapfill [hidden]{display:none}
   input.isest{color:var(--ink-dim);font-style:italic}
   .calcsum{font-family:var(--font-mono);font-size:11px;line-height:13px;color:var(--brass);margin-top:5px;min-height:13px}
 
@@ -736,6 +740,7 @@
           <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fProt" placeholder="g"><button type="button" class="addbtn estbtn" id="fProtEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button><button type="button" class="addbtn" id="fProtAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
           <div class="calcsum" id="fProtSum"></div><div class="calcleft" id="fProtLeft"></div></div>
       </div>
+      <div class="gapfill" id="gapFill" hidden><button type="button" class="ghostbtn" id="gapBtn" hidden></button><span class="sxnote" id="gapNote" role="status"></span><button type="button" class="ghostbtn" id="gapUndo" data-i18n="copy.undo" hidden>Undo</button></div>
       <button type="button" class="ghostbtn fastbtn" id="fastBtn" aria-pressed="false">Mark as fasting day</button>
       <div class="sxnote fastnote" data-i18n="f.fast.note">On a fasting day, log what you eat as normal (OMAD, a small meal, anything) and it counts as logged. Only if you eat nothing at all does the day count as 0.</div>
       <div class="mobhint" id="mobHint"></div>
@@ -4355,6 +4360,12 @@
     "f.addtip": "Add the next meal to the total",
     "est.tip": "Forgot to log? Estimate this day from your logs around it",
     "est.done": "Estimated from your logs around this day. Save to keep it, or change it first",
+    "gap.fill": "≈ Fill all {n} missed days · {from} to {to}",
+    "gap.done": "Filled {n} days: about {kcal} kcal and {prot} g protein a day.",
+    "gap.donek": "Filled {n} days: about {kcal} kcal a day.",
+    "gap.undone": "Undone: those days are as they were.",
+    "gap.follow": "≈ These estimates follow your new weigh-ins until {date}, then stay as they are. Type your own number to replace one.",
+    "gap.moved": "{n} ≈ days updated, now about {kcal} kcal a day",
     "est.none": "Not enough logged around this day to estimate it yet",
     "f.fast": "Mark as fasting day",
     "f.left.kcal": "Target {n} kcal",
@@ -6061,6 +6072,7 @@
   var FILL_BEFORE = 21;
   var FILL_AFTER = 14;
   var FILL_MAX_DAYS = 60;
+  var FILL_FOLLOW_MIN = 7;
   var FILL_PRIOR_SD = 600;
   var FILL_WATER_DAYS = 2;
   var dateOf = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
@@ -6069,11 +6081,11 @@
     return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
   };
   var mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
-  function fillEstimate(days, fill, today2, o) {
-    const a = dnum(fill.from), b = dnum(fill.to), now = dnum(today2), n = b - a + 1;
+  function fillEstimate(days, fill2, today2, o) {
+    const a = dnum(fill2.from), b = dnum(fill2.to), now = dnum(today2), n = b - a + 1;
     const res = {
-      from: fill.from,
-      to: fill.to,
+      from: fill2.from,
+      to: fill2.to,
       days: n,
       kcal: null,
       prot: null,
@@ -6103,6 +6115,7 @@
     let wPost = post.filter((e) => e.weight != null).map((e) => ({ t: at2(e), w: e.weight }));
     const later = wPost.filter((p) => p.t > b + FILL_WATER_DAYS);
     if (later.length >= 3) wPost = later;
+    if (!wPost.length && n >= FILL_FOLLOW_MIN) wPost = inGap.filter((e) => e.weight != null && at2(e) > b - 3).map((e) => ({ t: at2(e), w: e.weight }));
     if (wPost.length) res.endKg = median2(wPost.map((p) => p.w - slope * (p.t - (b + 1))));
     const before = days.filter((e) => at2(e) < a);
     const rec = before.length ? calRecommend(before, o) : null;
@@ -6160,10 +6173,10 @@
     const base = (days || []).filter((e) => e.date !== date).map(realOnly);
     const food = new Set(base.filter((e) => kcalOf(e) != null).map((e) => dnum(e.date)));
     if (food.size) {
-      const first = Math.min(...food), last = Math.max(...food);
+      const first = Math.min(...food);
       let a = t0, b = t0;
       while (a - 1 > first && !food.has(a - 1) && b - a + 1 < FILL_MAX_DAYS) a--;
-      while (b + 1 < now && b + 1 < last && !food.has(b + 1) && b - a + 1 < FILL_MAX_DAYS) b++;
+      while (b + 1 < now && !food.has(b + 1) && b - a + 1 < FILL_MAX_DAYS) b++;
       const r = fillEstimate(base, { from: dateOf(a), to: dateOf(b) }, today2, o);
       if (r.usual != null) res.kcal = r.kcal;
       const pNear = base.filter((e) => {
@@ -6177,6 +6190,46 @@
     const wt = pre && post ? pre.w + (post.w - pre.w) * (t0 - pre.t) / (post.t - pre.t) : pre ? pre.w : post ? post.w : null;
     if (wt != null) res.weight = Math.round(wt * 10) / 10;
     return res;
+  }
+  function gapOf(days, date, today2) {
+    const t0 = dnum(date), now = dnum(today2);
+    if (t0 >= now) return null;
+    const food = new Set(days.map(realOnly).filter((e) => kcalOf(e) != null).map((e) => dnum(e.date)));
+    if (!food.size || food.has(t0) || t0 < Math.min(...food)) return null;
+    let a = t0, b = t0;
+    while (!food.has(a - 1) && b - a < FILL_MAX_DAYS) a--;
+    while (b + 1 < now && !food.has(b + 1) && b - a < FILL_MAX_DAYS) b++;
+    if (b - a + 1 > FILL_MAX_DAYS) return null;
+    const has = new Set(days.filter((e) => (e.est || {}).kcal).map((e) => e.date)), todo = [];
+    for (let t2 = a; t2 <= b; t2++) if (!has.has(dateOf(t2))) todo.push(dateOf(t2));
+    return { from: dateOf(a), to: dateOf(b), days: b - a + 1, todo };
+  }
+  function fillGap(days, date, today2, o) {
+    const g = gapOf(days, date, today2), out = [];
+    if (!g) return out;
+    for (let t2 = dnum(g.from); t2 <= dnum(g.to); t2++) {
+      const d = dateOf(t2), e = days.find((x) => x.date === d), real = e ? realOnly(e) : null, r = estimateDay(days, d, today2, o), p = { date: d };
+      if (r.kcal != null) p.kcal = r.kcal;
+      if (r.prot != null && (!real || real.prot == null)) p.prot = r.prot;
+      if (p.kcal != null || p.prot != null) out.push(p);
+    }
+    return out;
+  }
+  function followsUntil(g, today2) {
+    return g && g.days >= FILL_FOLLOW_MIN && dnum(today2) - dnum(g.to) <= FILL_AFTER ? dateOf(dnum(g.to) + FILL_AFTER) : null;
+  }
+  function refreshFills(days, today2, o) {
+    const out = [], now = dnum(today2);
+    days.forEach((e) => {
+      const m = e.est || {};
+      if (!m.kcal && !m.prot || now - dnum(e.date) > FILL_MAX_DAYS + FILL_AFTER || !followsUntil(gapOf(days, e.date, today2), today2)) return;
+      const r = estimateDay(days, e.date, today2, o), p = { date: e.date };
+      ["kcal", "prot", "weight"].forEach((f) => {
+        if (m[f] && r[f] != null && r[f] !== e[f]) p[f] = r[f];
+      });
+      if (Object.keys(p).length > 1) out.push(p);
+    });
+    return out;
   }
 
   // src/core/colour.ts
@@ -6445,7 +6498,7 @@
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "10.3.3";
+  var APP_VERSION = "10.4";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -8350,6 +8403,113 @@
       if (arr.length) lifts[ex.key] = arr;
     });
     return lifts;
+  }
+
+  // src/ui/gapfill.ts
+  var FIELDS = ["kcal", "prot", "weight"];
+  var undo = null;
+  var forgetGapUndo = () => {
+    undo = null;
+  };
+  function apply(patches) {
+    patches.forEach((p) => {
+      let e = S.entries.find((x) => x.date === p.date);
+      if (!e) {
+        const made = normEntry({ date: p.date });
+        if (!made) return;
+        e = made;
+        S.entries.push(e);
+      }
+      const est = { ...e.est || {} };
+      FIELDS.forEach((f) => {
+        if (p[f] != null) {
+          e[f] = p[f];
+          est[f] = true;
+        }
+      });
+      e.est = est;
+    });
+    S.entries.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  var avgKcal = (ps) => {
+    const k = ps.filter((p) => p.kcal != null).map((p) => p.kcal);
+    return (Math.round(k.reduce((s, x) => s + x, 0) / Math.max(1, k.length) / 10) * 10).toLocaleString();
+  };
+  var viewed = () => $("fDate").value;
+  function refreshSaved() {
+    const ps = refreshFills(S.entries, localDate(), S.settings);
+    if (!ps.length) return "";
+    apply(ps);
+    return ps.some((p) => p.kcal != null) ? " · " + tf("gap.moved", { n: ps.length, kcal: avgKcal(ps) }) : "";
+  }
+  function drawGap() {
+    const box = $("gapFill");
+    if (!box) return;
+    const btn = $("gapBtn"), note = $("gapNote"), back = $("gapUndo");
+    const date = viewed(), g = date && !S.loadFailed ? gapOf(S.entries, date, localDate()) : null;
+    const offer = !undo && !!g && g.days > 1 && g.todo.length > 1;
+    btn.hidden = !offer;
+    back.hidden = !undo;
+    if (offer) btn.textContent = tf("gap.fill", { n: g.todo.length, from: fmtDM(g.from), to: fmtDM(g.to) });
+    const until = g && !g.todo.includes(date) ? followsUntil(g, localDate()) : null;
+    note.textContent = [undo ? undo.text : "", until ? tf("gap.follow", { date: fmtDM(until) }) : ""].filter(Boolean).join(" ");
+    box.hidden = !offer && !undo && !note.textContent;
+  }
+  function showBoxes() {
+    const e = S.entries.find((x) => x.date === viewed());
+    [["fKcal", "kcal"], ["fProt", "prot"]].forEach(([id, f]) => {
+      const inp = $(id);
+      if (inp.value.trim() !== "" && inp.value !== "0" && inp.value !== inp.dataset.est) return;
+      inp.value = e && e[f] != null ? String(e[f]) : "";
+      if (e && e.est && e.est[f]) inp.dataset.est = inp.value;
+      else delete inp.dataset.est;
+      calcHint(id);
+    });
+  }
+  async function fill() {
+    const ps = fillGap(S.entries, viewed(), localDate(), S.settings);
+    if (!ps.some((p) => p.kcal != null)) {
+      flash(t("est.none"), true);
+      return;
+    }
+    const before = ps.map((p) => {
+      const e = S.entries.find((x) => x.date === p.date);
+      return { date: p.date, made: !e, kcal: e ? e.kcal ?? null : null, prot: e ? e.prot ?? null : null, est: { ...e && e.est || {} } };
+    });
+    apply(ps);
+    const prot = ps.find((p) => p.prot != null), text = tf(prot ? "gap.done" : "gap.donek", { n: ps.length, kcal: avgKcal(ps), prot: prot ? prot.prot : "" });
+    undo = { before, text };
+    await persist();
+    showBoxes();
+    render();
+    drawGap();
+  }
+  async function undoFill() {
+    if (!undo) return;
+    undo.before.forEach((b) => {
+      const e = S.entries.find((x) => x.date === b.date);
+      if (!e) return;
+      e.kcal = b.kcal;
+      e.prot = b.prot;
+      if (Object.keys(b.est).length) e.est = b.est;
+      else delete e.est;
+      const rest = e.fast || e.weight != null || e.mob || e.cardio || e.meas || Object.keys(e.lifts || {}).length;
+      if (b.made && !rest) S.entries = S.entries.filter((x) => x !== e);
+    });
+    undo = null;
+    await persist();
+    showBoxes();
+    render();
+    drawGap();
+    flash(t("gap.undone"));
+  }
+  function initGapFill() {
+    $("gapBtn").onclick = () => {
+      void fill();
+    };
+    $("gapUndo").onclick = () => {
+      void undoFill();
+    };
   }
 
   // src/ui/backup.js
@@ -10402,6 +10562,7 @@
     b.textContent = t(on ? "f.fast.on" : "f.fast");
   }
   function fillForm(date) {
+    forgetGapUndo();
     setViewDate(date);
     drawSched();
     const f = fillBody(date);
@@ -10431,6 +10592,7 @@
     calcHint("fKcal");
     calcHint("fProt");
     drawEstBtns();
+    drawGap();
     bfModeSet(cur && cur.bfSrc === "manual" ? "manual" : "calc");
     MEAS.forEach((x) => {
       const inp = $("f" + cap(x.key));
@@ -10634,6 +10796,8 @@
     if (i >= 0) S.entries[i] = entry;
     else S.entries.push(entry);
     S.entries.sort((a, b) => a.date.localeCompare(b.date));
+    forgetGapUndo();
+    const moved = refreshSaved();
     const ok = await persist();
     if (ok) draftSaved(kept);
     render();
@@ -10641,7 +10805,7 @@
       const rec = recordsNewOn(date);
       const pn = fprot == null ? "" : " · " + tf(entry.prot >= protTarget2() ? "msg.prot.hit" : entry.prot >= protOk2() ? "msg.prot.ok" : "msg.prot.low", { g: entry.prot });
       const lifted = liftedMsg(entry.lifts, date);
-      flash(t("msg.saved") + " · " + (rec || fmtDMY(date) + (entry.bf != null ? " · BF " + entry.bf.toFixed(1) + "%" : "")) + (lifted ? " · " + lifted : "") + pn);
+      flash(t("msg.saved") + " · " + (rec || fmtDMY(date) + (entry.bf != null ? " · BF " + entry.bf.toFixed(1) + "%" : "")) + (lifted ? " · " + lifted : "") + pn + moved);
     }
     fillBody(date);
     if ($("exportBox").classList.contains("show")) $("exportBox").value = exportPayload();
@@ -11675,7 +11839,7 @@
   var from = "mon";
   var picked2 = /* @__PURE__ */ new Set();
   var mode = "add";
-  var undo = null;
+  var undo2 = null;
   var el4 = (id) => $(id);
   var msg3 = (m) => {
     el4("cpMsg").textContent = m;
@@ -11695,19 +11859,19 @@
     el4("cpMode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
     el4("cpHowNote").textContent = mode === "add" ? t("copy.add.note") : tf("copy.replace.note", { day: dayName(from) });
     el4("cpGo").disabled = empty;
-    el4("cpUndo").style.display = undo ? "" : "none";
+    el4("cpUndo").style.display = undo2 ? "" : "none";
   }
   function cpOpen() {
     from = el4("fDay").value || "mon";
     picked2 = /* @__PURE__ */ new Set();
     mode = "add";
-    undo = null;
+    undo2 = null;
     msg3("");
     draw2();
     dlgOpen("cpWrap");
   }
   function cpClose() {
-    undo = null;
+    undo2 = null;
     dlgClose("cpWrap");
   }
   async function go2() {
@@ -11717,16 +11881,16 @@
       return;
     }
     const to = DAY_KEYS.filter((d) => picked2.has(d));
-    undo = await copyDayRoutines(from, to, mode);
+    undo2 = await copyDayRoutines(from, to, mode);
     msg3(tf("copy.done", { day: dayName(from), days: to.map((d) => dayShort(d)).join(", ") }));
     picked2 = /* @__PURE__ */ new Set();
     draw2();
     render();
   }
   async function undoCopy() {
-    if (!undo) return;
-    await restoreWeek(undo);
-    undo = null;
+    if (!undo2) return;
+    await restoreWeek(undo2);
+    undo2 = null;
     msg3(t("copy.undone"));
     draw2();
     render();
@@ -11751,6 +11915,11 @@
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "10.4", date: "2026-12-27", notes: [
+      "Missed several days in a row? Open any of them on the Body page and tap “Fill all”. Calories and protein go into every empty day of the gap at once, with Undo. Weight stays empty, and anything you logged yourself is kept.",
+      "After a gap of 7 days or more, the ≈ numbers you saved now follow your new weigh-ins for 14 days, because the first weigh-ins after a trip are mostly water. After that they stay fixed. Numbers you typed never change, and Save entry tells you when ≈ days were updated.",
+      "Fixed: in a gap that ran up to yesterday, each day could get a different estimate. All its days are now read together."
+    ] },
     { v: "10.3.3", date: "2026-12-26", notes: [
       "When Tally restarts, after a tapped timer alert for example, it opens on the page you were on and at the same spot, not on Body. After more than 2 hours away it opens on Body as usual."
     ] },
@@ -12284,6 +12453,7 @@
       initChangelog();
       initLiftNow();
       initLogDraft();
+      initGapFill();
       $("kpWrap").onclick = (ev) => {
         if (ev.target === $("kpWrap")) kpClose();
       };

@@ -13,6 +13,7 @@ import { t, tf, tn } from '../i18n/index';
 import { $, cap, esc, flash, fmtDelta, setDot } from './dom';
 import { ACTIVITY_HELP, actHours, actName, actNote, bfNeedsText, calRecommend, dayEntry, deltaOf, effAge, kcalBand, kcalState, lastNumOf, persist, persistSettings, protAuto, protOk, protTarget, recordsNewOn } from './shared';
 import { buildExForm, readExForm } from './workout-log';
+import { drawGap, forgetGapUndo, refreshSaved } from './gapfill';
 import { draftFor, draftSaved } from './logdraft';
 import { drawCardio } from './cardio';
 import { drawMob } from './mobility';
@@ -175,6 +176,7 @@ export function drawFast(){
   b.textContent=t(on?'f.fast.on':'f.fast');
 }
 export function fillForm(date){
+  forgetGapUndo();
   setViewDate(date);   // a travel plan covering this date replaces the usual week
   drawSched();
   const f=fillBody(date);
@@ -194,7 +196,7 @@ export function fillBody(date){
   $("fKcal").value=(cur && cur.kcal!=null)?cur.kcal:'';
   $("fProt").value=(cur && cur.prot!=null)?cur.prot:'';
   EST_F.forEach(([id,f])=>{ const inp=$(id); if(cur && cur.est && cur.est[f] && cur[f]!=null) inp.dataset.est=String(cur[f]); else delete inp.dataset.est; });
-  calcHint("fKcal"); calcHint("fProt"); drawEstBtns();
+  calcHint("fKcal"); calcHint("fProt"); drawEstBtns(); drawGap();
   bfModeSet((cur && cur.bfSrc==='manual') ? 'manual' : 'calc');
   MEAS.forEach(x=>{
     const inp=$('f'+cap(x.key));
@@ -348,12 +350,14 @@ export async function saveEntry(){
   const i=S.entries.findIndex(e=>e.date===date);
   if(i>=0) S.entries[i]=entry; else S.entries.push(entry);
   S.entries.sort((a,b)=>a.date.localeCompare(b.date));
+  forgetGapUndo();
+  const moved=refreshSaved();
   const ok=await persist(); if(ok) draftSaved(kept); render();
   if(ok){
     const rec=recordsNewOn(date);
     const pn = fprot==null ? '' : ' · '+tf(entry.prot>=protTarget() ? 'msg.prot.hit' : entry.prot>=protOk() ? 'msg.prot.ok' : 'msg.prot.low', {g:entry.prot});
     const lifted=liftedMsg(entry.lifts, date);
-    flash(t('msg.saved')+' · '+(rec || (fmtDMY(date)+(entry.bf!=null?(' · BF '+entry.bf.toFixed(1)+'%'):'')))+(lifted ? ' · '+lifted : '')+pn);
+    flash(t('msg.saved')+' · '+(rec || (fmtDMY(date)+(entry.bf!=null?(' · BF '+entry.bf.toFixed(1)+'%'):'')))+(lifted ? ' · '+lifted : '')+pn+moved);
   }
   fillBody(date);
   if($("exportBox").classList.contains('show')) $("exportBox").value=exportPayload();
