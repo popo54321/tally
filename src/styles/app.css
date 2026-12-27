@@ -5,7 +5,7 @@
     --txt-faint:#666f63;
     --brass:#8a7fb0; --brass-bright:#a396c9; --sage:#7fa87f; --rust:#c47b7b;
     --good:#7fa87f; --warn:#cfa25e;
-    --orange:#b96b80; --gold:#e8d5dd; --on-accent:#39403a; --on-bg:#39403a;
+    --orange:#b96b80; --gold:#e8d5dd; --on-accent:#39403a; --on-bg:#39403a; --est:#d9480f; --est-txt:#cd460f;
     --font-body:'Archivo',system-ui,sans-serif;
     --font-display:'Bangers',system-ui,cursive;
     --font-mono:'JetBrains Mono',monospace;
@@ -78,11 +78,8 @@
   .addbtn:active{background:var(--line-soft);color:var(--ink)}
   .estbtn{font-size:16px}
   .estbtn[hidden]{display:none}
-  .gapfill{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0}
-  .gapfill .sxnote{margin:0}
-  .gapfill .ghostbtn{min-height:44px}
-  .gapfill[hidden],.gapfill [hidden]{display:none}
-  input.isest{color:var(--ink-dim);font-style:italic}
+  .gapnote{margin:14px 0}
+  input.isest{color:var(--est-txt);font-weight:700}
   .calcsum{font-family:var(--font-mono);font-size:11px;line-height:13px;color:var(--brass);margin-top:5px;min-height:13px}
 
   .ex{margin-bottom:13px}
@@ -363,6 +360,10 @@
   .sh-pin.on{background:var(--gold);color:var(--on-accent)}
   .sh-foot{display:flex;flex:none;gap:9px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
   .sh-foot button{flex:1;border:2px solid var(--line);border-radius:9px;padding:12px;font-family:var(--font-body);font-weight:800;font-size:12px;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;background:var(--panel-2);color:var(--ink-dim);min-height:44px}
+  .oddfoot{flex-wrap:wrap}
+  .oddfoot button{flex:1 1 45%;min-height:48px}
+  .oddfoot .prim{flex-basis:100%}
+  .oddfoot [hidden]{display:none}
   .sh-foot .prim{background:var(--orange);color:#fff}
   .sh.abt{max-width:560px}
   .abtext h3{font-family:var(--font-display);font-weight:var(--display-weight,400);letter-spacing:var(--display-spacing,1px);font-size:18px;color:var(--ink);margin:16px 0 6px}
@@ -448,7 +449,7 @@
 .cycline b{color:var(--ink)}
 .cycline .dl{color:var(--rust)}
 .cycline select{width:auto}
-        .est{font-style:italic;color:var(--txt-faint)}
+        .est{color:var(--est-txt);font-weight:700}
   .rtnm{flex:1;min-width:0;font-size:13.5px;color:var(--ink)}
   .rtnm span{display:block;font-size:11.5px;color:var(--txt-faint);margin-top:2px}
   .rtitem{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line-soft);border-radius:8px;margin-top:6px;background:var(--panel)}

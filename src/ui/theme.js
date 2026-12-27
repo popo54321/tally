@@ -1,4 +1,5 @@
 // Fonts, colours and text size (Settings > Appearance).
+import { weighedOf } from '../core/trend';
 import * as P from '../state/persist';
 import { FONTS, HEXRE, TEXT_SCALES, THEME_PRESETS, THEME_VARS } from '../data/themes';
 import { S } from '../state/app';
@@ -10,14 +11,16 @@ import { drawBody, drawCdTrend, drawStrength, drawSxTrend, drawWeight } from './
 import { render } from './nav';
 
 export function activePreset(){
-  const cur=S.theme.colors||{};
-  const hit=THEME_PRESETS.find(p=>{
-    const pk=Object.keys(p.colors), ck=Object.keys(cur);
-    return pk.length===ck.length && pk.every(k=>cur[k]===p.colors[k]);
-  });
-  return hit?hit.key:null;
+  const hit=presetLike(), own=S.theme.colors['--est'];
+  return hit && (!own || own===(hit.colors['--est']||defOf('--est'))) ? hit.key : null;
 }
-export const themeColor = v => S.theme.colors[v] || (THEME_VARS.find(x=>x.v===v)||{}).def;
+const defOf = v => (THEME_VARS.find(x=>x.v===v)||{}).def;
+// The preset in use, whatever the estimate colour: a preset saved before that colour existed still gets its own.
+function presetLike(){
+  const cur=S.theme.colors||{}, keys=o=>Object.keys(o).filter(k=>k!=='--est'), ck=keys(cur);
+  return THEME_PRESETS.find(p=>{ const pk=keys(p.colors); return pk.length===ck.length && pk.every(k=>cur[k]===p.colors[k]); });
+}
+export const themeColor = v => S.theme.colors[v] || (v==='--est' && (presetLike()||{colors:{}}).colors[v]) || (THEME_VARS.find(x=>x.v===v)||{}).def;
 export function applyTheme(){
   const root=document.documentElement;
   THEME_VARS.forEach(v=>{
@@ -32,6 +35,7 @@ export function applyTheme(){
   root.style.setProperty('--display-spacing', f.displaySpacing);
   root.style.setProperty('--display-transform', f.displayTransform);
   root.style.setProperty('--txt-faint', legibleFaint(themeColor('--ink-faint'), themeColor('--ink'), [themeColor('--panel'), themeColor('--panel-2')]));
+  root.style.setProperty('--est-txt', legibleFaint(themeColor('--est'), themeColor('--ink'), [themeColor('--panel'), themeColor('--panel-2')]));
   root.style.zoom = S.theme.scale===1 ? '' : String(S.theme.scale);
   drawTextSize();
 }
@@ -56,7 +60,7 @@ export async function setThemeColor(v,c){
   S.theme.colors[v]=c.toLowerCase(); await persistTheme(); drawTheme();
 }
 export function repaintCharts(){
-  drawWeight(S.entries.filter(e=>e.weight!=null));
+  drawWeight(S.entries.filter(e=>weighedOf(e)!=null));
   drawStrength(); drawSxTrend(); drawCdTrend(); drawBody();
 }
 export async function applyPreset(k){
@@ -86,7 +90,7 @@ export function drawTheme(){
   }
   const grid=$("colGrid");
   if(grid){
-    const cur=v=>S.theme.colors[v] || (THEME_VARS.find(x=>x.v===v)||{}).def;
+    const cur=themeColor;
     grid.innerHTML=THEME_VARS.map(v=>
       `<label class="colrow"><input type="color" data-v="${v.v}" value="${cur(v.v)}">`
       +`<span class="colname">${esc(colName(v.v))}<i>${cur(v.v)}</i></span></label>`).join('');

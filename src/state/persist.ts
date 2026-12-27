@@ -1,6 +1,7 @@
 // Reading the app state from storage at start-up, and saving each part of it after a change.
 // Nothing here touches the screen: callers show messages and redraw.
 import { localDate, validDate } from '../core/dates';
+import { isLogged } from '../core/trend';
 import { STORE } from '../store/kv';
 import { DaysStore } from '../store/days';
 import { SKEY, XKEY, PKEY, SXKEY, EKEY, TKEY, CDKEY, GKEY, BKEY, UKEY, RETIRED_KEYS, DRAFT_KEY, PLACE_KEY, KNOWN_SETTINGS, CX_KEY,
@@ -214,7 +215,7 @@ export async function loadBackupDate(): Promise<void> {
 export async function saveBackupDate(): Promise<void> { S.lastBackup = localDate(); try { await STORE.set(BKEY, S.lastBackup); } catch (e) { /* ignored */ } }
 /** Today's snapshot, taken before an import, so it can be undone the same day. */
 export async function saveUndo(): Promise<void> {
-  S.undoSnap = { at: localDate(), n: S.entries.length, data: exportObject() };
+  S.undoSnap = { at: localDate(), n: S.entries.filter(isLogged).length, data: exportObject() };
   try { await STORE.set(UKEY, JSON.stringify(S.undoSnap)); } catch (e) { S.undoSnap = null; }
 }
 export async function loadUndo(): Promise<void> {

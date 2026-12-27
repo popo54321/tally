@@ -1,5 +1,5 @@
 // Body page: the day form (weight, food, girths, fasting), stat cards, calorie estimate, protein and profile.
-import { profileTdee } from '../core/trend';
+import { isLogged, weighedOf, profileTdee } from '../core/trend';
 import { ACTIVITY, kcalOf, mifflinBMR, protOf } from '../core/nutrition';
 import { MEAS } from '../data/measurements';
 import { S } from '../state/app';
@@ -13,7 +13,7 @@ import { t, tf, tn } from '../i18n/index';
 import { $, cap, esc, flash, fmtDelta, setDot } from './dom';
 import { ACTIVITY_HELP, actHours, actName, actNote, bfNeedsText, calRecommend, dayEntry, deltaOf, effAge, kcalBand, kcalState, lastNumOf, persist, persistSettings, protAuto, protOk, protTarget, recordsNewOn } from './shared';
 import { buildExForm, readExForm } from './workout-log';
-import { drawGap, forgetGapUndo, refreshSaved } from './gapfill';
+import { drawGap, refreshSaved } from './estimates';
 import { draftFor, draftSaved } from './logdraft';
 import { drawCardio } from './cardio';
 import { drawMob } from './mobility';
@@ -71,6 +71,7 @@ export function estimateInto(id){
 }
 export function calcAdd(id){
   const el=$(id); if(!el) return;
+  if(el.classList.contains('isest')){ el.value=''; el.focus(); calcHint(id); return; }   // the first real meal replaces the estimate, it is not added to it
   el.value = el.value.trim().replace(/[+*/-]$/,'') + '+';
   el.focus();
   try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){}
@@ -165,7 +166,8 @@ export async function setSex(sx){
 }
 export async function toggleFast(){
   const e=dayEntry(); if(!e) return;
-  if(e.fast) delete e.fast; else e.fast=true;
+  if(e.fast) delete e.fast;
+  else { e.fast=true; if(e.est){ if(e.est.kcal) e.kcal=null; if(e.est.prot) e.prot=null; delete e.est.kcal; delete e.est.prot; } }
   await persist(); render(); drawFast();
   flash(t(e.fast?'msg.fast.on':'msg.fast.off'));
 }
@@ -176,7 +178,6 @@ export function drawFast(){
   b.textContent=t(on?'f.fast.on':'f.fast');
 }
 export function fillForm(date){
-  forgetGapUndo();
   setViewDate(date);   // a travel plan covering this date replaces the usual week
   drawSched();
   const f=fillBody(date);
@@ -207,11 +208,11 @@ export function fillBody(date){
   return {cur, dayKey};
 }
 export function drawBodyStats(){
-  const weighed=S.entries.filter(e=>e.weight!=null);
+  const weighed=S.entries.filter(e=>weighedOf(e)!=null);
   const latestW=weighed.length?weighed[weighed.length-1]:null;
   if(latestW){
     $("wNow").innerHTML=latestW.weight.toFixed(1)+'<small>kg</small>';
-    $("wDelta").innerHTML = fmtDelta(t('stat.d7'),deltaOf(e=>e.weight,7),'kg') + fmtDelta(t('stat.d30'),deltaOf(e=>e.weight,30),'kg');
+    $("wDelta").innerHTML = fmtDelta(t('stat.d7'),deltaOf(weighedOf,7),'kg') + fmtDelta(t('stat.d30'),deltaOf(weighedOf,30),'kg');
   }
   const bfE=S.entries.filter(e=>e.bf!=null), lbf=bfE.length?bfE[bfE.length-1]:null;
   const bfSub=document.querySelector('#bfCard .sub-note');
@@ -232,7 +233,8 @@ export function drawBodyStats(){
   const lp=$("lProt"); if(lp) lp.textContent=tf('stat.protavg',{target:protTarget(), ok:protOk()});
   setDot("dProt",protAvg==null?0:protAvg,protOk(),Math.round(protOk()*0.8));
   const dp=$("dProt"); if(dp){ dp.title=t(protAvg==null ? 'dot.prot.none' : 'dot.prot.'+dp.className.split(' ')[1]); dp.setAttribute('aria-label', dp.title); }
-  $("mToday").textContent=S.entries.length?fmtDM(S.entries[S.entries.length-1].date):'—';
+  const lastLog=S.entries.filter(isLogged).pop();
+  $("mToday").textContent=lastLog?fmtDM(lastLog.date):'—';
   calcHint('fKcal'); calcHint('fProt');
 }
 export function drawCalibration(){
@@ -336,12 +338,14 @@ export async function saveEntry(){
     const d=$(id).dataset.est;
     if(v!=null ? (d!=null && v===+d) : wasEst(f)) est[f]=true;
   });
+  // a number you were asked about and kept (ok) is asked about again only if you change it
+  const same=(v,p)=>v==null || v===p, keptOk=prev.ok && same(fWeight,prev.weight) && same(fkcal,prev.kcal) && same(fprot,prev.prot);
   const lifts=readExForm();
   Object.keys(prev.lifts||{}).forEach(k=>{ if(!exByKey(k) && !(k in lifts)) lifts[k]=prev.lifts[k]; });
   const entry=normEntry(Object.assign({}, prev, {
     date, day:$("fDay").value,
     weight:pick(fWeight,prev.weight), height, bf, bfSrc,
-    kcal:pick(fkcal,prev.kcal), prot:pick(fprot,prev.prot), est,
+    kcal:pick(fkcal,prev.kcal), prot:pick(fprot,prev.prot), est, ok:!!keptOk,
     meas, lifts
   }));
   const hasData = !!entry && (entry.fast||entry.weight!=null||entry.kcal!=null||entry.prot!=null||!!entry.mob||!!entry.cardio||!!entry.meas||Object.keys(entry.lifts).length>0);
@@ -350,7 +354,6 @@ export async function saveEntry(){
   const i=S.entries.findIndex(e=>e.date===date);
   if(i>=0) S.entries[i]=entry; else S.entries.push(entry);
   S.entries.sort((a,b)=>a.date.localeCompare(b.date));
-  forgetGapUndo();
   const moved=refreshSaved();
   const ok=await persist(); if(ok) draftSaved(kept); render();
   if(ok){

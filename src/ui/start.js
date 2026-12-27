@@ -12,7 +12,8 @@ import { bakFromNudge, drawBackup } from './backup';
 import { bfModeSet, calcAdd, calcHint, calcSettle, drawEstBtns, estimateInto, fillForm, saveEntry, setAge, setManualTarget, setProtManual, setSex, toggleFast } from './body';
 import { buildExForm, initLogDraft } from './workout-log';
 import { draftLoad } from './logdraft';
-import { initGapFill } from './gapfill';
+import { refreshOnOpen } from './estimates';
+import { initOddDay, oddClose, oddMaybeShow } from './oddday';
 import { initPlace } from './place';
 import { cdAvail, chartFoldToggle, chartScrubBind, drawCdTrend, drawSxTrend, setChartPeriod, sxAvail, toggleChartEx, toggleLogChip } from './charts';
 import { cdClose, cdDelete, cdOpen, cdRowEdit, cdSave, drawCardio, startCardioTimer, toggleCardio } from './cardio';
@@ -180,7 +181,8 @@ import { initLiftNow } from './liftnow';
   initChangelog();
   initLiftNow();
   initLogDraft();
-  initGapFill();
+  initOddDay();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) void refreshOnOpen().then(moved=>{ if(moved) render(); oddMaybeShow(); }); });
   $("kpWrap").onclick=ev=>{ if(ev.target===$("kpWrap")) kpClose(); };
   $("kpSearch").oninput=kpRender;
   $("kpList").onclick=ev=>{ const b=ev.target.closest('button'); if(!b) return; const d=b.dataset;
@@ -201,7 +203,7 @@ import { initLiftNow } from './liftnow';
   $("restMinus").onclick=()=>restNudge(-15);
   $("restPlus").onclick=()=>restNudge(30);
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; if(V.restTimer) timerTick(); drawExactNotice(); });
-  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ abClose(); kpClose(); shClose(); sxClose(); cdClose(); dpClose(); cpClose(); clClose(); } });
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ abClose(); kpClose(); shClose(); sxClose(); cdClose(); dpClose(); cpClose(); clClose(); oddClose(); } });
   await purgeOldNamespace();
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   await loadTheme();
@@ -209,6 +211,7 @@ import { initLiftNow } from './liftnow';
   await load(); await loadSettings();
   const rec=await recoverMovements(); await recoverStretches(); await recoverCardio();
   planLogsInit(S.planRaw); await loadRoutines(routineNameFor);
+  await refreshOnOpen();
   if(rec) flash(tn('msg.rebuilt',rec));
   syncRestSegs(); drawExactNotice();
   applyLang();
@@ -217,7 +220,7 @@ import { initLiftNow } from './liftnow';
   $("abCard").innerHTML=aboutHtml();
   await initPlace();
   if(S.loadFailed) flash(t('msg.loadfail.read'),true);
-  else { await abMaybeShow(); clMaybeShow(!S.entries.length); }
+  else { await abMaybeShow(); clMaybeShow(!S.entries.length); oddMaybeShow(); }
   updaterStarted();   // the app started properly: the Android shell keeps newly downloaded app files
  }catch(err){
   console.error('init failed',err);

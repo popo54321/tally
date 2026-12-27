@@ -13,10 +13,19 @@ export function trendWeights(pts: { t: number; w: number }[] | null | undefined)
   });
 }
 
+/** A weight that was really weighed, not one filled in from an estimate. */
+export const weighedOf = (e: Day): number | null => e.weight != null && !(e.est || {}).weight ? e.weight : null;
+/** Whether the day holds anything the user logged, not only estimates. */
+export function isLogged(e: Day): boolean {
+  const m = e.est || {}, any = (x: object | null | undefined) => !!x && Object.keys(x).length > 0;
+  return !!e.fast || (e.weight != null && !m.weight) || (e.kcal != null && !m.kcal) || (e.prot != null && !m.prot) || any(e.lifts) || any(e.mob) || any(e.cardio) || any(e.meas);
+}
+
 /** Trend change from the last weigh-in before 'start' to the latest one, or null. 'wp' holds only weighed days, oldest first. */
 export function weekTrendChange(wp: Day[], start: string): number | null {
   const trs = trendWeights(wp.map(e => ({ t: dnum(e.date), w: e.weight as number })));
   let iB = -1; wp.forEach((e, i) => { if (e.date < start) iB = i; });
+  if (iB >= 0 && dnum(start) - dnum(wp[iB].date) > 14) return null;   // the last one is from before a trip: not this week's change
   return (iB >= 0 && iB < wp.length - 1) ? Math.round((trs[trs.length - 1] - trs[iB]) * 100) / 100 : null;
 }
 
@@ -33,14 +42,41 @@ export function deltaOf(days: Day[], get: (e: Day) => number | null | undefined,
   const cand = arr.slice(0, -1);
   let best = cand[0], bd = Math.abs(dnum(best.date) - target);
   cand.forEach(e => { const d = Math.abs(dnum(e.date) - target); if (d < bd) { bd = d; best = e; } });
+  // nothing from around then (back from a trip): no change to show, rather than one over a much longer time
+  if (dnum(best.date) < target - Math.max(5, n / 2)) return null;
   return { delta: (get(latest) as number) - (get(best) as number) };
 }
 
-/** The days inside the calorie window: the last 'period' days, counted back from the latest logged day. */
+/** A stretch of this many days or more with no food and no weigh-in (a trip) is a long gap: it does not use up the window. */
+export const LONG_GAP = 7;
+/** A gap longer than this is a break from logging: what came before it is too old to go by. */
+export const BREAK_DAYS = 60;
+/** The first weigh-ins after a long gap are mostly travel water and salt leaving, not fat: the trend waits this many days. */
+export const SETTLE_DAYS = 5;
+const hasFoodOrWeight = (e: Day): boolean => weighedOf(e) != null || (kcalOf(e) != null && !(e.est || {}).kcal);
+
+/**
+ * The days inside the calorie window: the last 'period' days, counted back from the latest logged day. Long gaps
+ * and the first days after one are not counted, so after a month away the window still reaches the weeks before the trip.
+ */
 export function entriesInWindow(days: Day[], period: number): Day[] {
   if (!days.length) return [];
-  const anchor = dnum(days[days.length - 1].date);
-  return days.filter(e => dnum(e.date) >= anchor - (period - 1));
+  let i = days.length - 1; while (i > 0 && !isLogged(days[i])) i--;   // filled-in days do not push the window on
+  // back through the stretches between long gaps, taking days until the window is full
+  let end = dnum(days[i].date), prev = end, need = period;
+  for (; i >= 0; i--) {
+    if (!hasFoodOrWeight(days[i])) continue;
+    const t = dnum(days[i].date), missed = prev - t - 1;
+    if (missed >= LONG_GAP && missed <= BREAK_DAYS) {
+      const settled = end - (prev + SETTLE_DAYS) + 1;   // usable days since the trip: its first few do not count
+      if (settled >= need) break;
+      need -= Math.max(0, settled); end = t;
+    }
+    prev = t;
+    if (end - t + 1 >= need + SETTLE_DAYS) break;
+  }
+  const from = end - need + 1;
+  return days.filter(e => dnum(e.date) >= from);
 }
 
 const median = (xs: number[]): number => { const a = xs.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
@@ -73,24 +109,43 @@ export interface Calibration { weighIns: number; kcalDays: number; spanDays: num
 /**
  * Maintenance from the logs: average intake minus the energy in the weight trend (kg a day × 7,700), with its
  * likely range from how scattered the weigh-ins are, how many days they span, and how much intake varies.
+ * The stretches either side of a long gap share one trend but not one line: what the scales did while nothing
+ * was logged says nothing about maintenance.
  */
 export function calcCalibration(win: Day[]): Calibration {
-  const wd = win.filter(e => e.weight != null).map(e => ({ t: dnum(e.date), w: e.weight as number })).sort((a, b) => a.t - b.t);
-  const kdAll = win.filter(e => kcalOf(e) != null).map(e => kcalOf(e) as number);
+  const at = (e: Day) => dnum(e.date), all = win.slice().sort((a, b) => at(a) - at(b));
+  const kdAll = all.filter(e => kcalOf(e) != null).map(e => kcalOf(e) as number);
   // food filled in for missed days counts in the average intake, but not towards having logged enough to trust it
-  const kcalDays = win.filter(e => kcalOf(e) != null && !((e as { est?: { kcal?: boolean } }).est || {}).kcal).length;
-  const out: Calibration = { weighIns: wd.length, kcalDays, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
-  if (wd.length >= 2) {
-    const firstT = wd[0].t, lastT = wd[wd.length - 1].t;
-    out.spanDays = lastT - firstT + 1;
-    const n = wd.length, tbar = wd.reduce((s, p) => s + p.t, 0) / n;
-    const sxx = wd.reduce((s, p) => s + (p.t - tbar) ** 2, 0);
-    const line = robustLine(wd);
-    if (line) out.slope = line.slope;
-    const kdAlign = win.filter(e => kcalOf(e) != null && dnum(e.date) >= firstT && dnum(e.date) <= lastT - 1).map(e => kcalOf(e) as number);
+  const kcalDays = all.filter(e => kcalOf(e) != null && !(e.est || {}).kcal).length;
+  const weighIns = all.filter(e => weighedOf(e) != null).length;
+  const out: Calibration = { weighIns, kcalDays, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
+
+  // the stretches between long gaps, each with its weigh-ins
+  const parts: { t: number; w: number }[][] = [];
+  let last: number | null = null, start = 0;
+  all.filter(hasFoodOrWeight).forEach(e => {
+    const t = at(e);
+    if (last == null || t - last - 1 >= LONG_GAP) { parts.push([]); start = last == null ? -Infinity : t; }
+    last = t;
+    if (weighedOf(e) != null && t >= start + (start > 0 ? SETTLE_DAYS : 0)) parts[parts.length - 1].push({ t, w: e.weight as number });
+  });
+  let used = parts.filter(p => p.length >= 2);
+  // too little on either side of the gap: one line through everything, as good as it gets
+  if (!used.length && weighIns >= 2) used = [all.filter(e => weighedOf(e) != null).map(e => ({ t: at(e), w: e.weight as number }))];
+
+  if (used.length) {
+    const slopes: number[] = [];
+    used.forEach(p => { for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (p[j].t !== p[i].t) slopes.push((p[j].w - p[i].w) / (p[j].t - p[i].t)); });
+    out.spanDays = used.reduce((s, p) => s + p[p.length - 1].t - p[0].t + 1, 0);
+    const n = used.reduce((s, p) => s + p.length, 0);
+    const sxx = used.reduce((s, p) => { const m = p.reduce((a, x) => a + x.t, 0) / p.length; return s + p.reduce((a, x) => a + (x.t - m) ** 2, 0); }, 0);
+    const slope = slopes.length ? median(slopes) : null;
+    out.slope = slope;
+    const kdAlign = all.filter(e => kcalOf(e) != null && used.some(p => at(e) >= p[0].t && at(e) <= p[p.length - 1].t - 1)).map(e => kcalOf(e) as number);
     if (kdAlign.length) out.meanK = kdAlign.reduce((s, k) => s + k, 0) / kdAlign.length;
-    if (line && kdAlign.length && sxx > 0) {
-      const scatter = n >= 4 ? Math.max(MIN_SCATTER, line.sd) : 2 * MIN_SCATTER;         // too few weigh-ins to judge: assume a wobbly start
+    if (slope != null && kdAlign.length && sxx > 0) {
+      const off = used.flatMap(p => { const c = median(p.map(x => x.w - slope * x.t)); return p.map(x => Math.abs(x.w - c - slope * x.t)); });
+      const scatter = n >= 4 ? Math.max(MIN_SCATTER, 1.4826 * median(off)) : 2 * MIN_SCATTER;   // too few weigh-ins to judge: assume a wobbly start
       const slopeSe = scatter / Math.sqrt(sxx);                                            // kg a day
       const kSd = kdAlign.length >= 2 ? Math.sqrt(kdAlign.reduce((s, k) => s + (k - (out.meanK as number)) ** 2, 0) / (kdAlign.length - 1)) : 500;
       out.sd = Math.sqrt((slopeSe * KCAL_PER_KG) ** 2 + kSd ** 2 / kdAlign.length + LOG_ALLOWANCE ** 2);
@@ -135,8 +190,8 @@ export function calRecommend(days: Day[], o: { calPeriod: number; sex: Sex; calR
   const b = has ? blendEstimate({ tdee: c.tdee as number, sd: c.sd as number }, prior ? prior.tdee : null) : null;
   // The window is full once weigh-ins go back to its first day. Not having weighed on that exact day, or on
   // the latest day (food logged before the morning weigh-in), or weighing weekly, does not make it partial.
-  const firstW = days.find(e => e.weight != null);
-  const covered = firstW ? Math.min(o.calPeriod, dnum(days[days.length - 1].date) - dnum(firstW.date) + 1) : 0;
+  const firstW = days.find(e => weighedOf(e) != null), lastL = days.filter(isLogged).pop();
+  const covered = firstW && lastL ? Math.min(o.calPeriod, dnum(lastL.date) - dnum(firstW.date) + 1) : 0;
   return { c, enough, covered, partial: has && covered < o.calPeriod,
     tdee: b ? b.tdee : null, sd: b ? b.sd : null, logShare: b ? b.logShare : null, formula: prior ? prior.tdee : null,
     target: b ? kcalTargetFor(b.tdee, o.sex, o.calRate) : null,
