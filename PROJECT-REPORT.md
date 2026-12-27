@@ -15,9 +15,9 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 ## Where it stands now
 
-As of 26 December 2026:
+As of 27 December 2026:
 
-- **Version:** 10.3.3, released 26 December (PR #4) on the website and for Android. There are 43 releases, from v5.6 to v10.3.3.
+- **Version:** 10.4, released 27 December on the website and for Android. There are 44 releases, from v5.6 to v10.4.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,22 @@ As of 26 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-27: Fill a whole gap at once; its estimates follow later weigh-ins (10.4)
+
+- **Asked for (Po):** could missed-day estimates be better, in the sums and in how they update themselves? Of four suggestions: "Just build option 1 and option 2."
+- **Added:**
+  - A "Fill all" button on any day of a gap of two or more missed days. It puts calories and protein into every empty day at once, with Undo. Logged numbers and workouts inside the gap are kept.
+  - After a gap of 7 days or more, saved ≈ numbers are worked out again at each Save entry until 14 days after the gap, then stay fixed. The save message says when that happened, and a filled day says until when it can move.
+  - `src/ui/gapfill.ts` and `tests/gapfill.mjs`.
+- **Changed:** a gap that runs up to yesterday is now read as one. Before, each of its days used only the days before it, so they got different numbers. If nothing was weighed after a long gap, the last three days inside it show where the weight ended.
+- **Removed:** nothing.
+- **Kept:** nothing is filled in unless you tap; typed numbers never change; the sums themselves; a gap can be 60 days at most.
+- **Decisions:**
+  - Only gaps of 7 days or more follow later weigh-ins, because trials showed no gain for 1 and 5 days.
+  - "Fill all" leaves weight empty, because the maintenance estimate would read made-up weights as weigh-ins.
+  - Not built: a likely range beside each estimate, and an automatic calorie target (options 3 and 4). Po chose 1 and 2 only.
+- **Checked:** every automatic check, simulated people, and the button, Undo and updating in a real browser at phone and computer size. The gain from following weigh-ins is modest in the project's own simulation (typical miss 209 kcal a day down to 200 after two weeks away) and larger when more water is held. **Not checked:** a real phone.
 
 ### 2026-12-26: 10.3.3 published
 

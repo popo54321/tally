@@ -82,6 +82,9 @@ jobs:
       - name: The workout form comes back after a restart
         run: node tests/logdraft.mjs
 
+      - name: Fill a whole gap, undo, estimates that follow weigh-ins
+        run: node tests/gapfill.mjs
+
       - name: Travel plans (replace the usual week between two dates)
         run: node tests/travel.mjs
 

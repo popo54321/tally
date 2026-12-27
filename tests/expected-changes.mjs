@@ -6,6 +6,7 @@
 //   add moved: true when only the picture may shift (a card above it grew); its words must still match.
 // Say why next to each one. When the baseline moves forward (after a review, and at every publish), empty this list.
 export const EXPECTED = [
+  { what: 'text:gap.*', why: '10.4: fill a whole gap at once; saved estimates follow later weigh-ins' },
   // { what: /\/workout\/\d+-cardLog$/, why: 'example: the workout card gets a new button' },
 ];
 

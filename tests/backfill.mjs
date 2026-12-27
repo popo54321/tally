@@ -149,5 +149,38 @@ function person({ pre = 35, gap = 14, post = 14, extra = 500, weighEvery = 1 }) 
   ok(withF.kcalDays === plain.kcalDays, 'filled days are not counted as days with food logged');
 }
 
+// 9. A whole gap at once, and saved estimates that follow later weigh-ins (10.4).
+{
+  const D = (d, o) => Object.assign({ date: d }, o), put = (days, ps) => { const m = new Map(days.map(e => [e.date, { ...e }])); ps.forEach(({ date: d, ...v }) => { const e = m.get(d) || { date: d }; m.set(d, { ...e, ...v, est: { ...(e.est || {}), ...Object.fromEntries(Object.keys(v).map(f => [f, true])) } }); }); return [...m.values()].sort((a, b) => a.date.localeCompare(b.date)); };
+  const upTo = (p, n) => p.days.filter(e => e.date <= date(35 + 14 + n - 1)), T = n => date(35 + 14 + n - 1);
+  const p = person({ gap: 14, extra: 600, post: 24 });
+  p.days = p.days.filter(e => e.date < p.gapFrom || e.date > p.gapTo);
+  p.days.forEach(e => { if (e.kcal == null) e.kcal = 2300; });   // no other gaps
+  const g = C.gapOf(upTo(p, 1), date(40), T(1));
+  ok(g && g.from === p.gapFrom && g.to === p.gapTo && g.days === 14 && g.todo.length === 14, 'any day of the gap finds the whole gap');
+  ok(!C.gapOf(p.days, date(10), T(1)) && !C.gapOf(upTo(p, 1), T(1), T(1)) && !C.gapOf(p.days, '2025-12-30', T(1)), 'a logged day, today, and days before the first log are not in a gap');
+  let ps = C.fillGap(upTo(p, 1), date(40), T(1), SET), one = C.estimateDay(upTo(p, 1), date(45), T(1), SET);
+  ok(ps.length === 14 && ps.every(x => x.kcal === ps[0].kcal && x.weight == null) && ps[0].kcal === one.kcal, 'fill all: every day the same number as its own ≈ button, and no weights');
+  const filled = put(upTo(p, 1), ps), later = n => filled.concat(p.days.filter(e => e.date > T(1) && e.date <= T(n)));
+  ok(C.refreshFills(filled, T(1), SET).length === 0, 'nothing new weighed: nothing changes');
+  const r14 = C.refreshFills(later(14), T(14), SET), fresh = C.estimateDay(later(14), date(40), T(14), SET);
+  ok(r14.length === 14 && r14.every(x => x.kcal === fresh.kcal), `two weeks on, the saved estimates have followed the weigh-ins (${ps[0].kcal} to ${r14[0] && r14[0].kcal}, really ${Math.round(p.gapMean)})`);
+  ok(C.refreshFills(later(15), T(15), SET).length === 0, 'from day 15 they are fixed');
+  const own = later(14).map(e => e.date === date(35) ? { ...e, prot: 111, est: { kcal: true } } : e), ro = C.refreshFills(own, T(14), SET).find(x => x.date === date(35));
+  ok(ro && ro.kcal != null && ro.prot == null, 'a number typed over an estimate is never touched');
+  const mk = n => { const a = []; for (let i = 0; i < 30; i++) a.push(D(date(i), { kcal: 2200, prot: 130, weight: 80 })); for (let i = 30 + n; i < 40 + n; i++) a.push(D(date(i), { kcal: 2200, prot: 130, weight: 81 })); return a; };
+  const six = mk(6), seven = mk(7), run = (d, n) => C.refreshFills(put(d.filter(e => e.date <= date(30 + n)), C.fillGap(d.filter(e => e.date <= date(30 + n)), date(31), date(30 + n), SET)).concat(d.filter(e => e.date > date(30 + n))), date(39 + n), SET).length;
+  ok(run(six, 6) === 0 && run(seven, 7) === 7, 'a 6-day gap stays as saved; a 7-day gap follows');
+  // a gap running up to yesterday, today not logged yet
+  const open = mk(5).filter(e => e.date < date(30)).concat([D(date(35), { weight: 80.6 })]), ks = [30, 32, 34].map(i => C.estimateDay(open, date(i), date(35), SET).kcal);
+  ok(ks.every(k => k === ks[0]), `a gap up to yesterday reads the same from each of its days (${ks})`);
+  const long = [D(date(0), { kcal: 2000 }), D(date(70), { kcal: 2000 })];
+  ok(C.gapOf(long, date(30), date(75)) === null && C.gapOf([D(date(0), { kcal: 2000 }), D(date(61), { kcal: 2000 })], date(60), date(75)).days === 60, 'a break of more than 60 days is not a gap; 60 is');
+  // on average it helps
+  let a = 0, b = 0;
+  for (let k = 0; k < 60; k++) { const q = person({ gap: 14, extra: 700 }); const e1 = C.estimateDay(upTo(q, 1), date(40), T(1), SET).kcal, e2 = C.estimateDay(upTo(q, 14), date(40), T(14), SET).kcal; a += Math.abs(e1 - q.gapMean); b += Math.abs(e2 - q.gapMean); }
+  ok(b < a, `60 people, two weeks away: typical miss ${Math.round(a / 60)} kcal the next day, ${Math.round(b / 60)} after following the weigh-ins`);
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);
