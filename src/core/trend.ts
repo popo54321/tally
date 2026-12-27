@@ -13,6 +13,14 @@ export function trendWeights(pts: { t: number; w: number }[] | null | undefined)
   });
 }
 
+/** A weight that was really weighed, not one filled in from an estimate. */
+export const weighedOf = (e: Day): number | null => e.weight != null && !(e.est || {}).weight ? e.weight : null;
+/** Whether the day holds anything the user logged, not only estimates. */
+export function isLogged(e: Day): boolean {
+  const m = e.est || {}, any = (x: object | null | undefined) => !!x && Object.keys(x).length > 0;
+  return !!e.fast || (e.weight != null && !m.weight) || (e.kcal != null && !m.kcal) || (e.prot != null && !m.prot) || any(e.lifts) || any(e.mob) || any(e.cardio) || any(e.meas);
+}
+
 /** Trend change from the last weigh-in before 'start' to the latest one, or null. 'wp' holds only weighed days, oldest first. */
 export function weekTrendChange(wp: Day[], start: string): number | null {
   const trs = trendWeights(wp.map(e => ({ t: dnum(e.date), w: e.weight as number })));
@@ -39,7 +47,8 @@ export function deltaOf(days: Day[], get: (e: Day) => number | null | undefined,
 /** The days inside the calorie window: the last 'period' days, counted back from the latest logged day. */
 export function entriesInWindow(days: Day[], period: number): Day[] {
   if (!days.length) return [];
-  const anchor = dnum(days[days.length - 1].date);
+  let i = days.length - 1; while (i > 0 && !isLogged(days[i])) i--;   // filled-in days do not push the window on
+  const anchor = dnum(days[i].date);
   return days.filter(e => dnum(e.date) >= anchor - (period - 1));
 }
 
@@ -75,7 +84,7 @@ export interface Calibration { weighIns: number; kcalDays: number; spanDays: num
  * likely range from how scattered the weigh-ins are, how many days they span, and how much intake varies.
  */
 export function calcCalibration(win: Day[]): Calibration {
-  const wd = win.filter(e => e.weight != null).map(e => ({ t: dnum(e.date), w: e.weight as number })).sort((a, b) => a.t - b.t);
+  const wd = win.filter(e => weighedOf(e) != null).map(e => ({ t: dnum(e.date), w: e.weight as number })).sort((a, b) => a.t - b.t);
   const kdAll = win.filter(e => kcalOf(e) != null).map(e => kcalOf(e) as number);
   // food filled in for missed days counts in the average intake, but not towards having logged enough to trust it
   const kcalDays = win.filter(e => kcalOf(e) != null && !((e as { est?: { kcal?: boolean } }).est || {}).kcal).length;
@@ -135,8 +144,8 @@ export function calRecommend(days: Day[], o: { calPeriod: number; sex: Sex; calR
   const b = has ? blendEstimate({ tdee: c.tdee as number, sd: c.sd as number }, prior ? prior.tdee : null) : null;
   // The window is full once weigh-ins go back to its first day. Not having weighed on that exact day, or on
   // the latest day (food logged before the morning weigh-in), or weighing weekly, does not make it partial.
-  const firstW = days.find(e => e.weight != null);
-  const covered = firstW ? Math.min(o.calPeriod, dnum(days[days.length - 1].date) - dnum(firstW.date) + 1) : 0;
+  const firstW = days.find(e => weighedOf(e) != null), lastL = days.filter(isLogged).pop();
+  const covered = firstW && lastL ? Math.min(o.calPeriod, dnum(lastL.date) - dnum(firstW.date) + 1) : 0;
   return { c, enough, covered, partial: has && covered < o.calPeriod,
     tdee: b ? b.tdee : null, sd: b ? b.sd : null, logShare: b ? b.logShare : null, formula: prior ? prior.tdee : null,
     target: b ? kcalTargetFor(b.tdee, o.sex, o.calRate) : null,

@@ -7,6 +7,7 @@ import { aimsFor, CLEAN_TO_STEP, recordsOf, repInc } from '../core/strength';
 import { GROUPS, GROUP_KEYS, MUSCLE_KEYS } from '../data/muscles';
 import { PLAN_SETS_DEF, normEntry } from '../store/schema';
 import { S } from '../state/app';
+import { syncEstimates } from '../state/estimates';
 import { cardioByKey, exByKey, stretchByKey } from '../state/persist';
 import { localDate } from '../core/dates';
 import { muscleVolume, weekStart } from '../core/volume';
@@ -15,7 +16,7 @@ import { $, esc, flash } from './dom';
 import { dayRoutines, planItem, routineFor, saveRoutines } from '../state/routines';
 import { progNext, wasDeload } from '../core/progression';
 
-export const APP_VERSION = '10.4';
+export const APP_VERSION = '10.5';
 export const kcalFloor = () => core.kcalFloor(S.settings.sex);
 export const kcalBand = target => core.kcalBand(target, S.settings.sex);
 export const kcalState = (avg, target) => core.kcalState(avg, target, S.settings.sex);
@@ -97,8 +98,10 @@ export const protAuto = () => core.protAuto(S.settings.sex);
 export const protTarget = () => core.protTarget(S.settings.sex, S.settings.protFloor);
 export const protOk = () => core.protOk(S.settings.sex, S.settings.protFloor);
 export const load = P.loadDays;
-export async function persist(){ const ok=await P.saveDays(); if(!ok) flash(t('msg.savefail'),true); return ok; }
-export const loadSettings = P.loadSettings, persistSettings = P.saveSettings;
+export async function persist(){ syncEstimates(); const ok=await P.saveDays(); if(!ok) flash(t('msg.savefail'),true); return ok; }
+export const loadSettings = P.loadSettings;
+// The window, sex, age and activity all feed the estimates, so a settings change brings the ≈ days along.
+export async function persistSettings(){ const moved=syncEstimates(); await P.saveSettings(); if(moved) await persist(); }
 export const loadCatalogue = P.loadCatalogue, persistCatalogue = P.saveCatalogue;
 export const prettyKey = k => P.prettyKey(k, t('ex.movement'));
 export const recoverMovements = () => P.recoverMovements(t('ex.movement'), t('msg.recoverednote'));

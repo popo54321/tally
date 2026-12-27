@@ -1,7 +1,8 @@
 // History page.
 import { HIST_PAGE, V } from '../ui/view';
 import { S } from '../state/app';
-import { fmtDM } from '../core/dates';
+import { fmtDM, localDate } from '../core/dates';
+import { isLogged } from '../core/trend';
 import { stretchByKey } from '../state/persist';
 import { t, tn } from '../i18n/index';
 import { $, esc, flash } from './dom';
@@ -25,8 +26,9 @@ export function drawHistory(){
     if(reps) bits.push(reps+'\u00d7');
     return '<span class="chk">'+n+'</span>'+(bits.length?' <span class="dash">'+bits.join(' ')+'</span>':'');
   };
+  const today=localDate();   // a past day holding only estimates has no ✕: it would fill itself again
   const rows=S.entries.slice(-V.histShown).reverse();
-  // numbers filled in from an estimate show in grey, marked ≈
+  // numbers filled in from an estimate show in their own colour, marked ≈
   const est=new Map(S.entries.filter(e=>e.est).map(e=>[e.date,e]));
   const estCell=(e,f,fmt)=>{ const x=est.get(e.date); return (x && x.est[f] && x[f]!=null) ? `<span class="est" title="${esc(t('hist.est'))}">≈${fmt(x[f])}</span>` : null; };
   body.innerHTML=rows.map(e=>{
@@ -39,7 +41,7 @@ export function drawHistory(){
     <td>${estCell(e,'kcal',v=>v)||(e.kcal!=null?e.kcal:e.fast?esc(t('hist.fast')):'·')}</td>
     <td>${estCell(e,'prot',v=>v)||(e.prot!=null?e.prot:'·')}</td>
     <td>${mobCell(e)}</td>
-    <td><button class="del" data-d="${e.date}" title="${esc(t('hist.del'))}" aria-label="${esc(t('hist.del'))}">✕</button></td></tr>`;
+    <td>${e.date<today && !isLogged(e) ? '' : `<button class="del" data-d="${e.date}" title="${esc(t('hist.del'))}" aria-label="${esc(t('hist.del'))}">✕</button>`}</td></tr>`;
   }).join('');
   const left=S.entries.length-rows.length;
   more.style.display=left ? '' : 'none';

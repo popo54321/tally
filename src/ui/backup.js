@@ -1,4 +1,5 @@
 // Backup reminder.
+import { isLogged } from '../core/trend';
 import * as P from '../state/persist';
 import { S } from '../state/app';
 import { V } from '../ui/view';
@@ -14,7 +15,7 @@ export function backupDue(){
   if(!S.entries.length) return false;
   const age=backupAge();
   if(age==null) return dnum(localDate())-dnum(S.entries[0].date)>=7;
-  return age>=BACKUP_DAYS && S.entries.some(e=>e.date>S.lastBackup);
+  return age>=BACKUP_DAYS && S.entries.some(e=>e.date>S.lastBackup && isLogged(e));
 }
 export function drawBackup(){
   const age=backupAge(), line=$("bakLine");

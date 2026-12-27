@@ -1,4 +1,5 @@
 // Every chart: weight, body size, strength, mobility and cardio trends, with tap and press-and-drag day picking.
+import { weighedOf } from '../core/trend';
 import { BW_FALLBACK, exVolume, sessionMetric } from '../core/strength';
 import { MEAS } from '../data/measurements';
 import { S } from '../state/app';
@@ -184,7 +185,7 @@ export const entryOn = d => S.entries.find(e=>e.date===d);
 export function prevWith(d, get){ for(let i=S.entries.length-1;i>=0;i--){ const e=S.entries[i]; if(e.date<d && get(e)!=null) return e; } return null; }
 CHART_DETAIL.wChart = d => {
   const e=entryOn(d); if(!e) return '';
-  const tr=CHART.wChart.trend && CHART.wChart.trend.get(d), pv=prevWith(d, x=>x.weight);
+  const tr=CHART.wChart.trend && CHART.wChart.trend.get(d), pv=prevWith(d, weighedOf);
   let h=cdRow(t('chart.d.weight'), e.weight.toFixed(1)+' kg');
   if(tr!=null) h+=cdRow(t('chart.d.trend'), tr.toFixed(1)+' kg');
   if(pv) h+=cdRow(tf('chart.d.since',{date:fmtDM(pv.date)}), fmtSigned(e.weight-pv.weight,' kg',1));

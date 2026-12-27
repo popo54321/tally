@@ -7,7 +7,7 @@ import { localDate } from '../core/dates';
 import { recordsOf } from '../core/strength';
 import { t, tf, tn } from '../i18n/index';
 import { weekStart, weekState } from '../core/volume';
-import { weekTrendChange } from '../core/trend';
+import { isLogged, weekTrendChange, weighedOf } from '../core/trend';
 import { $, esc } from './dom';
 import { DAYS, calRecommend, liftsOf, protOk, protTarget, recordsBeaten, sessionEx, sessionTarget, trained, weekVolume } from './shared';
 
@@ -23,7 +23,7 @@ export function drawReview(){
     const before=all.filter(s=>s.date<start), inWk=all.filter(s=>s.date>=start);
     if(before.length && inWk.length && recordsBeaten(ex, recordsOf(ex,before), recordsOf(ex,inWk)).length) recs.push(ex.short||ex.name);
   });
-  const wp=S.entries.filter(e=>e.weight!=null), dW=weekTrendChange(wp,start), wIn=wp.some(e=>e.date>=start);
+  const wp=S.entries.filter(e=>weighedOf(e)!=null), dW=weekTrendChange(wp,start), wIn=wp.some(e=>e.date>=start);
   const wkE=S.entries.filter(e=>e.date>=start && e.date<=today), isEst=(e,f)=>!!(e.est && e.est[f]);   // days filled in from an estimate count in the averages
   const kd=wkE.filter(e=>kcalOf(e)!=null), pd=wkE.filter(e=>protOf(e)!=null), kEst=kd.filter(e=>isEst(e,'kcal')).length, pEst=pd.filter(e=>isEst(e,'prot')).length;
   const kAvg=kd.length ? Math.round(kd.reduce((a,e)=>a+kcalOf(e),0)/kd.length) : null;
@@ -42,7 +42,7 @@ export function drawReview(){
     + cell(t('rev.muscles'), tagged ? String(cnt.ok) : '—', tagged ? tf('rev.mussub',{track:cnt.track, under:cnt.low+cnt.sofar, over:cnt.high, muted:cnt.muted}) : t('rev.nomus'));
   const gap=tagged ? MUSCLES.find(m=>w.proj[m.key]===0 && mute.indexOf(m.key)<0) : null;
   let one;
-  if(!wk.length) one=t('rev.one.empty');
+  if(!wk.some(isLogged)) one=t('rev.one.empty');
   else if(plannedSoFar && done.length<plannedSoFar) one=tf('rev.one.sessions',{n:done.length, planned:plannedSoFar});
   else if(pd.length>=3 && pAvg<pok) one=tf('rev.one.protein',{avg:pAvg, ok:pok});
   else if(rec!=null && !S.settings.kcalOwn && Math.abs(rec-tgt)>=100) one=tf('rev.one.target',{rec:rec.toLocaleString(), target:tgt.toLocaleString()});

@@ -1,19 +1,19 @@
 // Missed days: estimates for days with nothing logged (a busy event, a fortnight of travel), put in one box at
-// a time from the day page's estimate buttons. A number saved from an estimate stays marked as one, so it shows
+// a time from the day page's estimate buttons, or by themselves once the day has passed. A number saved from an estimate stays marked as one, so it shows
 // as an estimate and is never read as a real log.
 import { dnum } from './dates';
 import { KCAL_PER_KG, kcalOf, protOf, type Sex } from './nutrition';
 import { calRecommend, robustLine, MIN_SCATTER } from './trend';
 import type { Day } from './types';
 
-/** Days before the stretch used for the starting weight and the usual intake. */
+/** Days before the stretch used for the starting weight. The usual intake reads the chosen window (calPeriod) either side. */
 export const FILL_BEFORE = 21;
-/** Days after the stretch used for the weight it ended at. Once they have passed, the estimate is settled. */
+/** Days after the stretch used for the weight it ended at. */
 export const FILL_AFTER = 14;
 /** Longest stretch that is filled; a longer one is a break from logging, not a gap. */
 export const FILL_MAX_DAYS = 60;
-/** Shortest gap whose saved estimates follow later weigh-ins; in a shorter one, water hides what the scales could add. */
-export const FILL_FOLLOW_MIN = 7;
+/** Shortest gap that may read its end weight from weigh-ins inside it, when nothing has been weighed since. */
+export const FILL_LONG = 7;
 /** How far a stretch's average intake is assumed to stray from your usual intake before weight says otherwise (kcal a day). */
 export const FILL_PRIOR_SD = 600;
 /** The first weigh-ins after a big day still carry its water and salt: they are left out once later ones exist. */
@@ -36,29 +36,29 @@ export interface FillResult {
   weightShare: number;
   /** Weight at the start and the end of the stretch (kg), as the weigh-ins around it put it. */
   startKg: number | null; endKg: number | null;
-  /** Days after the stretch that have passed (up to FILL_AFTER), and whether the estimate is settled. */
+  /** Days after the stretch that have passed (up to the window), and whether the whole window after it has. */
   after: number; settled: boolean;
   /** The estimate for each day of the stretch, for the fields that day has no real log of. */
   perDay: Record<string, { kcal?: number; prot?: number; weight?: number }>;
 }
 
 /**
- * The estimate for one stretch. The usual intake comes from the food logged in the three weeks before it and
- * the two weeks after. The weigh-ins add what the stretch itself must have averaged: the change in weight
+ * The estimate for one stretch. The usual intake comes from the food logged in the chosen window (14, 28 or 91
+ * days) before it and after it. The weigh-ins add what the stretch itself must have averaged: the change in weight
  * across it, beyond your usual drift, is energy (7,700 kcal a kg) on top of your maintenance. The two are
  * combined by how sure each is, so a long trip with steady weigh-ins is read mostly from the scales, and a
  * single big day (where a day of water and salt can hide everything) leans on your usual intake.
  */
 export function fillEstimate(days: Day[], fill: { from: string; to: string }, today: string,
   o: { calPeriod: number; sex: Sex; calRate: number; age?: number | null; ageSet?: string | null; activity?: string }): FillResult {
-  const a = dnum(fill.from), b = dnum(fill.to), now = dnum(today), n = b - a + 1;
+  const a = dnum(fill.from), b = dnum(fill.to), now = dnum(today), n = b - a + 1, win = Math.max(FILL_AFTER, o.calPeriod);
   const res: FillResult = { from: fill.from, to: fill.to, days: n, kcal: null, prot: null, usual: null, fromWeight: null, weightShare: 0,
-    startKg: null, endKg: null, after: Math.max(0, Math.min(FILL_AFTER, now - b)), settled: now - b >= FILL_AFTER, perDay: {} };
+    startKg: null, endKg: null, after: Math.max(0, Math.min(win, now - b)), settled: now - b >= win, perDay: {} };
   const at = (e: Day) => dnum(e.date);
   const pre = days.filter(e => at(e) >= a - FILL_BEFORE && at(e) < a);
   const post = days.filter(e => at(e) > b && at(e) <= Math.min(b + FILL_AFTER, now));
   const inGap = days.filter(e => at(e) >= a && at(e) <= b);
-  const around = pre.concat(post);
+  const around = days.filter(e => at(e) >= a - win && at(e) <= Math.min(b + win, now) && (at(e) < a || at(e) > b));
 
   // usual intake and protein share, from real logs only
   const kAround = around.map(kcalOf).filter((k): k is number => k != null);
@@ -78,7 +78,7 @@ export function fillEstimate(days: Day[], fill: { from: string; to: string }, to
   const later = wPost.filter(p => p.t > b + FILL_WATER_DAYS);
   if (later.length >= 3) wPost = later;
   // nothing weighed since a long stretch that runs up to now: its own last three days say where it ended
-  if (!wPost.length && n >= FILL_FOLLOW_MIN) wPost = inGap.filter(e => e.weight != null && at(e) > b - 3).map(e => ({ t: at(e), w: e.weight as number }));
+  if (!wPost.length && n >= FILL_LONG) wPost = inGap.filter(e => e.weight != null && at(e) > b - 3).map(e => ({ t: at(e), w: e.weight as number }));
   if (wPost.length) res.endKg = median(wPost.map(p => p.w - slope * (p.t - (b + 1))));
 
   // maintenance as it stood before the stretch (the app's own estimate), or the usual intake when there is none
@@ -154,11 +154,11 @@ export interface DayEstimate { kcal: number | null; prot: number | null; weight:
  * The day's own numbers are left out, so it can be estimated again after a change.
  */
 export function estimateDay(days: Day[], date: string, today: string,
-  o: Parameters<typeof fillEstimate>[3]): DayEstimate {
+  o: Parameters<typeof fillEstimate>[3], wantFood = true): DayEstimate {
   const res: DayEstimate = { kcal: null, prot: null, weight: null };
-  const t0 = dnum(date), now = Math.max(dnum(today), t0 + 1);
+  const t0 = dnum(date), now = Math.max(dnum(today), t0 + 1), win = Math.max(FILL_AFTER, o.calPeriod);
   const base = (days || []).filter(e => e.date !== date).map(realOnly);
-  const food = new Set(base.filter(e => kcalOf(e) != null).map(e => dnum(e.date)));
+  const food = new Set(wantFood ? base.filter(e => kcalOf(e) != null).map(e => dnum(e.date)) : []);
   if (food.size) {
     const first = Math.min(...food);
     // the run of days with no food logged that this day sits in, up to yesterday
@@ -169,7 +169,7 @@ export function estimateDay(days: Day[], date: string, today: string,
     if (r.usual != null) res.kcal = r.kcal;
     // protein: your usual daily amount on the days logged around the run (a big eating day is mostly extra
     // carbs and fat, so protein is not scaled up with the energy)
-    const pNear = base.filter(e => { const t = dnum(e.date); return t >= a - FILL_BEFORE && t <= Math.min(b + FILL_AFTER, now - 1) && e.prot != null && (e.prot as number) > 0; });
+    const pNear = base.filter(e => { const t = dnum(e.date); return t >= a - win && t <= Math.min(b + win, now - 1) && e.prot != null && (e.prot as number) > 0; });
     if (pNear.length) res.prot = Math.round(mean(pNear.map(e => e.prot as number)));
   }
   const w = base.filter(e => e.weight != null && Math.abs(dnum(e.date) - t0) <= FILL_MAX_DAYS).map(e => ({ t: dnum(e.date), w: e.weight as number }));
@@ -179,57 +179,92 @@ export function estimateDay(days: Day[], date: string, today: string,
   return res;
 }
 
-/** A run of past days with no food really logged. todo: the days still without a calorie number, not even an estimate. */
-export interface Gap { from: string; to: string; days: number; todo: string[] }
-
-/** The gap this day sits in, or null: today, a day with food logged, a day before the first log, or a break of over FILL_MAX_DAYS. */
-export function gapOf(days: Day[], date: string, today: string): Gap | null {
-  const t0 = dnum(date), now = dnum(today);
-  if (t0 >= now) return null;
-  const food = new Set(days.map(realOnly).filter(e => kcalOf(e) != null).map(e => dnum(e.date)));
-  if (!food.size || food.has(t0) || t0 < Math.min(...food)) return null;
-  let a = t0, b = t0;
-  while (!food.has(a - 1) && b - a < FILL_MAX_DAYS) a--;
-  while (b + 1 < now && !food.has(b + 1) && b - a < FILL_MAX_DAYS) b++;
-  if (b - a + 1 > FILL_MAX_DAYS) return null;
-  const has = new Set(days.filter(e => (e.est || {}).kcal).map(e => e.date)), todo: string[] = [];
-  for (let t = a; t <= b; t++) if (!has.has(dateOf(t))) todo.push(dateOf(t));
-  return { from: dateOf(a), to: dateOf(b), days: b - a + 1, todo };
+/** The days close enough to a date to matter for its weight: a quick cut by position, since a day has one entry at most. */
+function nearby(days: Day[]): (date: string) => Day[] {
+  return date => {
+    let lo = 0, hi = days.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (days[m].date < date) lo = m + 1; else hi = m; }
+    return days.slice(Math.max(0, lo - FILL_MAX_DAYS - 1), lo + FILL_MAX_DAYS + 2);
+  };
 }
 
 /** New estimates for one day. */
 export interface EstPatch { date: string; kcal?: number; prot?: number; weight?: number }
 
 /**
- * Every day of the gap at once: calories and protein wherever that day has no real number. Weight is left alone:
- * the maintenance estimate would read drawn weights as weigh-ins.
+ * Every past day with nothing logged gets its estimates by itself: calories, protein and weight, each only where
+ * that day has no number at all. It starts at the first day food was logged and leaves breaks of over
+ * FILL_MAX_DAYS, fasting days and today alone. A typed 0 is a number: oddDay asks about it.
  */
-export function fillGap(days: Day[], date: string, today: string, o: Parameters<typeof fillEstimate>[3]): EstPatch[] {
-  const g = gapOf(days, date, today), out: EstPatch[] = [];
-  if (!g) return out;
-  for (let t = dnum(g.from); t <= dnum(g.to); t++) {
-    const d = dateOf(t), e = days.find(x => x.date === d), real = e ? realOnly(e) : null, r = estimateDay(days, d, today, o), p: EstPatch = { date: d };
-    if (r.kcal != null) p.kcal = r.kcal;
-    if (r.prot != null && (!real || real.prot == null)) p.prot = r.prot;
-    if (p.kcal != null || p.prot != null) out.push(p);
+export function missedFills(days: Day[], today: string, o: Parameters<typeof fillEstimate>[3]): EstPatch[] {
+  const out: EstPatch[] = [], base = days.map(realOnly), now = dnum(today);
+  const food = base.filter(e => kcalOf(e) != null).map(e => dnum(e.date));
+  if (!food.length) return out;
+  const has = new Set(food), by = new Map(days.map(e => [e.date, e])), anyProt = base.some(e => e.prot != null);
+  const near = nearby(base);
+  for (let t = food[0]; t < now; t++) {
+    if (!has.has(t)) {
+      let b = t; while (b + 1 < now && !has.has(b + 1)) b++;
+      if (b - t + 1 > FILL_MAX_DAYS) { t = b; continue; }
+      for (; t < b; t++) one(t);
+    }
+    one(t);
   }
   return out;
+  function one(t: number): void {
+    const d = dateOf(t), e = by.get(d), k = !e || (e.kcal == null && !e.fast), p = anyProt && (!e || (e.prot == null && !e.fast)), w = !e || e.weight == null;
+    if (!k && !p && !w) return;
+    const r = estimateDay(k || p ? base : near(d), d, today, o, k || p), x: EstPatch = { date: d };
+    if (k && r.kcal != null) x.kcal = r.kcal;
+    if (p && r.prot != null) x.prot = r.prot;
+    if (w && r.weight != null) x.weight = r.weight;
+    if (Object.keys(x).length > 1) out.push(x);
+  }
 }
 
-/** Until when a gap's saved estimates follow new weigh-ins, or null when they stay as they are. */
-export function followsUntil(g: Gap | null, today: string): string | null {
-  return g && g.days >= FILL_FOLLOW_MIN && dnum(today) - dnum(g.to) <= FILL_AFTER ? dateOf(dnum(g.to) + FILL_AFTER) : null;
-}
-
-/** Saved estimates in recent long gaps that come out differently now. Only numbers marked as estimates are touched. */
+/**
+ * Every saved estimate, however old, that comes out differently now: the same answer as tapping ≈ on that day
+ * again. Only numbers marked as estimates are listed, and one that can no longer be worked out is left alone.
+ */
 export function refreshFills(days: Day[], today: string, o: Parameters<typeof fillEstimate>[3]): EstPatch[] {
-  const out: EstPatch[] = [], now = dnum(today);
+  const out: EstPatch[] = [], base = days.map(realOnly), near = nearby(base);
   days.forEach(e => {
     const m = e.est || {};
-    if (!m.kcal && !m.prot || now - dnum(e.date) > FILL_MAX_DAYS + FILL_AFTER || !followsUntil(gapOf(days, e.date, today), today)) return;
-    const r = estimateDay(days, e.date, today, o), p: EstPatch = { date: e.date };
+    if (!m.kcal && !m.prot && !m.weight) return;
+    const food = !!(m.kcal || m.prot), r = estimateDay(food ? base : near(e.date), e.date, today, o, food), p: EstPatch = { date: e.date };
     (['kcal', 'prot', 'weight'] as const).forEach(f => { if (m[f] && r[f] != null && r[f] !== e[f]) p[f] = r[f] as number; });
     if (Object.keys(p).length > 1) out.push(p);
   });
+  return out;
+}
+
+/** What looks wrong about a day's typed numbers, with what is usual for you around it. */
+export interface Odd { field: 'kcal' | 'prot' | 'weight'; value: number; usual: number | null }
+
+/**
+ * Typed numbers that look like a slip or a half-logged day: calories under 500 or a third of your usual, or over
+ * three times it; protein under a quarter or over four times; a weight more than 6% off your weigh-ins of the
+ * month around it. Estimates, fasting days and days you have said are right are never odd.
+ */
+export function oddDay(days: Day[], date: string, o: { calPeriod: number }): Odd[] {
+  const e = days.find(x => x.date === date), out: Odd[] = [];
+  if (!e || e.ok) return out;
+  const m = e.est || {}, t0 = dnum(date);
+  const near = (n: number, get: (x: Day) => number | null | undefined): number | null => {
+    const v = days.filter(x => x.date !== date && Math.abs(dnum(x.date) - t0) <= n).map(realOnly).map(get).filter((x): x is number => x != null && x > 0);
+    return v.length >= 3 ? median(v) : null;
+  };
+  if (!e.fast && e.kcal != null && !m.kcal) {
+    const u = near(o.calPeriod, x => x.kcal);
+    if (e.kcal < Math.max(500, (u || 0) / 3) || e.kcal > (u != null ? u * 3 : 10000)) out.push({ field: 'kcal', value: e.kcal, usual: u });
+  }
+  if (!e.fast && e.prot != null && !m.prot) {
+    const u = near(o.calPeriod, x => x.prot);
+    if (u != null && (e.prot < u / 4 || e.prot > u * 4)) out.push({ field: 'prot', value: e.prot, usual: u });
+  }
+  if (e.weight != null && !m.weight) {
+    const u = near(30, x => x.weight);
+    if (u != null && Math.abs(e.weight - u) > u * 0.06) out.push({ field: 'weight', value: e.weight, usual: u });
+  }
   return out;
 }

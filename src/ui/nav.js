@@ -1,4 +1,6 @@
 // Pages and the week strip at the top: switching pages and redrawing only what is stale.
+import { weighedOf } from '../core/trend';
+import { drawGap } from './estimates';
 import { S } from '../state/app';
 import { V } from '../ui/view';
 import { exByKey } from '../state/persist';
@@ -39,7 +41,7 @@ export function shiftDay(n){
   $("fDate").value=ds; fillForm(ds); render();
 }
 export const PAGE_DRAW = {
-  body:     () => { drawBodyStats(); drawWeight(S.entries.filter(e=>e.weight!=null)); drawBody(); drawCalibration(); refreshManualTarget(); drawProtein(); drawBMR(); },
+  body:     () => { drawBodyStats(); drawWeight(S.entries.filter(e=>weighedOf(e)!=null)); drawBody(); drawCalibration(); refreshManualTarget(); drawProtein(); drawBMR(); },
   workout:  () => { drawRoutines(); drawPlates(); drawStrength(); drawSxTrend(); drawCdTrend(); drawProg(); drawColl(); },
   guide:    () => drawGuide(),
   gym:      () => drawGym(),
@@ -52,7 +54,7 @@ export function stale(k){ stalePages.add(k); if(k===V.curPage) drawPage(k); }
 export function render(){
   drawSched(); drawBackup(); drawInstall(); drawUpdate(); syncChartSegs(); foldApplyAll();
   PAGES.forEach(p=>stalePages.add(p));
-  drawPage(V.curPage);
+  drawPage(V.curPage); drawGap();
 }
 export function drawSched(){
   const sel=$("fDay");

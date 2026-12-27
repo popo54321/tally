@@ -17,7 +17,7 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 As of 27 December 2026:
 
-- **Version:** 10.4, released 27 December (PR #6) on the website and for Android. There are 44 releases, from v5.6 to v10.4.
+- **Version:** 10.5, released 27 December on the website and for Android. There are 45 releases, from v5.6 to v10.5.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,33 @@ As of 27 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-27: Missed days fill themselves, stay up to date, and odd days are asked about (10.5)
+
+- **Asked for (Po):**
+  - Days filled with ≈ before the update did not move, but deleting the number and adding it again gave a new one. "Make sure that it automatically updating every day and it go backward, and don't go back just 14 days", moving with the number in the window.
+  - Estimates in a colour that pops, able to be any colour, instead of slanted.
+  - A day that passes with nothing logged turns into an estimate by itself: weight, protein and calories.
+  - A pop-up the next day when a day's numbers look wrong (10, 20 or 200 kcal and not marked as fasting), with a button to turn it into an estimate.
+- **Cause of the first:** 10.4 only updated gaps of 7 days or more, for 14 days after the gap, and only at Save entry.
+- **Added:**
+  - Past days fill themselves, each number only where the day has none. Today, fasting days, days before the first food log and breaks of over 60 days are left alone.
+  - The "Check yesterday" pop-up (`src/ui/oddday.ts`): use an estimate, go and check, I was fasting, or it's right. It looks at the last 7 days, one at a time. ✕ asks again next time.
+  - A theme colour, Estimated numbers, with its own shade in every preset. It is darkened or lightened just enough to stay readable.
+- **Changed:**
+  - Every ≈ number, however old, is worked out again when Tally opens, on coming back to it, and at each change to a day or setting. It equals what deleting it and tapping ≈ would give.
+  - The Window (14, 28 or 91 days) decides how many days either side are read for the usual calories and protein. It was fixed at 21 before and 14 after.
+  - Estimated weights no longer count as weigh-ins in the maintenance estimate, weight chart, changes and weekly review, and filled days do not count as logged. Without this, filling weight in every day would have made the maintenance estimate look surer than it is.
+  - + on an estimated box starts from your first real meal instead of adding to the estimate.
+- **Removed:** the 10.4 limits; the "Fill all" button and its Undo, since days fill themselves; ✕ in History on a past day that holds only estimates, since it would fill itself again.
+- **Kept:** typed numbers never change by themselves, not even a typed 0; the ≈ buttons; the weight a gap ended at is still read from the 14 days after it.
+- **Decisions:**
+  - Po reversed the 10.2 rule that nothing fills in by itself, and dropped the 10.4 limits.
+  - "The window" was read as the Window setting on the Adaptive Calorie Target card.
+  - "Looks wrong" means: calories under 500 or a third of the usual, or over three times it; protein under a quarter or over four times; weight more than 6% from the weigh-ins around it. A light or heavy day should not set it off.
+  - The pop-up shows inside Tally when it is opened, not as a phone notification.
+  - An old day is always checked, but moves only when something it reads changes.
+- **Checked:** every automatic check, and all of the above in a real browser at phone and computer size. In 300 simulated people with the 28-day window, estimates miss by the same as 10.4 (two weeks away: 182 kcal a day on average; 149 with 91 days, 229 with 14). **Not checked:** a real phone.
 
 ### 2026-12-27: 10.4 published
 

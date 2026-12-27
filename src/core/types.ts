@@ -18,5 +18,6 @@ export interface Day {
   mobSets?: Record<string, number> | null;       // stretch key -> sets done, when more than 1
   cardio?: Record<string, number> | null;        // cardio key -> minutes
   cardioSets?: Record<string, number> | null;
+  ok?: boolean;                       // an unusual number the user looked at and kept
   est?: { kcal?: boolean; prot?: boolean; weight?: boolean } | null;   // numbers put in from an estimate, not logged
 }

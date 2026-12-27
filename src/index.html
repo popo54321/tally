@@ -80,7 +80,7 @@
           <div class="calcfield"><input type="text" inputmode="numeric" autocomplete="off" id="fProt" placeholder="g"><button type="button" class="addbtn estbtn" id="fProtEst" data-i18n-title="est.tip" title="Forgot to log? Estimate this day from your logs around it" hidden>≈</button><button type="button" class="addbtn" id="fProtAdd" data-i18n-title="f.addtip" title="Add the next meal to the total">+</button></div>
           <div class="calcsum" id="fProtSum"></div><div class="calcleft" id="fProtLeft"></div></div>
       </div>
-      <div class="gapfill" id="gapFill" hidden><button type="button" class="ghostbtn" id="gapBtn" hidden></button><span class="sxnote" id="gapNote" role="status"></span><button type="button" class="ghostbtn" id="gapUndo" data-i18n="copy.undo" hidden>Undo</button></div>
+      <div class="sxnote gapnote" id="gapNote" role="status" hidden></div>
       <button type="button" class="ghostbtn fastbtn" id="fastBtn" aria-pressed="false">Mark as fasting day</button>
       <div class="sxnote fastnote" data-i18n="f.fast.note">On a fasting day, log what you eat as normal (OMAD, a small meal, anything) and it counts as logged. Only if you eat nothing at all does the day count as 0.</div>
       <div class="mobhint" id="mobHint"></div>
@@ -609,6 +609,21 @@
     <div class="sh-foot">
       <button type="button" id="abNever" data-i18n="about.never">Don’t show again</button>
       <button type="button" class="prim" id="abOk" data-i18n="about.ok">Got it</button>
+    </div>
+  </div>
+</div>
+<div class="shwrap" id="oddWrap">
+  <div class="sh" role="dialog" aria-modal="true" aria-labelledby="oddTitle" tabindex="-1">
+    <div class="sh-head">
+      <div class="sh-title" id="oddTitle"></div>
+      <button type="button" class="sh-x" id="oddX" data-i18n-title="btn.close" title="Close">✕</button>
+    </div>
+    <div class="abtext" id="oddText"></div>
+    <div class="sh-foot oddfoot">
+      <button type="button" class="prim" id="oddEst" data-i18n="odd.est">Can’t remember: use an estimate</button>
+      <button type="button" id="oddOpen" data-i18n="odd.open">Go and check</button>
+      <button type="button" id="oddFast" data-i18n="odd.fast">I was fasting</button>
+      <button type="button" id="oddOk" data-i18n="odd.ok">It’s right</button>
     </div>
   </div>
 </div>

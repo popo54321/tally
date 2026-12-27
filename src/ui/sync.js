@@ -1,4 +1,5 @@
 // Settings > Sync: backup file, export, import, undo, Copy for your AI, version line.
+import { isLogged, weighedOf } from '../core/trend';
 import { MEAS } from '../data/measurements';
 import { S } from '../state/app';
 import { STORE } from '../store/kv';
@@ -83,11 +84,12 @@ export function weeklySlope(list){
 }
 export function buildAiReport(){
   const gen=localDate();
-  const weighed=S.entries.filter(e=>e.weight!=null);
-  const first=S.entries.length?S.entries[0].date:'n/a', last=S.entries.length?S.entries[S.entries.length-1].date:'n/a';
+  const weighed=S.entries.filter(e=>weighedOf(e)!=null), real=S.entries.filter(isLogged);
+  const first=real.length?real[0].date:'n/a', last=real.length?real[real.length-1].date:'n/a';
   const L=[];
   L.push('=== TRAINING REPORT FOR ANALYSIS ===');
-  L.push('Generated: '+gen+'  |  Data span: '+first+' \u2192 '+last+'  |  '+S.entries.length+' entries');
+  L.push('Generated: '+gen+'  |  Data span: '+first+' \u2192 '+last+'  |  '+real.length+' entries');
+  if(S.entries.some(e=>e.est)) L.push('Numbers marked "est" in the raw data were not logged: Tally estimated them from the logs around that day. They count in the averages, never as weigh-ins or logged days.');
   L.push('Ask: read the plan and selected goal, then assess how the recent weeks track against them. The raw JSON at the end is complete - use it for anything the summary omits.');
   L.push('');
   L.push('--- CURRENT PLAN & SELECTED GOAL ---');
@@ -113,7 +115,7 @@ export function buildAiReport(){
   }).join(' \u00b7 ');
   L.push('Plan: '+planLine+'.');
   L.push('');
-  const d7=deltaOf(e=>e.weight,7), d30=deltaOf(e=>e.weight,30);
+  const d7=deltaOf(weighedOf,7), d30=deltaOf(weighedOf,30);
   const slopeAll=weeklySlope(weighed);
   const cal=calcCalibration(entriesInWindow());
   L.push('--- WEIGHT & ENERGY ---');
@@ -133,10 +135,10 @@ export function buildAiReport(){
   }
   L.push('');
   const wk=S.entries.filter(e=>within7(e.date));
-  const pAll=S.entries.filter(e=>e.prot!=null);
+  const pAll=S.entries.filter(e=>e.prot!=null && !(e.est||{}).prot);
   const protMean=pAll.length?Math.round(pAll.reduce((s,e)=>s+e.prot,0)/pAll.length):null;
   let lowP=null; pAll.forEach(e=>{ if(lowP==null||e.prot<lowP.prot) lowP=e; });
-  const wkP=wk.filter(e=>e.prot!=null), wkPhit=wkP.filter(e=>e.prot>=protOk()).length;
+  const wkP=wk.filter(e=>e.prot!=null && !(e.est||{}).prot), wkPhit=wkP.filter(e=>e.prot>=protOk()).length;
   const wkK=wk.filter(e=>kcalOf(e)!=null), wkKmean=wkK.length?Math.round(wkK.reduce((s,e)=>s+kcalOf(e),0)/wkK.length):null;
   L.push('--- PROTEIN & ADHERENCE ---');
   L.push('Protein at or above the fine level (\u2265'+protOk()+' g), last 7 days: '+wkPhit+' / '+wkP.length+' logged');
@@ -230,8 +232,8 @@ export async function loadImport(){
   const incoming=normEntries(list);
   const btn=$("loadBtn");
   if(!V.importArmed){
-    V.importArmed=true; if(btn) btn.textContent=tf('sync.tapreplace',{a:S.entries.length, b:incoming.length});
-    smsg(tf('sync.readn',{n:incoming.length, seen:list.length, have:S.entries.length}));
+    V.importArmed=true; if(btn) btn.textContent=tf('sync.tapreplace',{a:S.entries.filter(isLogged).length, b:incoming.length});
+    smsg(tf('sync.readn',{n:incoming.length, seen:list.length, have:S.entries.filter(isLogged).length}));
     V.importTimer=setTimeout(()=>{ resetImportBtn(); smsg(t('sync.timedout')); },8000);
     return;
   }
@@ -239,8 +241,8 @@ export async function loadImport(){
   await saveUndo();
   await applyImport(Array.isArray(data) ? {entries:list} : data);
   $("importBox").classList.remove('show'); $("loadBtn").classList.remove('show'); $("exportBox").classList.remove('show');
-  smsg(tn('sync.imported',S.entries.length));
-  flash(tn('sync.imported',S.entries.length));
+  smsg(tn('sync.imported',S.entries.filter(isLogged).length));
+  flash(tn('sync.imported',S.entries.filter(isLogged).length));
 }
 export async function applyImport(data){
   S.entries=normEntries(data.entries);
@@ -286,5 +288,5 @@ export async function undoImport(){
   try{ await STORE.set(UKEY,''); }catch(e){}
   await applyImport(snap.data);
   drawUndo();
-  smsg(tn('sync.undone',S.entries.length)); flash(tn('sync.undone',S.entries.length));
+  smsg(tn('sync.undone',S.entries.filter(isLogged).length)); flash(tn('sync.undone',S.entries.filter(isLogged).length));
 }

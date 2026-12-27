@@ -9,10 +9,11 @@ import { sxClose } from './mobility';
 import { cpClose } from './copyday';
 import { tourOpen, endTour } from './tour';
 import { clClose } from './changelog';
+import { oddClose } from './oddday';
 
 export function tallyBack(){
   if(tourOpen()){ endTour(); return true; }
-  const open=[['abWrap',abClose],['kpWrap',kpClose],['shWrap',shClose],['sxWrap',sxClose],['cdWrapSheet',cdClose],['dpWrap',dpClose],['cpWrap',cpClose],['clWrap',clClose]]
+  const open=[['abWrap',abClose],['kpWrap',kpClose],['shWrap',shClose],['sxWrap',sxClose],['cdWrapSheet',cdClose],['dpWrap',dpClose],['cpWrap',cpClose],['clWrap',clClose],['oddWrap',oddClose]]
     .find(([id])=>{ const el=$(id); return el && el.classList.contains('show'); });
   if(!open) return false;
   open[1](); return true;

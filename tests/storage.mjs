@@ -28,6 +28,10 @@ const dump = page => page.evaluate(async () => {
   days.sort((a, b) => a.date < b.date ? -1 : 1);
   return { raw: out, days };
 });
+// What was logged, without the estimates Tally fills in by itself (tests/gapfill.mjs covers those).
+const logged = days => days.map(({ est, ...e }) => { for (const f in est || {}) e[f] = null; return e; })
+  .filter(e => e.fast || e.weight != null || e.kcal != null || e.prot != null || e.mob || e.cardio || e.meas || Object.keys(e.lifts || {}).length);
+const sameLogged = (a, b) => JSON.stringify(logged(a)) === JSON.stringify(logged(b));
 const keysOf = (d, p) => Object.keys(d.raw).filter(k => k.startsWith(p)).sort();
 const SEEN = { 'tally:aboutSeen:v1': '1' };
 
@@ -41,8 +45,8 @@ try {
   ok(keysOf(d, 'tally:month:').join() === ['2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'].map(m => 'tally:month:' + m).join(), 'first start: one slot for each of the last 7 months (this month and the 6 before)');
   ok(keysOf(d, 'tally:half:').join() === 'tally:half:2025-H2,tally:half:2026-H1', 'first start: older days packed into half-year bundles 2025-H2 and 2026-H1');
   ok(d.raw['tally:half:2025-H2'].startsWith('gz1:'), 'bundles are compressed');
-  ok(JSON.stringify(d.days) === JSON.stringify(v1Days), `every one of the ${v1Days.length} days reads back exactly`);
-  ok(d.raw['tally:entries:v1'] === fx['tally:entries:v1'], 'the 8.1 copy is still there, unchanged');
+  ok(sameLogged(d.days, v1Days), `every one of the ${v1Days.length} days reads back exactly`);
+  ok(sameLogged(JSON.parse(d.raw['tally:entries:v1']), v1Days), 'the 8.1 copy is still there, with everything that was logged');
   ok(!!d.raw['tally:days-format'], 'format note written after the check passed');
   const sizeOld = fx['tally:entries:v1'].length, sizeNew = keysOf(d, 'tally:').filter(k => k.startsWith('tally:month:') || k.startsWith('tally:half:')).reduce((a, k) => a + d.raw[k].length, 0);
   console.log(`     storage for days: 8.1 ${(sizeOld / 1024).toFixed(0)} KB, new layout ${(sizeNew / 1024).toFixed(0)} KB`);
@@ -81,7 +85,7 @@ try {
   await p.goto(url + '/new/index.html'); await p.waitForTimeout(800);
   d = await dump(p);
   ok(keysOf(d, 'tally:month:').length === 0 && keysOf(d, 'tally:half:').join() === 'tally:half:2025-H2,tally:half:2026-H1,tally:half:2026-H2', 'eight months on: every month older than 6 months is in a half-year bundle');
-  ok(JSON.stringify(d.days) === after81['tally:entries:v1'], 'eight months on: nothing lost in packing');
+  ok(sameLogged(d.days, JSON.parse(after81['tally:entries:v1'])), 'eight months on: nothing lost in packing');
   await later.close();
 
   // 5. A crash part-way through packing (bundle written, month slots not yet removed) loses nothing
@@ -96,7 +100,7 @@ try {
   await p.reload(); await p.waitForTimeout(800);
   d = await dump(p);
   ok(Object.keys(half).some(k => k.startsWith('tally:month:')) && Object.keys(half).some(k => k === 'tally:half:2026-H2'), 'crash test: bundle written while month slots were left behind');
-  ok(JSON.stringify(d.days.filter((x, i, a) => !i || a[i - 1].date !== x.date)) === after81['tally:entries:v1'], 'crash test: after restarting, every day is intact');
+  ok(sameLogged(d.days.filter((x, i, a) => !i || a[i - 1].date !== x.date), JSON.parse(after81['tally:entries:v1'])), 'crash test: after restarting, every day is intact');
   ok(keysOf(d, 'tally:month:').length === 0, 'crash test: the leftover month slots are tidied up on the next start');
   await crash.close();
 
@@ -120,7 +124,7 @@ try {
   await plainCtx.close();
   o = await openApp(browser, url, 'new', { store: plain });
   d = await dump(o.page);
-  ok(JSON.stringify(d.days) === JSON.stringify(v1Days) && o.errors.length === 0, 'plain bundles read back exactly in a normal browser');
+  ok(sameLogged(d.days, v1Days) && o.errors.length === 0, 'plain bundles read back exactly in a normal browser');
   await o.ctx.close();
 
   // 8. Editing a day in a packed half-year rewrites just that bundle

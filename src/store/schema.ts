@@ -56,6 +56,7 @@ export function normEntry(e: Any): Day | null {
   o.kcal = e.kcal != null ? nn(e.kcal) : null;
   o.prot = e.prot != null ? nn(e.prot) : null;
   if (e.fast === true) o.fast = true;
+  if (e.ok === true) o.ok = true;
   if (e.est && typeof e.est === 'object') {
     const m: Record<string, boolean> = {};
     (['weight', 'kcal', 'prot'] as const).forEach(f => { if (e.est[f] === true && o[f] != null) m[f] = true; });
