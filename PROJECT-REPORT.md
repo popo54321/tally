@@ -17,7 +17,7 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 As of 27 December 2026:
 
-- **Version:** 10.4, released 27 December on the website and for Android. There are 44 releases, from v5.6 to v10.4.
+- **Version:** 10.4, released 27 December (PR #6) on the website and for Android. There are 44 releases, from v5.6 to v10.4.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -29,7 +29,11 @@ As of 27 December 2026:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
-### 2026-12-27: Fill a whole gap at once; its estimates follow later weigh-ins (10.4)
+### 2026-12-27: 10.4 published
+
+- **Changed:** the tests now compare with 10.4. Nothing in the app.
+
+### 2026-12-27: Fill a whole gap at once; its estimates follow later weigh-ins (10.4, PR #6)
 
 - **Asked for (Po):** could missed-day estimates be better, in the sums and in how they update themselves? Of four suggestions: "Just build option 1 and option 2."
 - **Added:**
