@@ -83,6 +83,18 @@ try {
     await done(o2);
   }
   {
+    // a month away with nothing logged, then home: first opened with nothing weighed, then weighed 1.5 kg up
+    const st = { ...store(), 'tally:entries:v1': JSON.stringify(Array.from({ length: 40 }, (_, i) => ({ date: day(-70 + i), day: 'mon', weight: 80 + (i % 3) / 10, kcal: 2200 + (i % 5) * 40, prot: 130, lifts: {} }))) };
+    const o = await open(st), p = o.page, a = await entries(p), away = Array.from({ length: 30 }, (_, i) => day(-30 + i));
+    const maint = () => p.evaluate(() => +document.querySelectorAll('#calibOut .cs-val')[1].firstChild.textContent), m0 = await maint();
+    ok(away.every(d => a[d] && a[d].kcal > 1800 && a[d].prot === 130 && a[d].weight > 79), 'a month away: all 30 days filled, ' + a[day(-15)].kcal + ' kcal');
+    await p.fill('#fWeight', '81.6'); await p.fill('#fKcal', '2300'); await p.fill('#fProt', '130'); await p.click('#saveBtn'); await p.waitForTimeout(400);
+    const b = await entries(p), m1 = await maint();
+    ok(away.every(d => b[d].kcal > a[d].kcal + 200) && b[day(-1)].weight > b[day(-29)].weight + 1, `1.5 kg up on the first weigh-in home: all 30 go up at once, to ${b[day(-15)].kcal} kcal, and the weight climbs across the trip`);
+    ok(m1 > 1800 && Math.abs(m1 - m0) < 150, `the maintenance estimate holds: ${m0} before, ${m1} after`);
+    await done(o);
+  }
+  {
     // the colour can be chosen, and stays readable
     const o = await open(store({ '-1': null }, { font: 'min', colors: { '--est': '#00aaff' }, scale: 1 })), p = o.page;
     await back(p, 1);

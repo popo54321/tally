@@ -1322,7 +1322,7 @@ export const EN: Record<string, string> = {
     'rev.nomus':             'tag movements with muscles to count this',
     'rev.noplan':            'no training days in your plan',
     'rev.norecs':            'none this week',
-    'rev.notrend':           'needs a weigh-in from before Sunday',
+    'rev.notrend':           'needs a weigh-in from the two weeks before Sunday',
     'rev.noweigh':           'no weigh-in this week',
     'rev.one.empty':         'Nothing logged this week yet.',
     'rev.one.lbl':           'The one thing',

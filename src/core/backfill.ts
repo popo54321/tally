@@ -244,7 +244,7 @@ export interface Odd { field: 'kcal' | 'prot' | 'weight'; value: number; usual: 
 /**
  * Typed numbers that look like a slip or a half-logged day: calories under 500 or a third of your usual, or over
  * three times it; protein under a quarter or over four times; a weight more than 6% off your weigh-ins of the
- * month around it. Estimates, fasting days and days you have said are right are never odd.
+ * month around it (more after a gap). Estimates, fasting days and days you have said are right are never odd.
  */
 export function oddDay(days: Day[], date: string, o: { calPeriod: number }): Odd[] {
   const e = days.find(x => x.date === date), out: Odd[] = [];
@@ -264,7 +264,9 @@ export function oddDay(days: Day[], date: string, o: { calPeriod: number }): Odd
   }
   if (e.weight != null && !m.weight) {
     const u = near(30, x => x.weight);
-    if (u != null && Math.abs(e.weight - u) > u * 0.06) out.push({ field: 'weight', value: e.weight, usual: u });
+    // after weeks without the scales a bigger change is ordinary: allow more the longer since the nearest weigh-in
+    const since = Math.min(...days.filter(x => x.date !== date && realOnly(x).weight != null).map(x => Math.abs(dnum(x.date) - t0)));
+    if (u != null && Math.abs(e.weight - u) > u * (0.06 + 0.002 * (since - 1))) out.push({ field: 'weight', value: e.weight, usual: u });
   }
   return out;
 }

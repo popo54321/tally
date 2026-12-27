@@ -201,5 +201,35 @@ function person({ pre = 35, gap = 14, post = 14, extra = 500, weighEvery = 1 }) 
   ok(bf.length === 1824 && n === 0 && ms < 4000, `five years of days: ${Math.round(ms)} ms`);
 }
 
+// 10. A trip of two weeks to six with nothing at all: no scales, no food. Home again, 1.2 kg of travel water on.
+{
+  const D = i => new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10), PRE = 60;
+  const put = (days, ps) => { const m = new Map(days.map(e => [e.date, e])); ps.forEach(({ date: d, ...v }) => m.set(d, { ...(m.get(d) || { date: d }), ...v, est: { ...((m.get(d) || {}).est || {}), ...Object.fromEntries(Object.keys(v).map(f => [f, true])) } })); return [...m.values()].sort((a, b) => a.date.localeCompare(b.date)); };
+  const med = a => Math.round(a.slice().sort((x, y) => x - y)[a.length >> 1]);
+  for (const gap of [14, 21, 30, 45]) for (const calPeriod of [14, 28, 91]) {
+    const S = { calPeriod, sex: 'male', calRate: 0 }, K = 15, est = [], usual = [], home = [0, 1, 3, 7, 14, 21], maint = home.map(() => []); let empty = 0, asked = 0;
+    for (let k = 0; k < K; k++) {
+      const tdee = 2000 + rnd() * 1000, us = tdee - 200 + rnd() * 200, days = []; let mass = 80, sum = 0;
+      for (let i = 0; i < PRE + gap + 22; i++) {
+        const away = i >= PRE && i < PRE + gap, kcal = Math.round(us + (away ? 600 : 0) + gauss() * 300);
+        if (away) sum += kcal; else days.push({ date: D(i), kcal, prot: 130, weight: Math.round((mass + (i >= PRE + gap ? 1.2 * Math.exp(-(i - PRE - gap) / 3) : 0) + gauss() * 0.35) * 10) / 10 });
+        mass += (kcal - tdee) / 7700;
+      }
+      home.forEach((n, j) => {
+        const today = D(PRE + gap + n), real = days.filter(e => e.date < today), fill = C.missedFills(real, today, S), full = put(real, fill);
+        if (fill.length !== gap || fill.some(f => f.kcal == null || f.prot == null || f.weight == null)) empty++;
+        if (n === 7) { est.push(Math.abs(fill[gap >> 1].kcal - sum / gap)); usual.push(Math.abs(us - sum / gap)); }
+        if (n) asked += C.oddDay(full, D(PRE + gap), S).filter(x => x.field === 'weight').length;
+        const r = C.calRecommend(full, S); maint[j].push(r.tdee == null ? 9999 : Math.abs(r.tdee - tdee));
+      });
+    }
+    const m = maint.map(med);
+    ok(empty === 0 && asked === 0 && med(est) < med(usual) * 0.5 && Math.max(...m) < { 14: 320, 28: 180, 91: 60 }[calPeriod],   // a 14-day window wobbles by up to about 200 at home too
+      `${gap} days away, window ${calPeriod}: every day filled, typical miss after a week home ${med(est)} kcal (usual intake alone ${med(usual)}); maintenance off by ${m.join('/')} on day ${home.join('/')} home`);
+  }
+  const wk = Array.from({ length: 10 }, (_, i) => ({ date: D(i), weight: 80 })).concat([{ date: D(40), weight: 82.5 }, { date: D(41), weight: 82 }]);
+  ok(C.deltaOf(wk.slice(0, 11), e => e.weight, 7) === null && C.deltaOf(wk, e => e.weight, 7).delta === -0.5 && C.weekTrendChange(wk, D(39)) === null, 'just back: no "7-day" or weekly change measured against before the trip');
+}
+
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);

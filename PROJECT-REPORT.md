@@ -35,8 +35,10 @@ Newest first. Every pull request or push adds an entry here, with what was asked
   - Days filled with ≈ before the update did not move, but deleting the number and adding it again gave a new one. "Make sure that it automatically updating every day and it go backward, and don't go back just 14 days", moving with the number in the window.
   - Estimates in a colour that pops, able to be any colour, instead of slanted.
   - A day that passes with nothing logged turns into an estimate by itself: weight, protein and calories.
+  - It has to hold for real trips: two weeks to a month or more with no scales, no food and nothing logged. "If any of the logic gonna fail this real life use case, you need to fix it too."
   - A pop-up the next day when a day's numbers look wrong (10, 20 or 200 kcal and not marked as fasting), with a button to turn it into an estimate.
 - **Cause of the first:** 10.4 only updated gaps of 7 days or more, for 14 days after the gap, and only at Save entry.
+- **Found by simulating trips of 14, 21, 30 and 45 days:** the filled days held up, but the maintenance estimate did not. After a trip as long as the window it went blank for a day, then ran 900 to 2,000 kcal off for a week, reading a few days of travel water as fat.
 - **Added:**
   - Past days fill themselves, each number only where the day has none. Today, fasting days, days before the first food log and breaks of over 60 days are left alone.
   - The "Check yesterday" pop-up (`src/ui/oddday.ts`): use an estimate, go and check, I was fasting, or it's right. It looks at the last 7 days, one at a time. ✕ asks again next time.
@@ -45,6 +47,8 @@ Newest first. Every pull request or push adds an entry here, with what was asked
   - Every ≈ number, however old, is worked out again when Tally opens, on coming back to it, and at each change to a day or setting. It equals what deleting it and tapping ≈ would give.
   - The Window (14, 28 or 91 days) decides how many days either side are read for the usual calories and protein. It was fixed at 21 before and 14 after.
   - Estimated weights no longer count as weigh-ins in the maintenance estimate, weight chart, changes and weekly review, and filled days do not count as logged. Without this, filling weight in every day would have made the maintenance estimate look surer than it is.
+  - Long gaps (7 to 60 days with no food and no weigh-in) no longer use up the window, so after a trip it still reaches the weeks before it. The weight trend is read separately on each side, leaving out the first five days home. With the 28-day window the typical miss is now about the same as before the trip, instead of 900 or more.
+  - "7-day", "30-day" and weekly weight changes show nothing, rather than a change measured against before the trip.
   - + on an estimated box starts from your first real meal instead of adding to the estimate.
 - **Removed:** the 10.4 limits; the "Fill all" button and its Undo, since days fill themselves; ✕ in History on a past day that holds only estimates, since it would fill itself again.
 - **Kept:** typed numbers never change by themselves, not even a typed 0; the ≈ buttons; the weight a gap ended at is still read from the 14 days after it.

@@ -7,6 +7,7 @@ export const CHANGELOG: Release[] = [
     'Missed days now fill themselves. Once a day has passed with nothing logged, Tally puts in an estimate for calories, protein and weight, each only where you left it empty. Today, fasting days and breaks of over 60 days are left alone. The ≈ buttons still work, and the “Fill all” button is gone because it is no longer needed.',
     'Every ≈ number in your history now stays up to date, however old and however short the gap: when you open Tally, and each time you save, delete or change something. In 10.4 many of them never moved.',
     'The Window you choose (14, 28 or 91 days) now also decides how many days either side of a missed day are read. Change it and the ≈ days follow.',
+    'Made for long trips: two weeks, a month or more with no scales and nothing logged. The days fill in, and move to match your weight once you weigh in at home. Your maintenance estimate now holds steady too. Before, it could go blank or jump by over 1,000 kcal in the first week back.',
     'If a day you logged looks wrong, say 20 kcal and not marked as fasting, Tally asks about it when you open it the next day. Correct it, turn it into an estimate, mark it as fasting, or keep it.',
     'Estimates now stand out in orange instead of slanted grey. Pick any colour in Settings → Appearance → Estimated numbers.',
     'Estimated weights no longer count as weigh-ins in your maintenance estimate, weight trend or weekly review. Numbers you typed yourself never change by themselves.',

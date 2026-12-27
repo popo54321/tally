@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-kdYibV1WiBpVZcUk/38APiLkWjbKVi7WBgyrf/3DMIQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-FJTc8ITlU8cZpoln0jp7a906XlPxfABhlIbMCb8leSc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3383,6 +3383,7 @@
     wp.forEach((e, i) => {
       if (e.date < start) iB = i;
     });
+    if (iB >= 0 && dnum(start) - dnum(wp[iB].date) > 14) return null;
     return iB >= 0 && iB < wp.length - 1 ? Math.round((trs[trs.length - 1] - trs[iB]) * 100) / 100 : null;
   }
   function lastNumOf(days, get3) {
@@ -3405,14 +3406,32 @@
         best = e;
       }
     });
+    if (dnum(best.date) < target2 - Math.max(5, n / 2)) return null;
     return { delta: get3(latest) - get3(best) };
   }
+  var LONG_GAP = 7;
+  var BREAK_DAYS = 60;
+  var SETTLE_DAYS = 5;
+  var hasFoodOrWeight = (e) => weighedOf(e) != null || kcalOf(e) != null && !(e.est || {}).kcal;
   function entriesInWindow(days, period) {
     if (!days.length) return [];
     let i = days.length - 1;
     while (i > 0 && !isLogged(days[i])) i--;
-    const anchor = dnum(days[i].date);
-    return days.filter((e) => dnum(e.date) >= anchor - (period - 1));
+    let end = dnum(days[i].date), prev = end, need = period;
+    for (; i >= 0; i--) {
+      if (!hasFoodOrWeight(days[i])) continue;
+      const t2 = dnum(days[i].date), missed = prev - t2 - 1;
+      if (missed >= LONG_GAP && missed <= BREAK_DAYS) {
+        const settled = end - (prev + SETTLE_DAYS) + 1;
+        if (settled >= need) break;
+        need -= Math.max(0, settled);
+        end = t2;
+      }
+      prev = t2;
+      if (end - t2 + 1 >= need + SETTLE_DAYS) break;
+    }
+    const from2 = end - need + 1;
+    return days.filter((e) => dnum(e.date) >= from2);
   }
   var median = (xs) => {
     const a = xs.slice().sort((x, y) => x - y), m = a.length >> 1;
@@ -3431,21 +3450,45 @@
   var LOG_ALLOWANCE = 40;
   var FORMULA_SPREAD = 0.1;
   function calcCalibration(win) {
-    const wd = win.filter((e) => weighedOf(e) != null).map((e) => ({ t: dnum(e.date), w: e.weight })).sort((a, b) => a.t - b.t);
-    const kdAll = win.filter((e) => kcalOf(e) != null).map((e) => kcalOf(e));
-    const kcalDays = win.filter((e) => kcalOf(e) != null && !(e.est || {}).kcal).length;
-    const out = { weighIns: wd.length, kcalDays, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
-    if (wd.length >= 2) {
-      const firstT = wd[0].t, lastT = wd[wd.length - 1].t;
-      out.spanDays = lastT - firstT + 1;
-      const n = wd.length, tbar = wd.reduce((s, p) => s + p.t, 0) / n;
-      const sxx = wd.reduce((s, p) => s + (p.t - tbar) ** 2, 0);
-      const line = robustLine(wd);
-      if (line) out.slope = line.slope;
-      const kdAlign = win.filter((e) => kcalOf(e) != null && dnum(e.date) >= firstT && dnum(e.date) <= lastT - 1).map((e) => kcalOf(e));
+    const at2 = (e) => dnum(e.date), all = win.slice().sort((a, b) => at2(a) - at2(b));
+    const kdAll = all.filter((e) => kcalOf(e) != null).map((e) => kcalOf(e));
+    const kcalDays = all.filter((e) => kcalOf(e) != null && !(e.est || {}).kcal).length;
+    const weighIns = all.filter((e) => weighedOf(e) != null).length;
+    const out = { weighIns, kcalDays, spanDays: 0, slope: null, meanK: null, tdee: null, sd: null };
+    const parts = [];
+    let last2 = null, start = 0;
+    all.filter(hasFoodOrWeight).forEach((e) => {
+      const t2 = at2(e);
+      if (last2 == null || t2 - last2 - 1 >= LONG_GAP) {
+        parts.push([]);
+        start = last2 == null ? -Infinity : t2;
+      }
+      last2 = t2;
+      if (weighedOf(e) != null && t2 >= start + (start > 0 ? SETTLE_DAYS : 0)) parts[parts.length - 1].push({ t: t2, w: e.weight });
+    });
+    let used = parts.filter((p) => p.length >= 2);
+    if (!used.length && weighIns >= 2) used = [all.filter((e) => weighedOf(e) != null).map((e) => ({ t: at2(e), w: e.weight }))];
+    if (used.length) {
+      const slopes = [];
+      used.forEach((p) => {
+        for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (p[j].t !== p[i].t) slopes.push((p[j].w - p[i].w) / (p[j].t - p[i].t));
+      });
+      out.spanDays = used.reduce((s, p) => s + p[p.length - 1].t - p[0].t + 1, 0);
+      const n = used.reduce((s, p) => s + p.length, 0);
+      const sxx = used.reduce((s, p) => {
+        const m = p.reduce((a, x) => a + x.t, 0) / p.length;
+        return s + p.reduce((a, x) => a + (x.t - m) ** 2, 0);
+      }, 0);
+      const slope = slopes.length ? median(slopes) : null;
+      out.slope = slope;
+      const kdAlign = all.filter((e) => kcalOf(e) != null && used.some((p) => at2(e) >= p[0].t && at2(e) <= p[p.length - 1].t - 1)).map((e) => kcalOf(e));
       if (kdAlign.length) out.meanK = kdAlign.reduce((s, k) => s + k, 0) / kdAlign.length;
-      if (line && kdAlign.length && sxx > 0) {
-        const scatter = n >= 4 ? Math.max(MIN_SCATTER, line.sd) : 2 * MIN_SCATTER;
+      if (slope != null && kdAlign.length && sxx > 0) {
+        const off = used.flatMap((p) => {
+          const c = median(p.map((x) => x.w - slope * x.t));
+          return p.map((x) => Math.abs(x.w - c - slope * x.t));
+        });
+        const scatter = n >= 4 ? Math.max(MIN_SCATTER, 1.4826 * median(off)) : 2 * MIN_SCATTER;
         const slopeSe = scatter / Math.sqrt(sxx);
         const kSd = kdAlign.length >= 2 ? Math.sqrt(kdAlign.reduce((s, k) => s + (k - out.meanK) ** 2, 0) / (kdAlign.length - 1)) : 500;
         out.sd = Math.sqrt((slopeSe * KCAL_PER_KG) ** 2 + kSd ** 2 / kdAlign.length + LOG_ALLOWANCE ** 2);
@@ -5471,7 +5514,7 @@
     "rev.nomus": "tag movements with muscles to count this",
     "rev.noplan": "no training days in your plan",
     "rev.norecs": "none this week",
-    "rev.notrend": "needs a weigh-in from before Sunday",
+    "rev.notrend": "needs a weigh-in from the two weeks before Sunday",
     "rev.noweigh": "no weigh-in this week",
     "rev.one.empty": "Nothing logged this week yet.",
     "rev.one.lbl": "The one thing",
@@ -6286,7 +6329,8 @@
     }
     if (e.weight != null && !m.weight) {
       const u = near(30, (x) => x.weight);
-      if (u != null && Math.abs(e.weight - u) > u * 0.06) out.push({ field: "weight", value: e.weight, usual: u });
+      const since = Math.min(...days.filter((x) => x.date !== date && realOnly(x).weight != null).map((x) => Math.abs(dnum(x.date) - t0)));
+      if (u != null && Math.abs(e.weight - u) > u * (0.06 + 2e-3 * (since - 1))) out.push({ field: "weight", value: e.weight, usual: u });
     }
     return out;
   }
@@ -12085,6 +12129,7 @@
       "Missed days now fill themselves. Once a day has passed with nothing logged, Tally puts in an estimate for calories, protein and weight, each only where you left it empty. Today, fasting days and breaks of over 60 days are left alone. The ≈ buttons still work, and the “Fill all” button is gone because it is no longer needed.",
       "Every ≈ number in your history now stays up to date, however old and however short the gap: when you open Tally, and each time you save, delete or change something. In 10.4 many of them never moved.",
       "The Window you choose (14, 28 or 91 days) now also decides how many days either side of a missed day are read. Change it and the ≈ days follow.",
+      "Made for long trips: two weeks, a month or more with no scales and nothing logged. The days fill in, and move to match your weight once you weigh in at home. Your maintenance estimate now holds steady too. Before, it could go blank or jump by over 1,000 kcal in the first week back.",
       "If a day you logged looks wrong, say 20 kcal and not marked as fasting, Tally asks about it when you open it the next day. Correct it, turn it into an estimate, mark it as fasting, or keep it.",
       "Estimates now stand out in orange instead of slanted grey. Pick any colour in Settings → Appearance → Estimated numbers.",
       "Estimated weights no longer count as weigh-ins in your maintenance estimate, weight trend or weekly review. Numbers you typed yourself never change by themselves."
