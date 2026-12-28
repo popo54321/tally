@@ -13,6 +13,7 @@ import { dlgClose, dlgOpen } from './dialog';
 import { drawCardio } from './cardio';
 import { fmtClock } from './rest-timer';
 import { render, stale } from './nav';
+import { journeySides } from './journey';
 import { dropFromRoutines, routineFor } from '../state/routines';
 
 export async function setMobLog(key, total, sets){
@@ -45,9 +46,9 @@ export function mobRowEdit(row){
 export function mobRowHtml(s0, mob, gone, ms){
   const s=sxEff(s0);
   const on=(s.key in mob);
-  const reps=sxIsReps(s), tgt=sxTarget(s), sets=s.sets||1, done=on ? ((ms && ms[s.key]) || 1) : 0;
+  const r=routineFor($("fDay").value, 'sx', s.key), reps=sxIsReps(s), tgt=sxTarget(s), sets=s.sets||1, done=on ? ((ms && ms[s.key]) || 1) : 0;
   const base = tgt ? (reps ? tn('mob.repsn',tgt) : tf('mob.holdn',{n:tgt})) : t(reps?'mob.noreps':'mob.nohold');
-  const sub = base + (sets>1 ? ' × '+tn('mob.setsn',sets) : '') + (on && sets>1 ? ' · '+tf('mob.setsof',{n:done, of:sets}) : '');
+  const sub = base + (sets>1 ? ' × '+tn('mob.setsn',sets) : '') + (r && journeySides(r.id, s.lib, sets) ? ', '+t('mob.eachside') : '') + (on && sets>1 ? ' · '+tf('mob.setsof',{n:done, of:sets}) : '');
   const go = (!reps && s.secs) ? '<button type="button" class="mobgo">'+esc(t('btn.start'))+'</button>' : '';
   const tip=t(sets>1 && done<sets ? 'mob.ticktip.set' : 'mob.ticktip');
   return `<div class="mobrow${on?' done':''}${on && done<sets?' part':''}" data-k="${esc(s.key)}">

@@ -15,9 +15,9 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 ## Where it stands now
 
-As of 27 December 2026:
+As of 28 December 2026:
 
-- **Version:** 10.5, released 27 December (PR #8) on the website and for Android. There are 45 releases, from v5.6 to v10.5.
+- **Version:** 10.5 is live, released 27 December (PR #8) on the website and for Android. There are 45 releases, from v5.6 to v10.5. 11.0 is built and waits for Po to say it can go live.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,42 @@ As of 27 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-28: The shorter layout and the Stretching Journey are built (11.0)
+
+- **Asked for (Po):**
+  - "Yes! this is what I talking about. Build this new redesign and add in the streaching journey to it too. But before building it revise the streaching milestone first. Rightnow I see it as just 73 list. Make it a level start from easiest to hardest and estimate how each routine to unlock that level going to take per day too."
+  - "Also routine will build using only equipment the user have automatically."
+  - "also add yoga mat and yoga block into equipment list too"
+- **Added:**
+  - Tabs on every page, the pages along the bottom of a phone, the week in one row, and two columns on a computer (`src/ui/layout.ts`, `src/styles/layout.css`).
+  - The Stretching Journey, on the Guide page: 73 milestones in ten levels, minutes a day for each, how far away you are, and a daily routine (`src/data/journey.ts`, `src/core/journey.ts`, `src/ui/journey.ts`).
+  - Yoga mat and yoga block, in a new Stretching kit group in My Gym. Ten stretches: seven with a block, two for the toes, seated leg lifts.
+  - A tour step for the journey, a line in "Copy for your AI", and an entry under "Where these numbers come from".
+- **Changed:** History shows 14 days at a time instead of 60. After a restart Tally opens the tab you were on, as well as the page. Foam roller, strap, massage ball and stick moved from "Cardio and mobility kit" to "Stretching kit". The build writes nested style rules out in full, so older phones can read them.
+- **Removed:** nothing.
+- **Kept:** colours, type, cards, wording and the six pages. Old backups still load, and leave the journey as it is.
+- **Decisions:**
+  - Po: the levels, minutes a day, kit from My Gym only.
+  - The order of the levels, the length of holds and the warnings are the AI's judgement. No published list puts these in one order.
+  - The journey is on Guide because on the Workout page its tab was over four screens long.
+  - Over 15 minutes, the routine is made as two on alternate days, which follows Po's earlier idea. The person can choose one instead.
+  - A routine the person has changed is never updated without asking. Milestones that need missing kit never hold a level up. Hidden stretches are never used.
+  - A mat is never required, because every floor stretch can be done without one.
+- **Fixed along the way:** closing the tour in the moment it opened a step could log an error.
+- **Checked:** every automatic check. Against 10.5, all controls and lines of text are still there, on phone and computer, with data and empty. About 3,000 buttons pressed. Longest phone page: 9,301 pixels before, 2,739 now. The routine was tried with all 1,024 mixes of ten kinds of kit. **Not checked:** a real phone, a screen reader, the Android app, or the stretching advice by a physiotherapist.
+- **Next:** Po says whether it goes live.
+
+### 2026-12-28: The first redesign was turned down; a second prototype keeps today's design
+
+- **Asked for (Po):** "this is all look worse than the original design. You simplify too much and our complex system turn to something shallow. I even see missing detail here and there. Use the same design, keep everything and trying to make the layout less complex or less dragging long and long. But also don't remove any feature."
+- **Added:** `plans/layout-prototype/`, a second prototype made from the real app, with checks that compare it with today's app. The links are in `plans/redesign.md`.
+- **Changed, in the prototype only:** each page is split into tabs, the pages sit along the bottom on the phone, the week takes one row, long explanations fold, and the computer has two columns.
+- **Removed:** the paper logbook, the other two looks, the four places instead of six, and the four questions about them. No feature of the app.
+- **Kept:** the app stays at 10.5. Colours, type, cards, wording and the six pages are today's.
+- **Decisions:** Po: same design, no feature removed. The way the cards are split into tabs is a suggestion he hasn't seen yet.
+- **Checked:** all 494 controls and about 1,100 lines of text in today's app are in the new layout, on phone and computer, with data and empty. Every button pressed. The longest phone page went from 9,444 pixels to 2,582. **Not checked:** a real phone, a screen reader and the Android app. All five colour presets fit.
+- **Next:** Po looks at it. Nothing is built before his yes.
 
 ### 2026-12-28: The redesign prototype is finished
 

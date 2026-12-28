@@ -42,7 +42,28 @@ export async function openApp(browser, base, target, { store = {}, viewport = 'p
   // no fades or animations, so a picture never catches something halfway (same for old and new)
   await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' });
   await page.waitForTimeout(400);
+  if (target === 'new') tabAware(page);
   return { ctx, page, errors };
+}
+
+/**
+ * Cards sit in tabs. Before a test presses, fills or looks at something, open the tab its card is in, as a
+ * person would, by pressing that tab. Only on the page that is open; a test that wants the bare page uses page.locator.
+ */
+export async function openTabOf(page, sel) {
+  const btn = await page.evaluateHandle(sel => {
+    let e; try { e = document.querySelector(sel); } catch (x) { return null; }   // a Playwright-only selector
+    const off = e && e.closest('.page.on .layoff[data-c]'); if (!off) return null;
+    const pg = off.closest('.page');
+    return [...pg.querySelectorAll('.subtabs button')].find(b => b.dataset.cards.split(' ').includes(off.dataset.c)) || null;
+  }, sel);
+  const b = btn.asElement(); if (b) { await b.click(); await page.waitForTimeout(60); }
+}
+function tabAware(page) {
+  for (const f of ['click', 'fill', 'selectOption', 'isVisible', 'check', 'hover', 'dblclick', 'type', 'focus', 'press', 'waitForSelector', 'textContent', 'innerText']) {
+    const was = page[f].bind(page);
+    page[f] = async (sel, ...a) => { if (typeof sel === 'string') await openTabOf(page, sel); return was(sel, ...a); };
+  }
 }
 
 export function sha(buf) { return require('node:crypto').createHash('sha256').update(buf).digest('hex').slice(0, 16); }

@@ -20,7 +20,7 @@ function keyOf(card: HTMLElement, lbl: HTMLElement): string {
  * Nothing else on the card moves. Call once at start-up.
  */
 export function initFold(): void {
-  for (const p of PAGES) document.querySelectorAll<HTMLElement>(`#${p} > .card`).forEach(card => {
+  for (const p of PAGES) document.querySelectorAll<HTMLElement>(`#${p} .card`).forEach(card => {
     if (card.querySelector(':scope > .foldhead, :scope > .foldbtn')) return;
     const lbl = card.querySelector(':scope > .lbl') as HTMLElement | null;
     if (!lbl) return;

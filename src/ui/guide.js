@@ -13,6 +13,7 @@ import { $, bwSplit, esc, lvTag } from './dom';
 import { byName, cxKeyFor, fmtSetsN, groupName, libLive, libOrder, libOwned, libUsable, persistCatalogue, persistExEdits, persistSettings, weekVolume } from './shared';
 import { cdOwned, sxOwned, sxSub } from './picker';
 import { render } from './nav';
+import { drawLists } from './layout';
 import { unhide } from './movements';
 
 export function sxLibRow(l){
@@ -119,7 +120,7 @@ export function drawGuide(){
   $("browseCount").textContent=tn(V.guideMode==='s' ? 'guide.count.s' : V.guideMode==='x' ? 'guide.count.x' : 'guide.count', list.length, {name:mn});
   $("browseWrap").innerHTML = list.length ? (V.guideMode==='x' ? list.map(sxLibRow).join('') : bwSplit(list, l=>l.lv, libRow, 'reclbl'))
     : `<div class="restnote">${esc(V.guideEq ? t('guide.none.eq') : tf(V.guideMode==='s' ? 'guide.none.s' : V.guideMode==='x' ? 'guide.none.x' : 'guide.none',{name:mn}))}</div>`;
-  drawSxWeek(); drawCdLib();
+  drawSxWeek(); drawCdLib(); drawLists();
 }
 export async function libToCollection(k){
   const l=libByKey(k); if(!l) return null;

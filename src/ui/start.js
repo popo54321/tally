@@ -31,11 +31,14 @@ import { load, loadBackupDate, loadCardio, loadCatalogue, loadExEdits, loadGym, 
 import { loadTheme, resetTheme, textScale } from './theme';
 import { drawMob, mobRowEdit, sxClose, sxDelete, sxModeSet, sxOpen, sxSave, toggleMob } from './mobility';
 import { openExactSettings } from '../platform/alarm';
-import { render, shiftDay, showPage } from './nav';
+import { drawWeekLine, render, shiftDay, showPage } from './nav';
 import { shClose, shCoachSync, shCreate, shDelete, shEdit, shGoalPick, shLibPick, shMsg, shNew, shOpen, shPick, shRangeTyped, shRenderList, shResetDel, shRetire, shShow } from './movements';
 import { initCopyDay, cpClose } from './copyday';
 import { initTour } from './tour';
 import { initFold } from './fold';
+import { initLayout, jumpTo } from './layout';
+import { initJourney } from './journey';
+import { loadJourney } from '../state/journey';
 import { initCoachApply } from './coachapply';
 import { drawDayRoutines, initRoutines, routineNameFor } from './routines';
 import { loadRoutines } from '../state/routines';
@@ -47,6 +50,7 @@ import { initLiftNow } from './liftnow';
 (async function(){
  try{
   const today=localDate();
+  initLayout();
   $("fDate").value=today;
   document.querySelectorAll('.field').forEach(f=>{
     const lab=f.querySelector('label'), inp=f.querySelector('input,select');
@@ -83,7 +87,7 @@ import { initLiftNow } from './liftnow';
   $("dpCancel").onclick=dpClose;
   $("dpToday").onclick=()=>dpPick(localDate());
   $("dpWrap").onclick=ev=>{ if(ev.target===$("dpWrap")) dpClose(); };
-  $("fDay").onchange=()=>{ buildExForm(S.entries.find(e=>e.date===$("fDate").value), $("fDay").value); drawDayRoutines(); drawMob(); drawCardio(); };
+  $("fDay").onchange=()=>{ buildExForm(S.entries.find(e=>e.date===$("fDate").value), $("fDay").value); drawDayRoutines(); drawMob(); drawCardio(); drawWeekLine(); };
   document.querySelectorAll('#segPeriod button').forEach(b=>b.onclick=()=>{ S.settings.calPeriod=+b.dataset.p; persistSettings(); render(); });
   document.querySelectorAll('#segRate button').forEach(b=>b.onclick=()=>{ S.settings.calRate=+b.dataset.r; persistSettings(); render(); });
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showPage(b.dataset.pg));
@@ -145,10 +149,10 @@ import { initLiftNow } from './liftnow';
   $("pg-guide").onclick=async ev=>{ const b=ev.target.closest('[data-add],[data-mute],[data-pick],[data-band],[data-mode],[data-sxadd],[data-cdadd],[data-sxmus]'); if(!b) return; const d=b.dataset;
     if(d.sxadd){ const k=await sxFromLib(d.sxadd); if(k){ render(); flash(tf('msg.libadded',{name:stretchByKey(k).name})); } return; }
     if(d.cdadd){ const k=await cdFromLib(d.cdadd); if(k){ render(); flash(tf('msg.libadded',{name:cardioByKey(k).name})); } return; }
-    if(d.sxmus){ V.guideMus=d.sxmus; V.guideMode='x'; drawGuide(); const c=$("cardBrowse"); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    if(d.sxmus){ V.guideMus=d.sxmus; V.guideMode='x'; drawGuide(); jumpTo($("cardBrowse")); return; }
     if(d.add) guideAdd(d.add); else if(d.mute) volMuteToggle(d.mute); else if(d.band) volBandPick(d.band);
     else if(d.mode){ V.guideMode=d.mode; drawGuide(); }
-    else { V.guideMus=d.pick; drawGuide(); if(b.classList.contains('volname')){ const c=$("cardBrowse"); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); } } };
+    else { V.guideMus=d.pick; drawGuide(); if(b.classList.contains('volname')){ jumpTo($("cardBrowse")); } } };
   $("gymWrap").onclick=ev=>{ const b=ev.target.closest('[data-eq]'); if(b) gymToggle(b.dataset.eq); };
   $("gymOwn").onclick=ev=>{ const b=ev.target.closest('[data-gdel]'); if(b) gymDelOwn(b.dataset.gdel); };
   $("strPick").onclick=ev=>{ const b=ev.target.closest('.exchip'); if(b) toggleChartEx(b.dataset.k); };
@@ -158,7 +162,7 @@ import { initLiftNow } from './liftnow';
   initFold();
   document.querySelectorAll('.foldhead').forEach(h=>h.onclick=()=>chartFoldToggle(h.querySelector('.foldbtn').dataset.fold));
   $("sched").onclick=ev=>{ const el=ev.target.closest('.day'); if(!el) return;
-    $("fDay").value=el.dataset.day; buildExForm(S.entries.find(e=>e.date===$("fDate").value), el.dataset.day); };
+    $("fDay").value=el.dataset.day; buildExForm(S.entries.find(e=>e.date===$("fDate").value), el.dataset.day); drawWeekLine(); };
   $("dpGrid").onclick=ev=>{ const b=ev.target.closest('[data-d]'); if(b) dpPick(b.dataset.d); };
   const pressed=b=>b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
   document.querySelectorAll('.seg button').forEach(pressed);
@@ -177,6 +181,7 @@ import { initLiftNow } from './liftnow';
   initTour();
   initCoachApply();
   initRoutines();
+  initJourney();
   initSelfUpdate();
   initChangelog();
   initLiftNow();
@@ -210,7 +215,7 @@ import { initLiftNow } from './liftnow';
   await loadCatalogue(); await loadExEdits(); await loadPlan(); await loadStretches(); await loadCardio(); await loadGym(); await loadBackupDate(); await loadUndo();
   await load(); await loadSettings();
   const rec=await recoverMovements(); await recoverStretches(); await recoverCardio();
-  planLogsInit(S.planRaw); await loadRoutines(routineNameFor);
+  planLogsInit(S.planRaw); await loadRoutines(routineNameFor); await loadJourney();
   await refreshOnOpen();
   if(rec) flash(tn('msg.rebuilt',rec));
   syncRestSegs(); drawExactNotice();

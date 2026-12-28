@@ -19,6 +19,11 @@ import { persistTheme } from './theme';
 import { render } from './nav';
 import { routinesFromBackup } from '../state/routines';
 import { routineNameFor } from './routines';
+import { normJourney } from '../store/journey';
+import { saveJourney } from '../state/journey';
+import { journeyReset } from './journey';
+import { JR_ALL } from '../data/journey';
+import { jrLevel } from '../core/journey';
 
 export function drawVersion(){
   const el=$("appVer"); if(!el) return;
@@ -163,6 +168,8 @@ export function buildAiReport(){
       return nm+' \u00d7'+per[k].n+unit;
     }).join(' \u00b7 '));
   }
+  const jd=Object.keys(S.journey.done).length;
+  if(jd) L.push('Stretching journey: level '+Math.min(10, jrLevel(S.journey, S.gym.have))+' of 10, '+jd+' of '+JR_ALL.length+' milestones done');
   L.push('');
   L.push('--- STRENGTH (latest logged session per movement) ---');
   const pk=planKeys();
@@ -267,6 +274,7 @@ export async function applyImport(data){
     S.planExtras=normPlan(p); S.planSets=normPlanSets(p.sets); planLogsInit(p);
     S.routines=routinesFromBackup(data, routineNameFor); await persistPlan();
   }
+  if(isObj(data.journey)){ S.journey=normJourney(data.journey); journeyReset(); await saveJourney(); }   // a file from before the journey leaves it as it is
   if(isObj(data.settings)){ S.settings=normSettings(data.settings); await persistSettings(); }
   await persist();
   fillForm($("fDate").value); render();

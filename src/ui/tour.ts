@@ -6,6 +6,7 @@ import { STORE } from '../store/kv';
 import { t, tf } from '../i18n/index';
 import { $ } from './dom';
 import { showPage } from './nav';
+import { reveal } from './layout';
 
 export const TOUR_KEY = 'tally:tourSeen:v1';
 interface Step { page: string; sel: string; card?: boolean; key: string }
@@ -26,6 +27,7 @@ const STEPS: Step[] = [
   { page: 'workout', sel: '#cardMob', key: 'mob' },
   { page: 'workout', sel: '#rtNew', card: true, key: 'routines' },
   { page: 'guide', sel: '#cardVol', key: 'vol' },
+  { page: 'guide', sel: '#jrLevels', card: true, key: 'journey' },
   { page: 'gym', sel: '#cardGym', key: 'gym' },
   { page: 'settings', sel: '#cardInstall', key: 'install' },
   { page: 'settings', sel: '#backupBtn', card: true, key: 'backup' },
@@ -35,10 +37,11 @@ const STEPS: Step[] = [
 let steps: Step[] = [], at = 0, root: HTMLElement | null = null;
 /** Folded cards opened while the tour points inside them; folded again when it ends. */
 let opened: HTMLElement[] = [];
-const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).offsetParent !== null && el.getBoundingClientRect().height > 0;
+const visible = (el: Element | null): el is HTMLElement => !!el && el.getBoundingClientRect().height > 0;
 function target(s: Step): HTMLElement | null {
   showPage(s.page);
   let el = document.querySelector(s.sel) as HTMLElement | null;
+  reveal(el);
   const shut = el && el.closest('.card.folded') as HTMLElement | null;
   if (shut) { shut.classList.remove('folded'); opened.push(shut); }
   if (el && s.card) el = el.closest('.card') as HTMLElement | null;
@@ -84,7 +87,7 @@ function show(): void {
   ($('tourBack') as HTMLElement).textContent = t('tour.back');
   ($('tourBack') as HTMLButtonElement).disabled = at === 0;
   ($('tourNext') as HTMLElement).textContent = t(at === steps.length - 1 ? 'tour.done' : 'tour.next');
-  requestAnimationFrame(() => { place(el); (root!.querySelector('.tour-card') as HTMLElement).focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { if (!root) return; place(el); (root.querySelector('.tour-card') as HTMLElement).focus({ preventScroll: true }); });
 }
 function go(d: number): void {
   const n = at + d;

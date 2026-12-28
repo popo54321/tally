@@ -28,7 +28,9 @@ const fill = (marker, text) => {
 };
 fill('<!--BOOT-->', read('platform/boot.js'));
 fill('<!--FONTS-->', read('styles/fonts.css'));
-fill('<!--APP_CSS-->', read('styles/app.css'));
+// layout.css uses nested rules, which older phones cannot read: esbuild writes them out in full.
+const layoutCss = (await esbuild.transform(read('styles/layout.css'), { loader: 'css', target: ['chrome90', 'safari15'] })).code;
+fill('<!--APP_CSS-->', read('styles/app.css').replace(/\n$/, '') + '\n' + layoutCss);
 fill('<!--APP_JS-->', appJs);
 if (/<\/script>/i.test(appJs)) throw new Error('build: the app code contains </script>, which would end the inline script early');
 

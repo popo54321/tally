@@ -88,6 +88,12 @@ jobs:
       - name: Travel plans (replace the usual week between two dates)
         run: node tests/travel.mjs
 
+      - name: Layout (nothing missing, every button in every tab, every width and text size)
+        run: node tests/layout.mjs
+
+      - name: Stretching Journey (levels, minutes, routines from the kit you have, backups)
+        run: node tests/journey.mjs
+
 
   # The Android app built and signed with a throwaway key, so native code (Updater.java and friends) is
   # compiled and packaged on every push, not first at release time. Nothing is published.
