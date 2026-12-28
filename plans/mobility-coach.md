@@ -8,6 +8,7 @@
 
 - You tick the mobility you want to unlock. Tally then makes a routine "for you to do every day" to get there.
 - It uses what is already built: "the routine system that we already built and the stretching system that we already built."
+- **The routine is a new one, made by the coach.** It is not put together from routines the person already has. It is saved in Tally's routine system, so it shows up, runs and can be edited like any other. Po: "not built from my existing routine. Building this to integrate with Tally already have routine system."
 - "The more mobility you add, the longer the routine become."
 - When it gets long, it can be split into two or three routines that alternate: "this day is leg mobility, this day is back mobility, like every other day or something like that."
 
