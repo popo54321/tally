@@ -29,6 +29,17 @@ As of 27 December 2026:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
+### 2026-12-28: The first redesign was turned down; a second prototype keeps today's design
+
+- **Asked for (Po):** "this is all look worse than the original design. You simplify too much and our complex system turn to something shallow. I even see missing detail here and there. Use the same design, keep everything and trying to make the layout less complex or less dragging long and long. But also don't remove any feature."
+- **Added:** `plans/layout-prototype/`, a second prototype made from the real app, with checks that compare it with today's app. The links are in `plans/redesign.md`.
+- **Changed, in the prototype only:** each page is split into tabs, the pages sit along the bottom on the phone, the week takes one row, long explanations fold, and the computer has two columns.
+- **Removed:** the paper logbook, the other two looks, the four places instead of six, and the four questions about them. No feature of the app.
+- **Kept:** the app stays at 10.5. Colours, type, cards, wording and the six pages are today's.
+- **Decisions:** Po: same design, no feature removed. The way the cards are split into tabs is a suggestion he hasn't seen yet.
+- **Checked:** all 494 controls and about 1,100 lines of text in today's app are in the new layout, on phone and computer, with data and empty. Every button pressed. The longest phone page went from 9,444 pixels to 2,582. **Not checked:** a real phone, a screen reader and the Android app. All five colour presets fit.
+- **Next:** Po looks at it. Nothing is built before his yes.
+
 ### 2026-12-28: The redesign prototype is finished
 
 - **Asked for (Po):** finish the prototype. Prototype only, nothing built into the app.
