@@ -4,8 +4,10 @@ export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
   { v: '11.1', date: '2026-12-28', notes: [
+    'Each body part now has its own levels in the Stretching Journey, so one tight part no longer holds up the rest. Your shoulders can be on level 4 while the backs of your legs are on level 1. What you’ve ticked is kept.',
+    'Choose which body parts your routine works on. Each one adds about 4 or 5 minutes a day.',
     'The Stretching Journey now says how long each level takes, in weeks, months or years, for someone who starts stiff. It also says what to expect from stretching and what not to.',
-    'The daily amounts were too low in most levels, and sharing a routine between alternate days halved them without saying so. Each part of your body now gets 5 minutes a week on each side in levels 1 and 2, and 10 from level 3. Most levels need about 20 minutes a day. A shorter routine on alternate days is still there, with what it costs you.',
+    'The daily amounts were too low in most levels, and sharing a routine between alternate days halved them without saying so. Each muscle now gets 5 minutes a week on each side for the easiest milestones, and 10 for the rest. A shorter routine on alternate days is still there, with what it costs you.',
     'A routine the journey made for you gets the new amounts by itself. One you changed yourself is left alone.',
     'Type in how far away you are every two weeks and Tally works out the time left at your own pace. If you’ve gained nothing in 8 weeks, it says what to try.',
     'Finished milestones ask to be checked again after 60 days, because some flexibility goes within weeks of stopping.',

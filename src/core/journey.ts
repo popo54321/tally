@@ -1,6 +1,6 @@
-// The stretching journey's sums: which level you are on, which stretches your kit allows, and how long the
+// The stretching journey's sums: which level each body part is on, which stretches your kit allows, and how long the
 // routine takes each day. No screen and no storage.
-import { JR_ALL, JR_AREAS, JR_LEVELS, JR_WEEKLY, JR_WEEKS, SX_PART, SX_SHORT, SX_SIDES, WEEKLY_LEAST, jrLevelOf, type JrArea, type Milestone } from '../data/journey';
+import { JR_ALL, JR_AREAS, JR_WEEKLY, JR_WEEKS, SX_PART, SX_SHORT, SX_SIDES, WEEKLY_LEAST, jrLevelOf, jrPart, type JrArea, type JrPart, type Milestone } from '../data/journey';
 import { sxLibByKey } from '../data/library';
 import { dnum } from './dates';
 
@@ -19,14 +19,14 @@ export function jrPick(choice: string, can: (lib: string) => boolean): string | 
 /** Days a week each routine is done: one is for six days with a day off, two take three days each, three take two. */
 const DAYS = [6, 3, 2];
 /** Minutes of holding a week for each part of the body, when the stretches are shared between this many routines. */
-export const jrWeekly = (level: number, parts = 1) => (parts <= 1 ? JR_WEEKLY[level - 1] : Math.max(WEEKLY_LEAST, JR_WEEKLY[level - 1] / parts));
+export const jrWeekly = (hard: number, parts = 1) => (parts <= 1 ? JR_WEEKLY[hard - 1] : Math.max(WEEKLY_LEAST, JR_WEEKLY[hard - 1] / parts));
 
 /** The stretches for these milestones, each once, in body order, for a day of a routine shared out in `parts`. Each part of
  *  the body gets its minutes for the week, divided between its stretches: no hold under 30 seconds or over 60. */
 export function jrItems(goals: Milestone[], can: (lib: string) => boolean, parts = 1): JrItem[] {
   const out = new Map<string, JrItem>(), need: Record<string, number> = {}, count: Record<string, number> = {};
   goals.forEach(m => {
-    const lv = jrLevelOf(m.id), day = jrWeekly(lv, parts) * 60 / DAYS[parts - 1];
+    const day = jrWeekly(m.hard, parts) * 60 / DAYS[parts - 1];
     m.sx.forEach(c => {
       const lib = jrPick(c, can), l = lib && sxLibByKey(lib); if (!lib || !l) return;
       const sides = SX_SIDES.has(lib) ? 2 : 1, p = SX_PART[lib] || lib;
@@ -83,20 +83,22 @@ export type JrState = 'done' | 'skip' | 'kit' | 'open';
 export function jrStateOf(m: Milestone, j: JrMarks, have: string[]): JrState {
   return j.done[m.id] ? 'done' : j.skip.indexOf(m.id) >= 0 ? 'skip' : jrKitOk(m.kit, have) ? 'open' : 'kit';
 }
-/** The level you are on: the first with something still to do (skipped ones and ones without the kit never hold it up). 11: all done. */
-export function jrLevel(j: JrMarks, have: string[]): number {
-  const i = JR_LEVELS.findIndex(l => l.some(m => jrStateOf(m, j, have) === 'open'));
-  return i < 0 ? JR_LEVELS.length + 1 : i + 1;
+/** The level a body part is on: the first with something still to do (skipped ones and ones without the kit never hold
+ *  it up). One more than it has levels: all done. */
+export function jrLevel(p: JrPart, j: JrMarks, have: string[]): number {
+  const i = p.levels.findIndex(l => l.some(m => jrStateOf(m, j, have) === 'open'));
+  return i < 0 ? p.levels.length + 1 : i + 1;
 }
-/** What the routine works on: everything still to do on your level, and any milestone you picked from another. */
-export function jrGoals(j: JrMarks & { want: number[] }, have: string[]): Milestone[] {
-  const lv = jrLevel(j, have);
-  return JR_ALL.filter(m => jrStateOf(m, j, have) === 'open' && (jrLevelOf(m.id) === lv || j.want.indexOf(m.id) >= 0));
+/** What the routine works on: what is still to do on each body part's own level, except parts left out, and any milestone you picked. */
+export function jrGoals(j: JrMarks & { want: number[]; off: string[] }, have: string[]): Milestone[] {
+  return JR_ALL.filter(m => jrStateOf(m, j, have) === 'open' && (j.want.indexOf(m.id) >= 0 || (j.off.indexOf(m.area) < 0 && jrLevelOf(m) === jrLevel(jrPart(m.area)!, j, have))));
 }
 
 // ---- how long it takes ----
-/** Weeks for the levels from `from` to `to`, one after the other. */
-export const jrWeeks = (from: number, to = from): [number, number] => JR_WEEKS.slice(from - 1, to).reduce((s, w) => [s[0] + w[0], s[1] + w[1]] as [number, number], [0, 0] as [number, number]);
+/** Weeks for a body part's levels from `from` to `to`, one after the other. */
+export const jrWeeks = (p: JrPart, from: number, to = from): [number, number] => p.levels.slice(from - 1, to).reduce((s, l) => {
+  const w = JR_WEEKS[Math.max(...l.map(m => m.hard)) - 1]; return [s[0] + w[0], s[1] + w[1]] as [number, number];
+}, [0, 0] as [number, number]);
 /** A try at a milestone that isn't there yet. The further side counts. */
 interface Try { d: string; a: number; b?: number }
 const far = (g: Try) => Math.max(g.a, g.b ?? 0);

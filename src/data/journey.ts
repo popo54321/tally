@@ -1,14 +1,16 @@
-// The stretching journey: 73 things to be able to do, sorted into ten levels from easiest to hardest, and the
-// stretches that get you to each one. The words are in i18n ('jr.m.<id>' what to do, 'jr.c.<id>' what counts).
+// The stretching journey: 73 things to be able to do, sorted by body part and, in each, into levels from easiest to
+// hardest, with the stretches that get you to each one. The words are in i18n ('jr.m.<id>' what to do, 'jr.c.<id>' what counts).
 // Ids are the numbers of the first list (plans/mobility-coach.md) and never change: saved results point at them.
 
-/** Body areas, in the order a routine goes through them. */
-export const JR_AREAS = ['ankles', 'legs', 'hips', 'back', 'shoulders', 'neck', 'wrists'] as const;
+/** Body parts, in the order they are listed and a routine goes through them. */
+export const JR_AREAS = ['neck', 'shoulders', 'wrists', 'back', 'front', 'hams', 'outer', 'inner', 'ankles'] as const;
 export type JrArea = typeof JR_AREAS[number];
 /** How far away you are is measured in: centimetres to go, seconds held, degrees reached, or only yes and no. */
 export type JrUnit = 'cm' | 's' | 'deg' | 'yes';
 export interface Milestone {
   id: number; area: JrArea; unit: JrUnit;
+  /** How hard it is, 1 to 10 across the whole body: sets its minutes a week and how long it takes. */
+  hard: number;
   /** Measured on each side. */
   each?: true;
   /** One entry for each stretch it needs. 'a|b|c': the first one the person has the kit for. */
@@ -18,109 +20,112 @@ export interface Milestone {
   /** A warning shown with it. */
   care?: 'neck' | 'knee' | 'back' | 'shoulder' | 'strength';
 }
-const M = (id: number, area: JrArea, unit: JrUnit, sx: string, more: Partial<Milestone> = {}): Milestone => ({ id, area, unit, sx: sx.split(' '), ...more });
+type Draft = Omit<Milestone, 'area'>;
+const M = (id: number, hard: number, unit: JrUnit, sx: string, more: Partial<Milestone> = {}): Draft => ({ id, hard, unit, sx: sx.split(' '), ...more });
+export interface JrPart { key: JrArea; levels: Milestone[][] }
+const part = (key: JrArea, ...levels: Draft[][]): JrPart => ({ key, levels: levels.map(l => l.map(m => ({ ...m, area: key }))) });
 const EACH = { each: true } as const;
 
-/** Ten levels, easiest first. Within a level the order is easiest first too. */
-export const JR_LEVELS: Milestone[][] = [
-  [ // 1: what most people can do, or nearly
-    M(60, 'neck', 'cm', 'neck_rotation levator', { ...EACH, care: 'neck' }),
-    M(59, 'neck', 'cm', 'neck_circles upper_trap', { care: 'neck' }),
-    M(61, 'neck', 'cm', 'neck_side', { ...EACH, care: 'neck' }),
-    M(56, 'back', 'cm', 'stick_sidebend|side_bend', EACH),
-    M(57, 'back', 'yes', 'cat_cow knees_chest'),
-    M(34, 'legs', 'cm', 'standing_quad', EACH),
-    M(35, 'hips', 'cm', 'figure_four', EACH),
-    M(62, 'wrists', 'cm', 'wrist_flexor'),
-  ],
-  [ // 2: everyday life
-    M(68, 'hips', 'yes', 'figure_four standing_ham', EACH),
-    M(69, 'shoulders', 'yes', 'oh_triceps behind_clasp', EACH),
-    M(54, 'back', 'deg', 'seated_twist open_book', EACH),
-    M(8, 'legs', 'cm', 'side_quad ankle_circles', { care: 'knee' }),
-    M(27, 'hips', 's', 'butterfly seated_glute'),
-    M(63, 'wrists', 'cm', 'wrist_extensor wrist_circles'),
-    M(67, 'hips', 'yes', 'hip_9090', { care: 'strength' }),
-  ],
-  [ // 3: first reaches
-    M(10, 'legs', 'cm', 'block_fold|standing_ham strap_ham|half_split|seated_fold'),
-    M(4, 'ankles', 'cm', 'band_ankle|ankle_rock soleus', EACH),
-    M(17, 'legs', 's', 'seated_fold leg_lifts'),
-    M(32, 'hips', 'cm', 'kneel_hipflex', EACH),
-    M(53, 'back', 'cm', 'sphinx cobra', { care: 'back' }),
-    M(39, 'shoulders', 'cm', 'behind_clasp shoulder_ext'),
-    M(66, 'ankles', 'yes', 'toe_spread', EACH),
-    M(65, 'ankles', 'yes', 'toe_lift', EACH),
-  ],
-  [ // 4: the deep squat
-    M(1, 'ankles', 's', 'block_squat|deep_squat wall_calf'),
-    M(13, 'legs', 'cm', 'seated_fold'),
-    M(15, 'legs', 'deg', 'strap_ham|half_split|standing_ham leg_swing_fb', EACH),
-    M(30, 'hips', 'yes', 'hip_9090', EACH),
-    M(41, 'shoulders', 'cm', 'wall_lat wall_angels'),
-    M(55, 'back', 'cm', 'open_book spinal_twist', EACH),
-    M(71, 'legs', 'cm', 'down_dog'),
-    M(9, 'ankles', 's', 'ball_foot|toe_spread ankle_rock'),
-  ],
-  [ // 5: hold it for longer
-    M(2, 'ankles', 's', 'deep_squat happy_baby'),
-    M(31, 'hips', 'yes', 'hip_9090 hip_cars'),
-    M(33, 'hips', 's', 'couch', { ...EACH, care: 'knee' }),
-    M(42, 'shoulders', 'cm', 'wall_angels roller_chest|block_chest|doorway_chest'),
-    M(37, 'shoulders', 'cm', 'strap_triceps|oh_triceps', EACH),
-    M(64, 'wrists', 'cm', 'kneel_wrist'),
-    M(44, 'shoulders', 's', 'passive_hang', { kit: 'pullup_bar', care: 'strength' }),
-    M(70, 'hips', 'cm', 'worlds_greatest lizard', EACH),
-  ],
-  [ // 6: open hips and shoulders
-    M(11, 'legs', 'cm', 'block_fold|pyramid seated_fold'),
-    M(24, 'hips', 'cm', 'butterfly adductor_stand', EACH),
-    M(47, 'shoulders', 'cm', 'eagle_arms', EACH),
-    M(43, 'shoulders', 'cm', 'stick_dislocate', { kit: 'stick', care: 'shoulder' }),
-    M(5, 'ankles', 'cm', 'stick_ohs soleus', { kit: 'stick' }),
-    M(26, 'hips', 'cm', 'block_pigeon|pigeon', { ...EACH, care: 'knee' }),
-    M(48, 'back', 'cm', 'puppy roll_thoracic|open_book'),
-    M(7, 'legs', 'cm', 'lateral_lunge_st cossack_hold', EACH),
-  ],
-  [ // 7: backbends and wide legs
-    M(52, 'back', 'cm', 'camel kneel_hipflex', { care: 'back' }),
-    M(22, 'hips', 'cm', 'wide_fold pancake'),
-    M(40, 'wrists', 'cm', 'reverse_prayer wrist_flexor'),
-    M(45, 'shoulders', 'cm', 'puppy stick_lat|wall_lat', { kit: 'stick' }),
-    M(25, 'hips', 'cm', 'butterfly seated_glute'),
-    M(3, 'ankles', 'cm', 'soleus deep_squat'),
-    M(12, 'legs', 'cm', 'pyramid'),
-    M(23, 'hips', 'cm', 'frog'),
-  ],
-  [ // 8: flat folds and the bridge
-    M(14, 'legs', 'cm', 'seated_fold stick_hinge|pyramid'),
-    M(58, 'back', 'cm', 'knees_chest seated_fold', { care: 'neck' }),
-    M(28, 'hips', 'cm', 'pigeon figure_four', { ...EACH, care: 'knee' }),
-    M(38, 'shoulders', 'cm', 'strap_triceps|oh_triceps sleeper', EACH),
-    M(73, 'legs', 'cm', 'leg_swing_fb leg_lifts', EACH),
-    M(49, 'back', 'cm', 'full_bridge camel puppy', { care: 'back' }),
-    M(72, 'legs', 's', 'leg_lifts seated_fold', { care: 'strength' }),
-    M(6, 'ankles', 'cm', 'deep_squat soleus', { ...EACH, care: 'strength' }),
-  ],
-  [ // 9: front splits and the pancake
-    M(18, 'hips', 'cm', 'low_lunge couch half_split|pyramid block_split|front_split'),
-    M(19, 'hips', 'cm', 'low_lunge couch half_split|pyramid block_split|front_split'),
-    M(21, 'hips', 'cm', 'wide_fold pancake'),
-    M(29, 'hips', 'cm', 'pigeon butterfly', { care: 'knee' }),
-    M(50, 'back', 'cm', 'full_bridge roll_thoracic|puppy', { care: 'back' }),
-    M(46, 'shoulders', 's', 'shoulder_ext', { kit: 'pullup_bar|rings', care: 'shoulder' }),
-  ],
-  [ // 10: the hardest
-    M(20, 'hips', 'cm', 'frog adductor_stand middle_split'),
-    M(16, 'legs', 'deg', 'pyramid front_split', EACH),
-    M(51, 'back', 'cm', 'full_bridge camel', { care: 'back' }),
-    M(36, 'hips', 'cm', 'pigeon happy_baby', { ...EACH, care: 'back' }),
-  ],
+/** Each body part has its own levels, easiest first, so one tight part never holds up the others. Within a level the
+ *  order is easiest first too. The number after the id says how hard it is, from 1 to 10 across the whole body. */
+export const JR_PARTS: JrPart[] = [
+  part('neck',
+    [M(60, 1, 'cm', 'neck_rotation levator', { ...EACH, care: 'neck' }),
+      M(59, 1, 'cm', 'neck_circles upper_trap', { care: 'neck' }),
+      M(61, 1, 'cm', 'neck_side', { ...EACH, care: 'neck' })],
+  ),
+  part('shoulders',
+    [M(69, 2, 'yes', 'oh_triceps behind_clasp', EACH)],
+    [M(39, 3, 'cm', 'behind_clasp shoulder_ext'),
+      M(41, 4, 'cm', 'wall_lat wall_angels')],
+    [M(42, 5, 'cm', 'wall_angels roller_chest|block_chest|doorway_chest'),
+      M(37, 5, 'cm', 'strap_triceps|oh_triceps', EACH),
+      M(44, 5, 's', 'passive_hang', { kit: 'pullup_bar', care: 'strength' })],
+    [M(47, 6, 'cm', 'eagle_arms', EACH),
+      M(43, 6, 'cm', 'stick_dislocate', { kit: 'stick', care: 'shoulder' })],
+    [M(45, 7, 'cm', 'puppy stick_lat|wall_lat', { kit: 'stick' }),
+      M(38, 8, 'cm', 'strap_triceps|oh_triceps sleeper', EACH)],
+    [M(46, 9, 's', 'shoulder_ext', { kit: 'pullup_bar|rings', care: 'shoulder' })],
+  ),
+  part('wrists',
+    [M(62, 1, 'cm', 'wrist_flexor'),
+      M(63, 2, 'cm', 'wrist_extensor wrist_circles')],
+    [M(64, 5, 'cm', 'kneel_wrist')],
+    [M(40, 7, 'cm', 'reverse_prayer wrist_flexor')],
+  ),
+  part('back',
+    [M(56, 1, 'cm', 'stick_sidebend|side_bend', EACH),
+      M(57, 1, 'yes', 'cat_cow knees_chest')],
+    [M(54, 2, 'deg', 'seated_twist open_book', EACH),
+      M(53, 3, 'cm', 'sphinx cobra', { care: 'back' })],
+    [M(55, 4, 'cm', 'open_book spinal_twist', EACH),
+      M(48, 6, 'cm', 'puppy roll_thoracic|open_book')],
+    [M(52, 7, 'cm', 'camel kneel_hipflex', { care: 'back' }),
+      M(58, 8, 'cm', 'knees_chest seated_fold', { care: 'neck' })],
+    [M(49, 8, 'cm', 'full_bridge camel puppy', { care: 'back' })],
+    [M(50, 9, 'cm', 'full_bridge roll_thoracic|puppy', { care: 'back' })],
+    [M(51, 10, 'cm', 'full_bridge camel', { care: 'back' })],
+  ),
+  part('front',
+    [M(34, 1, 'cm', 'standing_quad', EACH),
+      M(8, 2, 'cm', 'side_quad ankle_circles', { care: 'knee' })],
+    [M(32, 3, 'cm', 'kneel_hipflex', EACH),
+      M(70, 5, 'cm', 'worlds_greatest lizard', EACH)],
+    [M(33, 5, 's', 'couch', { ...EACH, care: 'knee' })],
+    [M(18, 9, 'cm', 'low_lunge couch half_split|pyramid block_split|front_split'),
+      M(19, 9, 'cm', 'low_lunge couch half_split|pyramid block_split|front_split')],
+  ),
+  part('hams',
+    [M(10, 3, 'cm', 'block_fold|standing_ham strap_ham|half_split|seated_fold'),
+      M(17, 3, 's', 'seated_fold leg_lifts')],
+    [M(15, 4, 'deg', 'strap_ham|half_split|standing_ham leg_swing_fb', EACH),
+      M(13, 4, 'cm', 'seated_fold'),
+      M(71, 4, 'cm', 'down_dog')],
+    [M(11, 6, 'cm', 'block_fold|pyramid seated_fold'),
+      M(12, 7, 'cm', 'pyramid')],
+    [M(14, 8, 'cm', 'seated_fold stick_hinge|pyramid'),
+      M(73, 8, 'cm', 'leg_swing_fb leg_lifts', EACH),
+      M(72, 8, 's', 'leg_lifts seated_fold', { care: 'strength' })],
+    [M(16, 10, 'deg', 'pyramid front_split', EACH)],
+  ),
+  part('outer',
+    [M(35, 1, 'cm', 'figure_four', EACH),
+      M(68, 2, 'yes', 'figure_four standing_ham', EACH),
+      M(67, 2, 'yes', 'hip_9090', { care: 'strength' })],
+    [M(30, 4, 'yes', 'hip_9090', EACH),
+      M(31, 5, 'yes', 'hip_9090 hip_cars')],
+    [M(26, 6, 'cm', 'block_pigeon|pigeon', { ...EACH, care: 'knee' })],
+    [M(28, 8, 'cm', 'pigeon figure_four', { ...EACH, care: 'knee' })],
+    [M(29, 9, 'cm', 'pigeon butterfly', { care: 'knee' })],
+    [M(36, 10, 'cm', 'pigeon happy_baby', { ...EACH, care: 'back' })],
+  ),
+  part('inner',
+    [M(27, 2, 's', 'butterfly seated_glute')],
+    [M(24, 6, 'cm', 'butterfly adductor_stand', EACH),
+      M(7, 6, 'cm', 'lateral_lunge_st cossack_hold', EACH)],
+    [M(22, 7, 'cm', 'wide_fold pancake'),
+      M(25, 7, 'cm', 'butterfly seated_glute'),
+      M(23, 7, 'cm', 'frog')],
+    [M(21, 9, 'cm', 'wide_fold pancake')],
+    [M(20, 10, 'cm', 'frog adductor_stand middle_split')],
+  ),
+  part('ankles',
+    [M(66, 3, 'yes', 'toe_spread', EACH),
+      M(65, 3, 'yes', 'toe_lift', EACH),
+      M(4, 3, 'cm', 'band_ankle|ankle_rock soleus', EACH)],
+    [M(1, 4, 's', 'block_squat|deep_squat wall_calf'),
+      M(9, 4, 's', 'ball_foot|toe_spread ankle_rock')],
+    [M(2, 5, 's', 'deep_squat happy_baby'),
+      M(5, 6, 'cm', 'stick_ohs soleus', { kit: 'stick' })],
+    [M(3, 7, 'cm', 'soleus deep_squat')],
+    [M(6, 8, 'cm', 'deep_squat soleus', { ...EACH, care: 'strength' })],
+  ),
 ];
-export const JR_ALL = JR_LEVELS.flat();
+export const JR_ALL = JR_PARTS.flatMap(p => p.levels.flat());
 export const jrById = (id: number) => JR_ALL.find(m => m.id === id);
-/** The level a milestone is in, from 1. */
-export const jrLevelOf = (id: number) => JR_LEVELS.findIndex(l => l.some(m => m.id === id)) + 1;
+export const jrPart = (key: string) => JR_PARTS.find(p => p.key === key);
+/** The level a milestone is on in its own body part, from 1. */
+export const jrLevelOf = (m: Milestone) => jrPart(m.area)!.levels.findIndex(l => l.indexOf(m) >= 0) + 1;
 
 /** Stretches done one side at a time: a routine gives them a set for each side. */
 export const SX_SIDES = new Set(('wall_pec cross_body sleeper thread_needle oh_triceps strap_triceps open_book upper_trap levator neck_side wall_biceps wrist_flexor wrist_extensor '
@@ -140,9 +145,9 @@ const PARTS = {
   rear: 'sleeper eagle_arms', palm: 'wrist_flexor kneel_wrist', backhand: 'wrist_extensor reverse_prayer', hang: 'passive_hang',
 };
 export const SX_PART: Record<string, string> = Object.fromEntries(Object.entries(PARTS).flatMap(([p, l]) => l.split(' ').map(k => [k, p])));
-/** Minutes of holding a week for each part of the body, on each side. 5 is about the least that reliably works (Thomas
+/** Minutes of holding a week for each part of the body, on each side, by how hard the milestone is. 5 is about the least that reliably works (Thomas
  *  2018); past about 10 the studies find little more (Ingram 2025). See the method text 'meth.jr.b'. */
 export const JR_WEEKLY = [5, 5, 10, 10, 10, 10, 10, 10, 10, 10], WEEKLY_LEAST = 5;
-/** Weeks a level takes someone who starts stiff and keeps to the full routine: from, to. Levels 1 to 3 lean on studies
+/** Weeks a level takes someone who starts stiff and keeps to the full routine: from, to, by how hard its hardest milestone is. 1 to 3 lean on studies
  *  of 4 to 12 weeks, 4 to 8 stretch those further, and 9 and 10 are coaches' experience: nobody has measured them. */
 export const JR_WEEKS: [number, number][] = [[3, 6], [4, 8], [6, 12], [8, 16], [8, 16], [12, 26], [12, 26], [16, 39], [26, 52], [52, 104]];

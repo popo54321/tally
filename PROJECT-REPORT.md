@@ -29,14 +29,14 @@ As of 28 December 2026:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
-### 2026-12-28: Realistic amounts and times for the Stretching Journey (11.1)
-- **Asked for (Po):** "do you really think just 10 minute of stretching everyday will really take stiff person past each level? And how long the estimate will be. I want realistic help fixing the body guide".
-- **Found wrong in 11.0:** most parts of the body got 2 to 5 minutes a week, under what studies find useful. Sharing a routine between alternate days halved that without saying so. Nothing said how long a level takes.
-- **Added:** weeks, months or years for each level; "Is this really enough? What to expect"; your own pace from what you measured, and what to try after 8 weeks without gain; a reminder to check finished milestones after 60 days; a test that the Android build number goes up with each version, because 11.0 missed it.
-- **Changed:** the amounts go by minutes a week for each part of the body, 5 in levels 1 and 2 and 10 from level 3. Stretches for the same part share them. A routine made by 11.0 gets the new amounts by itself unless it was changed by hand.
-- **Removed:** the line saying Tally never gives a time for a level.
-- **Kept:** the 73 milestones, their order, the kit rule, and the shorter routine on alternate days.
-- **Decisions (AI's):** the times for each level, 5 and 10 minutes a week, and the alternate days staying as the suggestion over 15 minutes. Sources are in `plans/mobility-coach.md`.
+### 2026-12-28: Levels by body part, with realistic amounts and times, in the Stretching Journey (11.1)
+- **Asked for (Po):** "do you really think just 10 minute of stretching everyday will really take stiff person past each level? And how long the estimate will be. I want realistic help fixing the body guide". Then: "sometimes some body part is already on another level, but right now if you cannot move everything past that level, you stuck. So you should have the level separated by body part, not level clumped together like this. So yeah, fix that."
+- **Found wrong in 11.0:** ten levels for the whole body meant one tight part held up the rest. Most parts of the body got 2 to 5 minutes a week, under what studies find useful. Sharing a routine between alternate days halved that without saying so. Nothing said how long a level takes.
+- **Added:** nine body parts, each with its own levels that move on by themselves; a choice of which body parts the routine works on; weeks, months or years for each level; "Is this really enough? What to expect"; your own pace from what you measured, and what to try after 8 weeks without gain; a reminder to check finished milestones after 60 days; a test that the Android build number goes up with each version, because 11.0 missed it.
+- **Changed:** the amounts go by minutes a week for each part of the body, 5 for the easiest milestones and 10 for the rest. Stretches for the same muscle share them. A routine made by 11.0 gets the new amounts by itself unless it was changed by hand.
+- **Removed:** the ten levels for the whole body and their names, and the line saying Tally never gives a time for a level.
+- **Kept:** the 73 milestones, what people have ticked and measured, the kit rule, and the shorter routine on alternate days.
+- **Decisions:** levels by body part are Po's. The AI's: the nine parts and which milestone is on which level, the times for each level, 5 and 10 minutes a week, and the alternate days staying as the suggestion over 15 minutes. Sources are in `plans/mobility-coach.md`.
 - **Not checked:** by a physiotherapist, on a real phone, or against anyone's real progress. The two Bandy studies, Thomas and the dancer study were read as summaries only.
 
 ### 2026-12-28: The shorter layout and the Stretching Journey are built (11.0)
