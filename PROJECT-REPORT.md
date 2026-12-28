@@ -29,6 +29,13 @@ As of 27 December 2026:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
+### 2026-12-28: The prototype's files are kept here
+
+- **Asked for (Po):** hand the rest of the redesign prototype to Claude Duet.
+- **Added:** `plans/redesign-prototype/`, the files the prototype is made from, so another chat can carry on.
+- **Changed / removed:** nothing in the app.
+- **Checked:** the files build the prototype. **Not done:** the eight fixes in `plans/redesign.md`.
+
 ### 2026-12-28: Two jobs added to the pipeline
 
 - **Asked for (Po):** "add this into pipeline first": coaching for stretching and mobility, with as long a list of common milestones as possible for him to review. Also the redesign for beginners. Put both in the repository and merge, then finish the design.

@@ -2,7 +2,7 @@
 
 **Asked for by Po, 28 December 2026.** "One constant comment that I get from Tally is that it looks super complicated, hard to understand, hard to start." Use the design principles in the central working memory. "The back end, everything will work the same. I just want a new front end to make it easier for people who just starting out to using it." And: "Don't do anything yet other than give me the prototype of the design."
 
-**The prototype:** https://claude.ai/artifact/CtsuwoSDhZ1Vp8hZT5eHp7 (private to Po). Its source files are stored with it. It has clickable phone and computer layouts, three possible looks, and a page that gives every part of today's Tally its new place.
+**The prototype:** https://claude.ai/artifact/CtsuwoSDhZ1Vp8hZT5eHp7 (private to Po). The files it is made from are in [redesign-prototype](redesign-prototype/README.md). It has clickable phone and computer layouts, three possible looks, and a page that gives every part of today's Tally its new place.
 
 ## What is wrong now
 
