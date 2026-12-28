@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-c8QF5W/67jXSC4QrL+V9/DbQkgWe2vb71tNfVhN0Ms8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-M9UAYvGzO4K8R/sujoA/0n2t2e9o5M/mXZ72dMHFVtM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1437,6 +1437,12 @@ body.tight .volrow .voltrack {
 }
 .jrnums b {
   color: var(--ink);
+}
+.jrtime {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-bottom: 8px;
 }
 .jrmsg {
   font-size: 13px;
@@ -4438,18 +4444,32 @@ body.tight .jrdetail {
   var jrLevelOf = (id) => JR_LEVELS.findIndex((l) => l.some((m) => m.id === id)) + 1;
   var SX_SIDES = new Set("wall_pec cross_body sleeper thread_needle oh_triceps strap_triceps open_book upper_trap levator neck_side wall_biceps wrist_flexor wrist_extensor standing_quad side_quad kneel_hipflex couch lizard standing_ham strap_ham front_split pigeon figure_four seated_glute worlds_greatest wall_calf soleus ankle_rock side_bend spinal_twist seated_twist leg_swing_fb leg_swing_side hip_cars shoulder_cars low_lunge triangle pyramid eagle_arms lateral_lunge_st adductor_stand cossack_hold ball_foot band_ankle ankle_circles half_split block_split block_pigeon toe_lift toe_spread".split(" "));
   var SX_SHORT = /* @__PURE__ */ new Set(["full_bridge", "camel", "passive_hang", "shoulder_ext", "stick_ohs", "cossack_hold"]);
-  var JR_DOSE = [
-    { hold: 20, rounds: 1 },
-    { hold: 30, rounds: 1 },
-    { hold: 30, rounds: 1 },
-    { hold: 45, rounds: 1 },
-    { hold: 45, rounds: 1 },
-    { hold: 60, rounds: 1 },
-    { hold: 60, rounds: 1 },
-    { hold: 60, rounds: 1 },
-    { hold: 60, rounds: 2 },
-    { hold: 60, rounds: 2 }
-  ];
+  var PARTS = {
+    neck: "levator upper_trap neck_side",
+    side: "side_bend",
+    front: "standing_quad side_quad kneel_hipflex couch low_lunge lizard",
+    outer: "figure_four seated_glute pigeon block_pigeon happy_baby",
+    inner: "butterfly adductor_stand frog wide_fold pancake lateral_lunge_st cossack_hold middle_split",
+    hams: "standing_ham strap_ham half_split seated_fold block_fold pyramid down_dog",
+    split: "front_split block_split",
+    calves: "soleus wall_calf",
+    squat: "deep_squat block_squat stick_ohs",
+    foot: "ball_foot",
+    lowback: "knees_chest",
+    twist: "seated_twist spinal_twist",
+    bridge: "sphinx cobra camel full_bridge",
+    lats: "wall_lat stick_lat puppy roll_thoracic",
+    chest: "behind_clasp shoulder_ext doorway_chest block_chest roller_chest",
+    triceps: "oh_triceps strap_triceps",
+    rear: "sleeper eagle_arms",
+    palm: "wrist_flexor kneel_wrist",
+    backhand: "wrist_extensor reverse_prayer",
+    hang: "passive_hang"
+  };
+  var SX_PART = Object.fromEntries(Object.entries(PARTS).flatMap(([p, l]) => l.split(" ").map((k) => [k, p])));
+  var JR_WEEKLY = [5, 5, 10, 10, 10, 10, 10, 10, 10, 10];
+  var WEEKLY_LEAST = 5;
+  var JR_WEEKS = [[3, 6], [4, 8], [6, 12], [8, 16], [8, 16], [12, 26], [12, 26], [16, 39], [26, 52], [52, 104]];
 
   // src/store/journey.ts
   var JKEY = "tally:journey:v1";
@@ -6743,8 +6763,25 @@ body.tight .jrdetail {
     "jr.lv.10.b": "Side split, standing split and dropping back into a bridge. Bones, not effort, stop some people here.",
     "jr.title": 'Stretching Journey <span class="sub-note">· 73 milestones in 10 levels, easiest first</span>',
     "jr.levels": "Levels",
-    "jr.every": "All ten levels, and how long each takes a day",
-    "jr.every.min": "{n} min a day",
+    "jr.every": "All ten levels: minutes a day, and how long each takes",
+    "jr.every.min": "{n} min a day, about {t}",
+    "jr.sum": "From where you are to the end of level 8: about {t}, one level after the other. Many people never finish levels 9 and 10, and don’t need to.",
+    "jr.sum.top": "Many people never finish levels 9 and 10, and don’t need to.",
+    "jr.time": "Takes about {t} if you start stiff and do the full routine most days.",
+    "jr.time.top": "Takes about {t} of steady practice, going by what coaches say. Some hips never get there.",
+    "jr.t.weeks": "{n} weeks",
+    "jr.t.weeks.1": "1 week",
+    "jr.t.weeks.to": "{a} to {b} weeks",
+    "jr.t.months": "{n} months",
+    "jr.t.months.1": "1 month",
+    "jr.t.months.to": "{a} to {b} months",
+    "jr.t.years": "{n} years",
+    "jr.t.years.1": "1 year",
+    "jr.t.years.to": "{a} to {b} years",
+    "jr.pace": "At your own pace so far: about {t} to go. Gains usually slow down, so the longer time is more likely.",
+    "jr.stuck": "No closer in {n} weeks. Do the full routine most days. Before you go deeper, tense the stretched muscle for 5 seconds, then relax. Lift through your full range too. If it feels like a hard stop and not a pull, it may be bone: skip this one.",
+    "jr.real.h": "Is this really enough? What to expect",
+    "jr.real.b": "<b>Minutes for each muscle matter, not minutes a day.</b> Each part of your body needs about 5 to 10 minutes of holding a week, on each side. That’s why most levels need about 20 minutes a day. Half of that still works, but more slowly.<br><br><b>It starts quickly, then slows down.</b> In studies, people reached about 4 to 6 cm further after 6 to 8 weeks. The times here are for someone who starts stiff and keeps going most days. If you want one thing most, such as the front split, add it to your routine early.<br><br><b>Nobody has measured the top levels.</b> Most studies stop at about 8 weeks. The times from level 4 up are careful guesses, and levels 9 and 10 go by what coaches say. Type in how far away you are every two weeks: your own pace is a better guide than any of these.<br><br><b>Stretching lets you bend further. That’s all it promises.</b> Don’t count on it to cure pain or change your posture. Lifting through your full range, as in a Romanian deadlift or a deep squat, helped about as much as stretching in studies, so do both.<br><br><b>Stop, and some of it goes</b> within 2 to 6 weeks. Check your finished milestones now and then.",
     "jr.lvname": "Level {n}: {name}",
     "jr.lvnow": "you are here",
     "jr.lvdone": "finished",
@@ -6756,6 +6793,7 @@ body.tight .jrdetail {
     "jr.notyet": "not yet",
     "jr.skipped": "skipped",
     "jr.done": "done {date}",
+    "jr.done.check": "done {date}, check you still can",
     "jr.needs": "needs a {kit}, so it doesn’t hold you up",
     "jr.or": "or",
     "jr.and": "and",
@@ -6795,6 +6833,8 @@ body.tight .jrdetail {
     "jr.parts.1": "All every day · {n} min",
     "jr.parts.2": "Two, alternate days · {n} min",
     "jr.parts.3": "Three, taking turns · {n} min",
+    "jr.parts.full": "The full amount: about 10 minutes a week for each muscle, on each side.",
+    "jr.parts.slow": "Shorter days, but about half as much for each muscle. It still works. Expect the longest time given above, or more.",
     "jr.extra": "Includes {n} milestones you picked from other levels.",
     "jr.extra.1": "Includes 1 milestone you picked from another level.",
     "jr.kit": "Uses your {list}.",
@@ -7559,7 +7599,7 @@ body.tight .jrdetail {
     "fill.incl": "{n} estimated",
     "hist.est": "estimate",
     "meth.jr.h": "Stretching journey · levels and minutes",
-    "meth.jr.b": "Coaches agree on a core: touching your toes, the deep squat, the pancake, the splits, the bridge. No published list goes much further or puts them in one order, so the full 73 and their levels are Tally’s own judgement, easiest first. <br><br><b>Minutes a day</b> = every hold in the routine, plus 10 seconds to get into place each time, with 4 seconds for each counted repetition. A stretch done one side at a time counts twice. Holds grow from 20 seconds at level 1 to two rounds of 60 at level 9. <br><br>The American College of Sports Medicine suggests holding for 10 to 30 seconds, at least two or three times a week and best of all daily. A 2024 review of stretching studies (Ingram and colleagues, Sports Medicine) found no further gain past about 4 minutes in one session, or 10 minutes in a week, for each muscle group. So more minutes than your routine gives you won’t get you there faster. <br><br>Tally never says how many weeks a level takes, because that differs too much between people.",
+    "meth.jr.b": "Coaches agree on a core: touching your toes, the deep squat, the pancake, the splits, the bridge. No published list goes much further or puts them in one order, so the full 73 and their levels are Tally’s own judgement, easiest first. <br><br><b>How much stretching.</b> A 2018 review (Thomas and colleagues) found that stretching works from about 5 minutes a week for each muscle, on 5 or more days. A 2025 review (Ingram and colleagues, Sports Medicine) found little more to gain past about 10. So levels 1 and 2 give each part of the body 5 minutes a week on each side, and the rest give 10, over six days. Stretches for the same part share its minutes. No hold is under 30 seconds. A few hard positions, such as the bridge, are held for less and stop at four rounds. Shared between alternate days, each part gets 5. <br><br><b>Minutes a day</b> = every hold, plus 10 seconds to get into place each time, and 4 seconds for each counted repetition. <br><br><b>Weeks and months.</b> In one study, 8 weeks of stretching three times a week added 6 cm to the seated reach. In another, 2 minutes once a week added 4 cm to the standing reach in 6 weeks. Both were young, active people, so a stiff beginner may differ. Hardly any study runs past 12 weeks, so the times from level 4 up are guesses, and those for the splits come from coaches. <br><br><b>Your own pace</b> uses what you typed in the last 13 weeks. The first number is if you keep that speed, the second if you slow to half. <br><br>A 2023 review (Alizadeh and colleagues) found lifting improved flexibility about as much as stretching. One small study scanned 30 professional ballet dancers and found more worn hip cartilage than in other women, so never force the splits.",
     "tab.about": "About",
     "tab.app": "App",
     "tab.appbackup": "App and backup",
@@ -8211,7 +8251,7 @@ body.tight .jrdetail {
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "11.0";
+  var APP_VERSION = "11.1";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -8817,32 +8857,35 @@ body.tight .jrdetail {
   function jrPick(choice, can2) {
     return choice.split("|").find(can2) || null;
   }
-  function jrItems(goals, can2) {
-    const out = /* @__PURE__ */ new Map();
-    goals.forEach((m) => {
-      const d = JR_DOSE[jrLevelOf(m.id) - 1];
+  var DAYS3 = [6, 3, 2];
+  var jrWeekly = (level2, parts = 1) => parts <= 1 ? JR_WEEKLY[level2 - 1] : Math.max(WEEKLY_LEAST, JR_WEEKLY[level2 - 1] / parts);
+  function jrItems(goals2, can2, parts = 1) {
+    const out = /* @__PURE__ */ new Map(), need = {}, count = {};
+    goals2.forEach((m) => {
+      const lv = jrLevelOf(m.id), day = jrWeekly(lv, parts) * 60 / DAYS3[parts - 1];
       m.sx.forEach((c) => {
         const lib = jrPick(c, can2), l = lib && sxLibByKey(lib);
         if (!lib || !l) return;
-        const sides = SX_SIDES.has(lib) ? 2 : 1, short2 = SX_SHORT.has(lib);
-        const it = l.mode === "reps" ? { lib, area: m.area, reps: l.tgt, sets: sides * d.rounds } : { lib, area: m.area, secs: short2 ? l.tgt : d.hold, sets: sides * (short2 && d.hold >= 60 ? d.rounds + 1 : d.rounds) };
-        const was = out.get(lib);
-        if (!was) out.set(lib, it);
-        else {
-          was.sets = Math.max(was.sets, it.sets);
-          if (it.secs) was.secs = Math.max(was.secs || 0, it.secs);
+        const sides = SX_SIDES.has(lib) ? 2 : 1, p = SX_PART[lib] || lib;
+        if (!out.has(lib)) {
+          out.set(lib, l.mode === "reps" ? { lib, area: m.area, reps: l.tgt, sets: sides } : { lib, area: m.area, secs: l.tgt, sets: sides });
+          count[p] = (count[p] || 0) + 1;
         }
+        need[p] = Math.max(need[p] || 0, day);
       });
+    });
+    out.forEach((it) => {
+      if (it.reps) return;
+      const p = SX_PART[it.lib] || it.lib, share = Math.max(30, need[p] / count[p]), short2 = SX_SHORT.has(it.lib);
+      const rounds = short2 ? Math.min(4, Math.ceil(share / it.secs)) : Math.ceil(share / 60);
+      if (!short2) it.secs = Math.ceil(share / rounds / 5) * 5;
+      it.sets *= rounds;
     });
     return [...out.values()].map((x, i) => ({ x, i })).sort((a, b) => JR_AREAS.indexOf(a.x.area) - JR_AREAS.indexOf(b.x.area) || a.i - b.i).map((o) => o.x);
   }
   var jrItemSecs = (it) => (it.sets || 1) * ((it.reps ? it.reps * REP_SECS : it.secs || 0) + MOVE_SECS);
   var jrSecs = (items) => items.reduce((s, it) => s + jrItemSecs(it), 0);
   var jrMins = (items) => items.length ? Math.max(1, Math.round(jrSecs(items) / 60)) : 0;
-  var jrParts = (items) => {
-    const m = jrMins(items);
-    return m <= SPLIT_OVER ? 1 : m <= THREE_OVER ? 2 : 3;
-  };
   function jrSplit(items, parts) {
     if (parts <= 1 || items.length < parts) return [items];
     const total = jrSecs(items), out = Array.from({ length: parts }, () => []);
@@ -8855,6 +8898,16 @@ body.tight .jrdetail {
       done += jrItemSecs(it);
     });
     return out.filter((a) => a.length);
+  }
+  function jrPlan(goals2, can2, parts) {
+    const items = jrItems(goals2, can2, parts);
+    return items.length < parts ? [jrItems(goals2, can2)] : jrSplit(items, parts);
+  }
+  var longest = (days) => Math.max(...days.map(jrMins));
+  function jrParts(goals2, can2) {
+    const m = longest(jrPlan(goals2, can2, 1));
+    if (m <= SPLIT_OVER || longest(jrPlan(goals2, can2, 2)) > m * 0.75) return 1;
+    return m > THREE_OVER ? 3 : 2;
   }
   function jrMainArea(items) {
     const sum = {};
@@ -8873,6 +8926,17 @@ body.tight .jrdetail {
   function jrGoals(j, have2) {
     const lv = jrLevel(j, have2);
     return JR_ALL.filter((m) => jrStateOf(m, j, have2) === "open" && (jrLevelOf(m.id) === lv || j.want.indexOf(m.id) >= 0));
+  }
+  var jrWeeks = (from2, to = from2) => JR_WEEKS.slice(from2 - 1, to).reduce((s, w) => [s[0] + w[0], s[1] + w[1]], [0, 0]);
+  var far = (g) => Math.max(g.a, g.b ?? 0);
+  function jrPace(gaps) {
+    if (!gaps || gaps.length < 2) return null;
+    const last2 = gaps[gaps.length - 1], day = dnum(last2.d), old = gaps.filter((g) => day - dnum(g.d) >= 56);
+    if (old.length && far(old[old.length - 1]) <= far(last2)) return { kind: "stuck", weeks: Math.floor((day - dnum(old[old.length - 1].d)) / 7) };
+    const from2 = gaps.filter((g) => day - dnum(g.d) <= 91)[0], weeks = (day - dnum(from2.d)) / 7, gained = far(from2) - far(last2);
+    if (weeks < 3 || gained <= 0 || far(last2) <= 0) return null;
+    const left = far(last2) / (gained / weeks);
+    return left > 156 ? null : { kind: "pace", weeks: [Math.max(1, Math.round(left)), Math.max(2, Math.round(left * 2))] };
   }
 
   // src/state/journey.ts
@@ -9753,6 +9817,7 @@ body.tight .jrdetail {
   var el4 = (id) => $(id);
   var TOP = JR_LEVELS.length;
   var AGAIN = 14;
+  var CHECK = 60;
   var WEEKDAYS = {
     1: [["sun", "mon", "tue", "wed", "thu", "fri", "sat"]],
     2: [["mon", "wed", "fri"], ["tue", "thu", "sat"]],
@@ -9772,9 +9837,13 @@ body.tight .jrdetail {
   };
   var level = () => jrLevel(S.journey, have());
   var stateOf = (m) => jrStateOf(m, S.journey, have());
-  var wanted = () => jrItems(jrGoals(S.journey, have()), can);
+  var goals = () => jrGoals(S.journey, have());
+  var wanted = () => jrItems(goals(), can);
   var planKey = (parts) => JSON.stringify(parts.map((p) => p.map((i) => [i.lib, i.secs || 0, i.reps || 0, i.sets])));
-  var partsOf = (items) => jrSplit(items, S.journey.parts || jrParts(items));
+  var planned = () => {
+    const g = goals();
+    return jrPlan(g, can, S.journey.parts || jrParts(g, can));
+  };
   var minsList = (parts) => {
     const m = parts.map(jrMins);
     return m.every((x) => x === m[0]) ? String(m[0]) : m.slice(0, -1).join(", ") + " " + t("jr.and") + " " + m[m.length - 1];
@@ -9800,7 +9869,7 @@ body.tight .jrdetail {
   async function build() {
     const items = wanted();
     if (!items.length) return false;
-    const parts = partsOf(items), was = madeLive(), names = [];
+    const parts = planned(), was = madeLive(), names = [];
     if (!was && S.routines.sx.length + parts.length > MAX_ROUTINES) {
       note = tf("jr.toomany", { n: MAX_ROUTINES });
       return false;
@@ -9833,8 +9902,11 @@ body.tight .jrdetail {
     return ok;
   }
   async function follow() {
-    if (madeLive() && !edited() && wanted().length && planKey(partsOf(wanted())) !== S.journey.made.plan) await build();
+    if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made.plan) await build();
     else await saveJourney();
+  }
+  async function journeyStarted() {
+    if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made.plan) await build();
   }
   async function journeyKitChanged() {
     if (S.journey.made) await follow();
@@ -9853,7 +9925,10 @@ body.tight .jrdetail {
   }
   function status(m) {
     const s = stateOf(m);
-    if (s === "done") return tf("jr.done", { date: fmtDM(S.journey.done[m.id]) });
+    if (s === "done") {
+      const d = S.journey.done[m.id];
+      return tf(dnum(localDate()) - dnum(d) >= CHECK ? "jr.done.check" : "jr.done", { date: fmtDM(d) });
+    }
     if (s === "skip") return t("jr.skipped");
     if (s === "kit") return tf("jr.needs", { kit: m.kit.split("|").map((k) => t("eq." + k).toLowerCase()).join(" " + t("jr.or") + " ") });
     return gapText(m) || t("jr.notyet");
@@ -9862,11 +9937,21 @@ body.tight .jrdetail {
     const side = SX_SIDES.has(it.lib), rounds = side ? it.sets / 2 : it.sets;
     return (it.reps ? tn("mob.repsn", it.reps) : tf("jr.secs", { n: it.secs })) + (side ? " " + t("jr.each") : "") + (rounds > 1 ? " × " + rounds : "");
   }
+  function span([lo, hi]) {
+    const [u, by, step] = hi <= 12 ? ["weeks", 1, 1] : lo < 52 ? ["months", 52 / 12, 1] : ["years", 52, 0.5];
+    const at3 = (w) => Math.max(step, Math.round(w / by / step) * step), a = at3(lo), b = at3(hi);
+    return a === b ? tn("jr.t." + u, b) : tf("jr.t." + u + ".to", { a, b });
+  }
+  function paceHtml(m) {
+    const p = m.unit === "cm" && stateOf(m) !== "done" ? jrPace(S.journey.gaps[m.id]) : null;
+    if (!p) return "";
+    return `<div class="${p.kind === "stuck" ? "jrcare" : "jrline"}">${esc(p.kind === "stuck" ? tf("jr.stuck", { n: p.weeks }) : tf("jr.pace", { t: span(p.weeks) }))}</div>`;
+  }
   function detail(m) {
     const s = stateOf(m), g = S.journey.gaps[m.id] || [], u = unit(m), last2 = g[g.length - 1], mine = jrLevelOf(m.id) === level();
     const box = (side, label) => `<label class="jrin"><span>${esc(label)}</span><input type="number" min="0" max="3600" step="${m.unit === "cm" ? 0.5 : 1}" inputmode="decimal" data-side="${side}" placeholder="${last2 ? side === "a" ? last2.a : last2.b ?? "" : ""}"><em>${esc(u.trim())}</em></label>`;
     const line = g.length > 1 ? `<div class="jrline">${esc(tf("jr.line", { list: g.slice(-5).map((x) => x.b == null ? String(x.a) : x.a + "/" + x.b).join(" → "), u, date: fmtDM(g[Math.max(0, g.length - 5)].d) }))}</div>` : "";
-    const measure2 = m.unit === "yes" || s === "done" ? "" : `<div class="jrmeasure"><div class="ctl-lbl">${esc(t("jr.g." + m.id))}</div><div class="jrins">${m.each ? box("a", t("jr.left")) + box("b", t("jr.right")) : box("a", t("jr.now"))}<button type="button" class="collbtn" data-gap="${m.id}">${esc(t("btn.saveshort"))}</button></div>${line}</div>`;
+    const measure2 = m.unit === "yes" || s === "done" ? "" : `<div class="jrmeasure"><div class="ctl-lbl">${esc(t("jr.g." + m.id))}</div><div class="jrins">${m.each ? box("a", t("jr.left")) + box("b", t("jr.right")) : box("a", t("jr.now"))}<button type="button" class="collbtn" data-gap="${m.id}">${esc(t("btn.saveshort"))}</button></div>${line}${paceHtml(m)}</div>`;
     const items = jrItems([m], can);
     const ways = `<div class="jrways"><b>${esc(t("jr.ways"))}</b> ${items.length ? items.map((it) => esc(t("sxlib." + it.lib)) + " <span>" + esc(dose(it)) + "</span>").join(" · ") : esc(t("jr.noways"))}</div>`;
     const inIt = S.journey.want.indexOf(m.id) >= 0;
@@ -9881,8 +9966,8 @@ body.tight .jrdetail {
     if (view !== lv && !(lv > TOP && view === TOP)) return "";
     const items = wanted(), made = madeLive(), extra = jrGoals(S.journey, have()).filter((m) => jrLevelOf(m.id) !== lv).length;
     if (!items.length) return "";
-    const auto = jrParts(items), parts = partsOf(items), n = parts.length, outdated = made && planKey(parts) !== made.plan;
-    const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t("jr.parts"))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map((k) => `<button type="button" class="${k === n ? "on" : ""}" data-parts="${k}">${esc(tf("jr.parts." + k, { n: minsList(jrSplit(items, k)) }))}</button>`).join("")}</div>` : "";
+    const g = goals(), auto = jrParts(g, can), parts = planned(), n = parts.length, outdated = made && planKey(parts) !== made.plan;
+    const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t("jr.parts"))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map((k) => `<button type="button" class="${k === n ? "on" : ""}" data-parts="${k}">${esc(tf("jr.parts." + k, { n: minsList(jrPlan(g, can, k)) }))}</button>`).join("")}</div><div class="sxnote">${esc(t(n > 1 ? "jr.parts.slow" : "jr.parts.full"))}</div>` : "";
     const kit = have().filter((k) => items.some((i) => sxLibByKey(i.lib).eq.indexOf(k) >= 0));
     const kitLine = `<div class="sxnote">${esc(kit.length ? tf("jr.kit", { list: kit.map((k) => t("eq." + k).toLowerCase()).join(", ") }) : t("jr.kit.none"))} <button type="button" class="jrlink" data-gym="1">${esc(t("jr.kit.change"))}</button></div>`;
     const what = made ? `<div class="jrmade"><b>${esc(made.ids.map((id) => routineById("sx", id).name).join(" · "))}</b><span>${esc(edited() ? t("jr.yours") : tf(n > 1 ? "jr.inlog.n" : "jr.inlog", { n: minsList(parts) }))}</span></div>` : "";
@@ -9900,16 +9985,19 @@ body.tight .jrdetail {
     }).join("");
     const L = JR_LEVELS[view - 1], open3 = L.filter((m) => stateOf(m) === "open"), done = L.filter((m) => stateOf(m) === "done").length, items = jrItems(open3, can);
     const tag = !open3.length ? "jr.lvdone" : view === lv ? "jr.lvnow" : "jr.lvlater";
-    const parts = jrSplit(items, jrParts(items));
-    el4("jrHead").innerHTML = `<div class="jrtitle"><b>${esc(tf("jr.lvname", { n: view, name: t("jr.lv." + view) }))}</b><span class="xtag still">${esc(t(tag))}</span></div><div class="jrsay">${esc(t("jr.lv." + view + ".b"))}</div><div class="jrnums"><div><b>${done}</b> ${esc(tf("jr.of", { n: L.length }))}</div><div>${open3.length ? `<b>${jrMins(items)} min</b> ${esc(t("jr.aday"))}${parts.length > 1 ? " " + esc(tf("jr.orsplit", { n: minsList(parts) })) : ""}` : ""}</div><div>${esc(tf("jr.total", { n: doneAll, of: JR_LEVELS.flat().length }))}</div></div><div class="voltrack"><i style="width:${Math.round(done / L.length * 100)}%"></i></div><div class="jrmsg" id="jrMsg" role="status">${esc(note)}</div>`;
+    const parts = jrPlan(open3, can, jrParts(open3, can));
+    el4("jrHead").innerHTML = `<div class="jrtitle"><b>${esc(tf("jr.lvname", { n: view, name: t("jr.lv." + view) }))}</b><span class="xtag still">${esc(t(tag))}</span></div><div class="jrsay">${esc(t("jr.lv." + view + ".b"))}</div><div class="jrnums"><div><b>${done}</b> ${esc(tf("jr.of", { n: L.length }))}</div><div>${open3.length ? `<b>${jrMins(items)} min</b> ${esc(t("jr.aday"))}${parts.length > 1 ? " " + esc(tf("jr.orsplit", { n: minsList(parts) })) : ""}` : ""}</div><div>${esc(tf("jr.total", { n: doneAll, of: JR_LEVELS.flat().length }))}</div></div>` + (open3.length ? `<div class="jrtime">${esc(tf(view >= 9 ? "jr.time.top" : "jr.time", { t: span(jrWeeks(view)) }))}</div>` : "") + `<div class="voltrack"><i style="width:${Math.round(done / L.length * 100)}%"></i></div><div class="jrmsg" id="jrMsg" role="status">${esc(note)}</div>`;
     el4("jrRoutine").innerHTML = routineHtml(lv);
     el4("jrList").innerHTML = L.map(rowHtml).join("");
     el4("jrFoot").innerHTML = `${open3.length ? `<button type="button" class="addmove" id="jrAll">${esc(t(armed ? "jr.all.again" : "jr.all"))}</button>` : ""}<details class="why"${listOpen ? " open" : ""} id="jrEvery"><summary>${esc(t("jr.every"))}</summary>${JR_LEVELS.map((l, i) => {
-      const n = i + 1, left = l.filter((m) => stateOf(m) === "open"), its = jrItems(left, can), p = jrSplit(its, jrParts(its));
-      return `<button type="button" class="jrlvrow" data-lv="${n}"><span>${n}</span><b>${esc(t("jr.lv." + n))}</b><em>${esc(left.length ? tf("jr.every.min", { n: jrMins(its) }) + (p.length > 1 ? " " + tf("jr.orsplit", { n: minsList(p) }) : "") : t("jr.lvdone"))}</em></button>`;
-    }).join("")}</details><details class="why"${safeOpen ? " open" : ""} id="jrSafe"><summary>${esc(t("jr.safe.h"))}</summary><div class="sxnote">${t("jr.safe.b")}</div></details>`;
+      const n = i + 1, left = l.filter((m) => stateOf(m) === "open"), its = jrItems(left, can);
+      return `<button type="button" class="jrlvrow" data-lv="${n}"><span>${n}</span><b>${esc(t("jr.lv." + n))}</b><em>${esc(left.length ? tf("jr.every.min", { n: jrMins(its), t: span(jrWeeks(n)) }) : t("jr.lvdone"))}</em></button>`;
+    }).join("")}<div class="sxnote">${esc(lv <= 8 ? tf("jr.sum", { t: span(jrWeeks(lv, 8)) }) : t("jr.sum.top"))}</div></details><details class="why"${realOpen ? " open" : ""} id="jrReal"><summary>${esc(t("jr.real.h"))}</summary><div class="sxnote">${t("jr.real.b")}</div></details><details class="why"${safeOpen ? " open" : ""} id="jrSafe"><summary>${esc(t("jr.safe.h"))}</summary><div class="sxnote">${t("jr.safe.b")}</div></details>`;
     el4("jrEvery").addEventListener("toggle", () => {
       listOpen = el4("jrEvery").open;
+    });
+    el4("jrReal").addEventListener("toggle", () => {
+      realOpen = el4("jrReal").open;
     });
     el4("jrSafe").addEventListener("toggle", () => {
       safeOpen = el4("jrSafe").open;
@@ -9917,6 +10005,7 @@ body.tight .jrdetail {
   }
   var safeOpen = false;
   var listOpen = false;
+  var realOpen = false;
   function disarm() {
     armed = false;
     if (armTimer) clearTimeout(armTimer);
@@ -9978,13 +10067,13 @@ body.tight .jrdetail {
     }
     disarm();
     if (d.lv) {
-      const far = b.classList.contains("jrlvrow");
+      const far2 = b.classList.contains("jrlvrow");
       view = +d.lv;
       openId = 0;
       note = "";
       drawJourney();
       refocus(`.jrlv[data-lv="${d.lv}"]`);
-      if (far) jumpTo($("cardJourney"));
+      if (far2) jumpTo($("cardJourney"));
     } else if (d.open) {
       openId = openId === +d.open ? 0 : +d.open;
       drawJourney();
@@ -13781,7 +13870,7 @@ body.tight .jrdetail {
     if (!grid) return;
     const today2 = localDate(), start = weekStart(today2), todayIdx = (/* @__PURE__ */ new Date(today2 + "T12:00:00")).getDay();
     const wk = S.entries.filter((e) => e.date >= start && e.date <= today2), ptg = protTarget2(), pok = protOk2(), tgt = S.settings.kcalTarget;
-    const done = wk.filter(trained), planned = sessionTarget(), cr = calRecommend2(), rec = cr.enough ? cr.target : null;
+    const done = wk.filter(trained), planned2 = sessionTarget(), cr = calRecommend2(), rec = cr.enough ? cr.target : null;
     const plannedSoFar = DAYS2.filter((d, i) => i <= todayIdx && sessionEx(d.key).length).length;
     const recs = [];
     S.catalogue.forEach((ex) => {
@@ -13801,7 +13890,7 @@ body.tight .jrdetail {
       cnt[weekState(k, w, lo, hi, mute)]++;
     });
     const cell = (lbl, val, sub) => `<div class="cstat"><div class="cs-lbl">${esc(lbl)}</div><div class="cs-val">${val}</div><div class="cs-sub">${esc(sub)}</div></div>`;
-    grid.innerHTML = cell(t("rev.sessions"), done.length + (planned ? `<span>/ ${planned}</span>` : ""), t(planned ? "rev.planned" : "rev.noplan")) + cell(t("rev.records"), String(recs.length), recs.length ? recs.slice(0, 3).join(", ") + (recs.length > 3 ? " …" : "") : t("rev.norecs")) + cell(t("rev.weight"), dW == null ? "—" : fmtSigned(dW) + "<span>kg</span>", t(dW != null ? "rev.trendwk" : wIn ? "rev.notrend" : "rev.noweigh")) + cell(t("rev.food"), kAvg == null ? "—" : kAvg.toLocaleString() + "<span>kcal</span>", tn("rev.kcalsub", kd.length - kEst, { target: tgt.toLocaleString() }) + (kEst ? " · " + tf("fill.incl", { n: kEst }) : "")) + cell(t("rev.protein"), pAvg == null ? "—" : pAvg + "<span>g</span>", tn("rev.protsub", pd.length - pEst, { target: ptg, ok: pok }) + (pEst ? " · " + tf("fill.incl", { n: pEst }) : "")) + cell(t("rev.muscles"), tagged ? String(cnt.ok) : "—", tagged ? tf("rev.mussub", { track: cnt.track, under: cnt.low + cnt.sofar, over: cnt.high, muted: cnt.muted }) : t("rev.nomus"));
+    grid.innerHTML = cell(t("rev.sessions"), done.length + (planned2 ? `<span>/ ${planned2}</span>` : ""), t(planned2 ? "rev.planned" : "rev.noplan")) + cell(t("rev.records"), String(recs.length), recs.length ? recs.slice(0, 3).join(", ") + (recs.length > 3 ? " …" : "") : t("rev.norecs")) + cell(t("rev.weight"), dW == null ? "—" : fmtSigned(dW) + "<span>kg</span>", t(dW != null ? "rev.trendwk" : wIn ? "rev.notrend" : "rev.noweigh")) + cell(t("rev.food"), kAvg == null ? "—" : kAvg.toLocaleString() + "<span>kcal</span>", tn("rev.kcalsub", kd.length - kEst, { target: tgt.toLocaleString() }) + (kEst ? " · " + tf("fill.incl", { n: kEst }) : "")) + cell(t("rev.protein"), pAvg == null ? "—" : pAvg + "<span>g</span>", tn("rev.protsub", pd.length - pEst, { target: ptg, ok: pok }) + (pEst ? " · " + tf("fill.incl", { n: pEst }) : "")) + cell(t("rev.muscles"), tagged ? String(cnt.ok) : "—", tagged ? tf("rev.mussub", { track: cnt.track, under: cnt.low + cnt.sofar, over: cnt.high, muted: cnt.muted }) : t("rev.nomus"));
     const gap = tagged ? MUSCLES.find((m) => w.proj[m.key] === 0 && mute.indexOf(m.key) < 0) : null;
     let one2;
     if (!wk.some(isLogged)) one2 = t("rev.one.empty");
@@ -14340,6 +14429,13 @@ body.tight .jrdetail {
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "11.1", date: "2026-12-28", notes: [
+      "The Stretching Journey now says how long each level takes, in weeks, months or years, for someone who starts stiff. It also says what to expect from stretching and what not to.",
+      "The daily amounts were too low in most levels, and sharing a routine between alternate days halved them without saying so. Each part of your body now gets 5 minutes a week on each side in levels 1 and 2, and 10 from level 3. Most levels need about 20 minutes a day. A shorter routine on alternate days is still there, with what it costs you.",
+      "A routine the journey made for you gets the new amounts by itself. One you changed yourself is left alone.",
+      "Type in how far away you are every two weeks and Tally works out the time left at your own pace. If you’ve gained nothing in 8 weeks, it says what to try.",
+      "Finished milestones ask to be checked again after 60 days, because some flexibility goes within weeks of stopping."
+    ] },
     { v: "11.0", date: "2026-12-28", notes: [
       "A shorter layout. Each page is split into tabs, so the longest page on a phone goes from about eleven screens to three. The look is the same and nothing has been taken out.",
       "On a phone, the pages sit along the bottom and the week is one row. Tap a day to see its lifts, or Whole week for the full view. On a computer, things sit side by side in two columns.",
@@ -14987,6 +15083,7 @@ body.tight .jrdetail {
       await initPlace();
       if (S.loadFailed) flash(t("msg.loadfail.read"), true);
       else {
+        await journeyStarted();
         await abMaybeShow();
         clMaybeShow(!S.entries.length);
         oddMaybeShow();

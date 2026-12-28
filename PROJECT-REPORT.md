@@ -17,7 +17,7 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 As of 28 December 2026:
 
-- **Version:** 11.0 is live on the website since 28 December (PR #15), on Po's word: "Put it live". The Android release of 11.0 was asked for the same day ("Do android version for me I give permission"); its build number is 89, which the 11.0 pull request had left at 88.
+- **Version:** 11.0 is live on the website and for Android since 28 December, on Po's word ("Put it live", "Do android version for me I give permission"). 11.1 is built and waits for Po.
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,16 @@ As of 28 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-28: Realistic amounts and times for the Stretching Journey (11.1)
+- **Asked for (Po):** "do you really think just 10 minute of stretching everyday will really take stiff person past each level? And how long the estimate will be. I want realistic help fixing the body guide".
+- **Found wrong in 11.0:** most parts of the body got 2 to 5 minutes a week, under what studies find useful. Sharing a routine between alternate days halved that without saying so. Nothing said how long a level takes.
+- **Added:** weeks, months or years for each level; "Is this really enough? What to expect"; your own pace from what you measured, and what to try after 8 weeks without gain; a reminder to check finished milestones after 60 days; a test that the Android build number goes up with each version, because 11.0 missed it.
+- **Changed:** the amounts go by minutes a week for each part of the body, 5 in levels 1 and 2 and 10 from level 3. Stretches for the same part share them. A routine made by 11.0 gets the new amounts by itself unless it was changed by hand.
+- **Removed:** the line saying Tally never gives a time for a level.
+- **Kept:** the 73 milestones, their order, the kit rule, and the shorter routine on alternate days.
+- **Decisions (AI's):** the times for each level, 5 and 10 minutes a week, and the alternate days staying as the suggestion over 15 minutes. Sources are in `plans/mobility-coach.md`.
+- **Not checked:** by a physiotherapist, on a real phone, or against anyone's real progress. The two Bandy studies, Thomas and the dancer study were read as summaries only.
 
 ### 2026-12-28: The shorter layout and the Stretching Journey are built (11.0)
 

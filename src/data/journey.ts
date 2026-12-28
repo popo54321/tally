@@ -129,8 +129,20 @@ export const SX_SIDES = new Set(('wall_pec cross_body sleeper thread_needle oh_t
   + 'band_ankle ankle_circles half_split block_split block_pigeon toe_lift toe_spread').split(' '));
 /** Hard positions held for a short time, more often rather than for longer. */
 export const SX_SHORT = new Set(['full_bridge', 'camel', 'passive_hang', 'shoulder_ext', 'stick_ohs', 'cossack_hold']);
-/** For each level: seconds each stretch is held, and how many rounds. */
-export const JR_DOSE: { hold: number; rounds: number }[] = [
-  { hold: 20, rounds: 1 }, { hold: 30, rounds: 1 }, { hold: 30, rounds: 1 }, { hold: 45, rounds: 1 }, { hold: 45, rounds: 1 },
-  { hold: 60, rounds: 1 }, { hold: 60, rounds: 1 }, { hold: 60, rounds: 1 }, { hold: 60, rounds: 2 }, { hold: 60, rounds: 2 },
-];
+/** The part of the body each held stretch works on. Stretches for one part share its minutes, because the studies
+ *  count time per muscle, not per stretch. Counted movements aren't here: they are practice, not time under stretch. */
+const PARTS = {
+  neck: 'levator upper_trap neck_side', side: 'side_bend', front: 'standing_quad side_quad kneel_hipflex couch low_lunge lizard',
+  outer: 'figure_four seated_glute pigeon block_pigeon happy_baby', inner: 'butterfly adductor_stand frog wide_fold pancake lateral_lunge_st cossack_hold middle_split',
+  hams: 'standing_ham strap_ham half_split seated_fold block_fold pyramid down_dog', split: 'front_split block_split', calves: 'soleus wall_calf',
+  squat: 'deep_squat block_squat stick_ohs', foot: 'ball_foot', lowback: 'knees_chest', twist: 'seated_twist spinal_twist', bridge: 'sphinx cobra camel full_bridge',
+  lats: 'wall_lat stick_lat puppy roll_thoracic', chest: 'behind_clasp shoulder_ext doorway_chest block_chest roller_chest', triceps: 'oh_triceps strap_triceps',
+  rear: 'sleeper eagle_arms', palm: 'wrist_flexor kneel_wrist', backhand: 'wrist_extensor reverse_prayer', hang: 'passive_hang',
+};
+export const SX_PART: Record<string, string> = Object.fromEntries(Object.entries(PARTS).flatMap(([p, l]) => l.split(' ').map(k => [k, p])));
+/** Minutes of holding a week for each part of the body, on each side. 5 is about the least that reliably works (Thomas
+ *  2018); past about 10 the studies find little more (Ingram 2025). See the method text 'meth.jr.b'. */
+export const JR_WEEKLY = [5, 5, 10, 10, 10, 10, 10, 10, 10, 10], WEEKLY_LEAST = 5;
+/** Weeks a level takes someone who starts stiff and keeps to the full routine: from, to. Levels 1 to 3 lean on studies
+ *  of 4 to 12 weeks, 4 to 8 stretch those further, and 9 and 10 are coaches' experience: nobody has measured them. */
+export const JR_WEEKS: [number, number][] = [[3, 6], [4, 8], [6, 12], [8, 16], [8, 16], [12, 26], [12, 26], [16, 39], [26, 52], [52, 104]];

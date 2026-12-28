@@ -27,17 +27,17 @@ These steps are a suggestion around Po's decision above.
 5. **Test again** every two weeks or so. The gap goes on a line, and the coach keeps the plan or changes it.
 6. **Done** stays marked, with the date. It can be checked again later.
 
-The coach never promises a date. Bone shape means some people will never do a full side split or a very deep squat, and Tally should say so plainly.
+The coach gives a range of time and never promises a date. Bone shape means some people will never do a full side split or a very deep squat, and Tally should say so plainly.
 
 ## The list: 73 milestones in ten levels
 
 Po, 28 December 2026: "Rightnow I see it as just 73 list. Make it a level start from easiest to hardest and estimate how each routine to unlock that level going to take per day too." The numbers are those of the first list, which had no order.
 
-The minutes are for someone who can do none of the level yet and has no kit. They come from `src/core/journey.ts`: each hold, plus 10 seconds to get into place, with one-sided stretches counted twice. "Or" means the first one the person has the kit for.
+The minutes are for someone who can do none of the level yet and has no kit. They come from `src/core/journey.ts`: each part of the body gets 5 minutes of holding a week on each side (levels 1 and 2) or 10 (level 3 up), over six days, plus 10 seconds to get into place each time. The weeks and months are for someone who starts stiff and does the full routine most days; see "How long a level takes". "Or" means the first one the person has the kit for.
 
 ### Level 1: Loosen up
 
-**10 minutes a day**. Neck, back, hips and wrists. Most people can do some of these already.
+**15 minutes a day**. About 3 to 6 weeks. Neck, back, hips and wrists. Most people can do some of these already.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -52,7 +52,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 2: Everyday life
 
-**15 minutes a day**. Shoes on, sitting on the floor, reaching your own back.
+**19 minutes a day**. About 4 to 8 weeks. Shoes on, sitting on the floor, reaching your own back.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -66,7 +66,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 3: First reaches
 
-**13 minutes a day**. Your toes, your ankles and an easy backbend.
+**21 minutes a day**, or 11 and 10 minutes on alternate days at about half the dose. About 6 to 12 weeks. Your toes, your ankles and an easy backbend.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -81,7 +81,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 4: Down to the floor
 
-**17 minutes a day**, or 9 and 8 minutes on alternate days. The deep squat, and sitting low without your hands.
+**23 minutes a day**, or 12 and 11 minutes on alternate days at about half the dose. About 2 to 4 months. The deep squat, and sitting low without your hands.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -96,7 +96,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 5: Hold it longer
 
-**13 minutes a day**. Longer holds, and shoulders that open all the way.
+**20 minutes a day**, or 9 and 11 minutes on alternate days at about half the dose. About 2 to 4 months. Longer holds, and shoulders that open all the way.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -111,7 +111,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 6: Open hips and shoulders
 
-**19 minutes a day**, or 10 and 10 minutes on alternate days. Palms to the floor, butterfly, pigeon and the overhead squat.
+**19 minutes a day**, or 8 and 11 minutes on alternate days at about half the dose. About 3 to 6 months. Palms to the floor, butterfly, pigeon and the overhead squat.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -126,7 +126,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 7: Bend back
 
-**20 minutes a day**, or 9 and 11 minutes on alternate days. The camel, wide legs and the frog.
+**29 minutes a day**, or 16 and 13 minutes on alternate days at about half the dose. About 3 to 6 months. The camel, wide legs and the frog.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -141,7 +141,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 8: Fold flat
 
-**24 minutes a day**, or 12 and 12 minutes on alternate days. Flat folds, half lotus and the full bridge.
+**30 minutes a day**, or 16 and 15 minutes on alternate days at about half the dose. About 4 to 9 months. Flat folds, half lotus and the full bridge.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -156,7 +156,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 9: Front splits
 
-**34 minutes a day**, or 19 and 16 minutes on alternate days. Both front splits, the pancake and full lotus.
+**22 minutes a day**, or 12 and 10 minutes on alternate days at about half the dose. About 6 to 12 months. Both front splits, the pancake and full lotus.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -169,7 +169,7 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 ### Level 10: The hardest ones
 
-**29 minutes a day**, or 16 and 13 minutes on alternate days. Side split, standing split and dropping back into a bridge. Bones, not effort, stop some people here.
+**17 minutes a day**, or 9 and 8 minutes on alternate days at about half the dose. About 1 to 2 years. Side split, standing split and dropping back into a bridge. Bones, not effort, stop some people here.
 
 | No. | Can you do this? | Stretches | Kit |
 |---|---|---|---|
@@ -188,12 +188,23 @@ The minutes are for someone who can do none of the level yet and has no kit. The
 
 The points on coaches and the knee-to-wall test were read as search summaries only. Most pass marks have no published source and are the AI's judgement. The safety advice is general: warm up, no pain, and ask a doctor first with pregnancy, injury, neck or back trouble, or very bendy joints.
 
+## How long a level takes
+
+Po, 28 December 2026: "do you really think just 10 minute of stretching everyday will really take stiff person past each level? And how long the estimate will be. I want realistic help". The answer for most levels was no, and 11.1 changed the doses.
+
+- **How much:** at least 5 minutes a week for each muscle, on 5 or more days ([Thomas 2018](https://pubmed.ncbi.nlm.nih.gov/29506306/), read as a summary). Little more past 10 minutes a week (Ingram, above). But a bigger review found no link between time spent and gain ([Konrad 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10980866)), and says its results may not hold for extreme flexibility.
+- **How fast:** 8 weeks at three sessions a week added 6 cm to the seated reach, in a study of 18 ([Andersen 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11212372/)). Six weeks of 2 minutes once a week added 4 cm to the standing reach ([2026 trial](https://www.mdpi.com/2077-0383/15/15/5783)). Calf stretching adds only 2 to 3 degrees at the ankle ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC2465055)).
+- **The splits:** no study was found that follows stiff adults to a split. Two coaching sites say 6 to 12 months for a beginner's front split and 12 to 18 months or more, or never, for the side split ([one](https://getfitcraft.com/guides/how-to-do-the-splits), [two](https://theworkoutmag.com/learn/how-long-to-do-splits-flexibility-timeline)).
+- **Stopping:** some of the gain goes within 2 to 6 weeks ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC12638565)).
+- **Lifting** improved flexibility about as much as stretching, in 7 mixed-quality studies (Alizadeh 2023).
+- **The weeks for each level are the AI's estimate** from the points above. Levels 1 to 3 lean on studies, 4 to 8 stretch those further, 9 and 10 follow coaches. The person's own measurements beat all of them.
+
 ## How the open questions were settled
 
 1. **Which ones stay?** All 73, sorted into levels (Po).
 2. **Test first, or pick a goal?** Neither is forced. You start at level 1, tick what you can do, and can tick a whole level at once. A milestone from any other level can be added to the routine. (AI's choice.)
 3. **Centimetres or pictures?** Centimetres, seconds or degrees, never required, with a line saying what counts. There are no drawings yet. (AI's choice.)
-4. **Splitting a long routine:** over 15 minutes it is made as two, with the choice of all in one or, when very long, three. (Follows Po's idea; the limit is the AI's.)
+4. **Splitting a long routine:** over 15 minutes it is made as two, where that makes the days at least a quarter shorter. Each muscle then gets about 5 minutes a week, not 10, and the card says so, with the choice of all in one. (Follows Po's idea; the limit is the AI's.)
 5. **Weekdays or strictly every other day?** Weekdays: Monday, Wednesday, Friday and Tuesday, Thursday, Saturday. (AI's choice.)
 6. **Where does it live?** Guide, on its own Stretching tab. On the Workout page it made one tab over four screens long. (AI's choice.)
 
@@ -207,4 +218,4 @@ The points on coaches and the knee-to-wall test were read as search summaries on
 ## Still open
 
 - Drawings of each milestone.
-- A physiotherapist hasn't checked the order, the doses or the warnings.
+- A physiotherapist hasn't checked the order, the doses, the weeks or the warnings.

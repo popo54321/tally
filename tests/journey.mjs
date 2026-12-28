@@ -17,7 +17,7 @@ const lib = new Map(J.SX_LIB.map(l => [l.key, l])), can = have => k => lib.get(k
 {
   const ids = J.JR_ALL.map(m => m.id);
   ok(ids.length === 73 && new Set(ids).size === 73 && Math.min(...ids) === 1 && Math.max(...ids) === 73, 'all 73 milestones, each in exactly one level');
-  ok(J.JR_LEVELS.length === 10 && J.JR_DOSE.length === 10, 'ten levels');
+  ok(J.JR_LEVELS.length === 10 && J.JR_WEEKLY.length === 10 && J.JR_WEEKS.length === 10 && J.JR_WEEKS.every(([a, b], i) => a < b && (!i || a >= J.JR_WEEKS[i - 1][0])), 'ten levels, each with its minutes a week and the weeks it takes');
   const used = J.JR_ALL.flatMap(m => m.sx.flatMap(c => c.split('|')));
   ok(used.every(k => lib.has(k)) && [...J.SX_SIDES, ...J.SX_SHORT, ...J.SX_FLOOR].every(k => lib.has(k)), 'every stretch named is in the library');
   ok(J.JR_ALL.every(m => m.kit || m.sx.every(c => c.split('|').some(k => !lib.get(k).eq.length))), 'every milestone that needs no kit has a stretch that needs none');
@@ -26,18 +26,31 @@ const lib = new Map(J.SX_LIB.map(l => [l.key, l])), can = have => k => lib.get(k
   ok(easier.every(([a, b]) => ids.indexOf(a) < ids.indexOf(b)), 'what one milestone builds on always comes before it');
   ok([...J.EQUIP].sort().join() === J.EQUIP_GROUPS.flatMap(g => g.items).sort().join(), 'every kind of kit is in one My Gym group');
   // any mix of kit: never a stretch the person can't do, and never too long to share out
-  let bad = 0, worst = 0; const kits = ['yoga_block', 'stick', 'stretch_strap', 'foam_roller', 'bands', 'massage_ball', 'pullup_bar', 'bench', 'rings', 'stability_ball'];
+  // the dose: over a week, each part of the body gets its minutes on each side (5 at least, 10 from level 3), however it is shared out
+  const DAYS = [6, 3, 2], enough = (goals, c) => [1, 2, 3].every(n => {
+    const got = {}, want = {}, days = J.jrPlan(goals, c, n), k = days.length;
+    days.flat().forEach(i => { if (i.secs) { const p = J.SX_PART[i.lib]; got[p] = (got[p] || 0) + i.secs * i.sets / (J.SX_SIDES.has(i.lib) ? 2 : 1) * DAYS[k - 1]; } });
+    goals.forEach(m => m.sx.forEach(s => { const l = J.jrPick(s, c); if (l && lib.get(l).mode !== 'reps') { const p = J.SX_PART[l]; want[p] = Math.max(want[p] || 0, 60 * (k === 1 ? J.JR_WEEKLY[J.jrLevelOf(m.id) - 1] : Math.max(5, J.JR_WEEKLY[J.jrLevelOf(m.id) - 1] / k))); } }));
+    return Object.keys(want).every(p => got[p] >= want[p] || days.flat().some(i => J.SX_PART[i.lib] === p && J.SX_SHORT.has(i.lib) && i.sets >= 4)) && days.flat().every(i => !i.secs || i.secs <= 60 && (i.secs >= 30 || J.SX_SHORT.has(i.lib)));
+  });
+  ok(J.JR_ALL.every(m => m.sx.every(s => s.split('|').every(k => lib.get(k).mode === 'reps' || J.SX_PART[k]))), 'every held stretch says which part of the body it is for');
+  let bad = 0, worst = 0, weak = 0; const kits = ['yoga_block', 'stick', 'stretch_strap', 'foam_roller', 'bands', 'massage_ball', 'pullup_bar', 'bench', 'rings', 'stability_ball'];
   for (let n = 0; n < 1 << kits.length; n++) {
     const have = kits.filter((_, i) => n >> i & 1), c = can(have);
-    J.JR_LEVELS.forEach(l => { const goals = l.filter(m => J.jrKitOk(m.kit, have)), items = J.jrItems(goals, c); if (items.some(i => !c(i.lib)) || goals.some(m => !m.kit && !J.jrItems([m], c).length)) bad++;
-      const parts = J.jrSplit(items, J.jrParts(items)); if (parts.flat().length !== items.length || new Set(items.map(i => i.lib)).size !== items.length) bad++; worst = Math.max(worst, ...parts.map(J.jrMins)); });
+    J.JR_LEVELS.forEach(l => { const goals = l.filter(m => J.jrKitOk(m.kit, have)), n = J.jrParts(goals, c), items = J.jrItems(goals, c, n); if (items.some(i => !c(i.lib)) || goals.some(m => !m.kit && !J.jrItems([m], c).length)) bad++;
+      const parts = J.jrPlan(goals, c, n); if (!enough(goals, c)) weak++; if (parts.flat().length !== items.length || new Set(items.map(i => i.lib)).size !== items.length) bad++; worst = Math.max(worst, ...parts.map(J.jrMins)); });
   }
   ok(!bad, 'with all 1,024 mixes of kit: only stretches the kit allows, each once, and none lost when shared out');
-  ok(worst <= 22, `shared out as suggested, no day is over 22 minutes (longest ${worst})`);
+  ok(!weak, 'each part of the body gets 5 to 10 minutes of holding a week on each side, shared out or not, in holds of 30 to 60 seconds (hard positions stop at 4 rounds)');
+  ok(worst <= 25, `shared out as suggested, no day is over 25 minutes (longest ${worst})`);
   const mins = J.JR_LEVELS.map(l => J.jrMins(J.jrItems(l.filter(m => J.jrKitOk(m.kit, [])), can([]))));
   console.log('     minutes a day with no kit, level 1 to 10: ' + mins.join(', '));
   const all = J.jrItems(J.JR_LEVELS[4], can([])), less = J.jrItems(J.JR_LEVELS[4].slice(2), can([]));
   ok(J.jrSecs(less) < J.jrSecs(all), 'fewer milestones left means a shorter routine');
+  const G = (...a) => a.map(([d, x, y]) => ({ d, a: x, ...(y == null ? {} : { b: y }) })), pace = g => JSON.stringify(J.jrPace(g));
+  ok(pace(G(['2026-09-01', 12])) === 'null' && pace(G(['2026-09-01', 12], ['2026-09-10', 9])) === 'null', 'your own pace: nothing said from one try, or from the first days');
+  ok(pace(G(['2026-09-01', 12, 10], ['2026-09-29', 8, 9])) === '{"kind":"pace","weeks":[12,24]}', 'from 12 cm to 9 in 4 weeks, the worse side: 12 to 24 weeks to go');
+  ok(pace(G(['2026-07-01', 8], ['2026-08-01', 9], ['2026-09-01', 8])) === '{"kind":"stuck","weeks":8}' && pace(G(['2026-07-01', 8], ['2026-09-01', 0])) === 'null', 'nothing gained in 8 weeks is said plainly; nothing left to go says nothing');
   const n = J.normJourney({ done: { 10: '2026-11-01', 99: '2026-11-01', 11: 'soon' }, skip: [10, 1, 1, 'x'], gaps: { 13: [{ d: '2026-11-02', a: 5 }, { d: '2026-11-01', a: 8 }, { d: 'x', a: 1 }] }, parts: 9, made: { ids: ['bad'] } });
   ok(JSON.stringify(n) === JSON.stringify({ done: { 10: '2026-11-01' }, skip: [1], want: [], gaps: { 13: [{ d: '2026-11-01', a: 8 }, { d: '2026-11-02', a: 5 }] }, parts: 0, made: null }), 'broken saved data is tidied, not trusted');
 }
@@ -56,7 +69,8 @@ try {
   {
     const o = await open(base(['stick'])), p = o.page, before = JSON.stringify((await rts(p)).sx);
     ok((await p.$$('#jrLevels button')).length === 10 && (await p.$$('#jrList .jrrow')).length === 8 && /Level 1: Loosen up/.test(await txt(p, '#jrHead')), 'starts at level 1 of 10, with its 8 milestones');
-    ok(/10 min a day/.test(await txt(p, '#jrHead')), 'says how long the level’s routine takes a day');
+    ok(/14 min a day/.test(await txt(p, '#jrHead')) && /about 3 to 6 weeks/.test(await txt(p, '#jrHead')), 'says how many minutes a day the level takes, and about how many weeks');
+    ok(/26|months|years/.test(await txt(p, '#jrEvery')) && /1 to 2 years/.test(await txt(p, '#jrEvery')) && /1.5 to 3 years/.test(await txt(p, '#jrEvery')) && /Nobody has measured/.test(await txt(p, '#jrReal')), 'and the same for every level, with what to expect');
     await p.click('[data-build]'); await wait(p);
     let [r] = await made(p); const R = await rts(p);
     ok(r && r.name === 'Stretching level 1' && r.items.length === 11, `makes an ordinary stretch routine: ${r && r.name}, ${r && r.items.length} stretches`);
@@ -105,6 +119,17 @@ try {
     const q = await open({ ...SEEN }); await load(q.page, file); ok(JSON.stringify(await jr(q.page)) === was, 'and comes back on another device');
     const oldFile = JSON.parse(file); delete oldFile.journey; await load(q.page, JSON.stringify(oldFile)); ok(JSON.stringify(await jr(q.page)) === was, 'a backup from before 11.0 leaves it as it is');
     ok(!o.errors.length && !q.errors.length, 'no page errors (' + o.errors.concat(q.errors).join(' | ') + ')'); await q.ctx.close(); await o.ctx.close();
+  }
+  {
+    // a routine made by 11.0 gets the new doses when the app opens; one the person changed doesn't. An old milestone asks to be checked.
+    const o = await open(base()), p = o.page; await p.click('[data-build]'); await wait(p);
+    const old = await p.evaluate(() => { const j = JSON.parse(localStorage['tally:journey:v1']), R = JSON.parse(localStorage['tally:routines:v1']), r = R.sx.find(x => x.id === j.made.ids[0]); r.items.forEach(i => { if (i.secs) i.secs = 20; }); j.made.sig = JSON.stringify([r.items]); j.made.plan = 'old'; j.done[59] = '2026-08-01'; j.done[60] = '2026-11-01'; return { j: JSON.stringify(j), R: JSON.stringify(R) }; });
+    const put = x => p.evaluate(x => { localStorage['tally:journey:v1'] = x.j; localStorage['tally:routines:v1'] = x.R; }, x);
+    await put(old); await p.reload(); await p.waitForTimeout(700); let [r] = await made(p);
+    ok(r.items.every(i => !i.secs || i.secs >= 30), 'a routine made by 11.0 gets the new amounts when Tally opens');
+    ok(/check you still can/.test(await p.evaluate(() => document.querySelector('[data-open="59"]').textContent)) && !/check you/.test(await p.evaluate(() => document.querySelector('[data-open="60"]').textContent)), 'a milestone finished over 60 days ago asks to be checked');
+    await put({ ...old, j: old.j.replace(/"sig":"(\\\\.|[^"\\\\])*"/, '"sig":"other"') }); await p.reload(); await p.waitForTimeout(700); [r] = await made(p);
+    ok(r.items.some(i => i.secs === 20), 'one the person changed keeps their amounts'); ok(!o.errors.length, 'no page errors (' + o.errors.join(' | ') + ')'); await o.ctx.close();
   }
   {
     // level 9 with nothing ticked in My Gym; a hidden stretch; sharing it out

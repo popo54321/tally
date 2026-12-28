@@ -6,6 +6,7 @@
 //   add moved: true when only the picture may shift (a card above it grew); its words must still match.
 // Say why next to each one. When the baseline moves forward (after a review, and at every publish), empty this list.
 export const EXPECTED = [
+  // 11.1 changes only 'jr.*' and 'meth.jr.*', which are listed below with 11.0.
   { what: 'calc:lists identical', why: '11.0: ten new stretches, yoga mat and block, a new kit group' },
   { what: 'text:jr.*', why: '11.0: the Stretching Journey' },
   { what: 'text:tab.*', why: '11.0: names of the tabs' },

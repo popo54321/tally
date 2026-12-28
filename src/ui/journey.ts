@@ -3,7 +3,7 @@
 // card, made only from kit ticked in My Gym. It keeps itself up to date until you change it yourself.
 import { JR_LEVELS, SX_SIDES, jrById, jrLevelOf, type Milestone } from '../data/journey';
 import { sxLibByKey } from '../data/library';
-import { jrGoals, jrItems, jrLevel, jrMainArea, jrMins, jrParts, jrSplit, jrStateOf, type JrItem } from '../core/journey';
+import { jrGoals, jrItems, jrLevel, jrMainArea, jrMins, jrPace, jrParts, jrPlan, jrStateOf, jrWeeks, type JrItem } from '../core/journey';
 import { dnum, fmtDM, localDate } from '../core/dates';
 import { S } from '../state/app';
 import { stretchByKey } from '../state/persist';
@@ -23,6 +23,8 @@ const el = (id: string) => $(id) as HTMLElement;
 const TOP = JR_LEVELS.length;
 /** Try a milestone again after this many days. */
 const AGAIN = 14;
+/** Check a finished milestone again after this many days: some of it goes within weeks of stopping. */
+const CHECK = 60;
 const WEEKDAYS: Record<number, string[][]> = {
   1: [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']],
   2: [['mon', 'wed', 'fri'], ['tue', 'thu', 'sat']],
@@ -35,9 +37,10 @@ const have = () => S.gym.have;
 const can = (lib: string): boolean => { const l = sxLibByKey(lib); if (!l || !libAvailable(l, have())) return false; const own = sxOwned(l); return !(own && own.retired); };
 const level = () => jrLevel(S.journey, have());
 const stateOf = (m: Milestone) => jrStateOf(m, S.journey, have());
-const wanted = (): JrItem[] => jrItems(jrGoals(S.journey, have()), can);
+const goals = () => jrGoals(S.journey, have());
+const wanted = (): JrItem[] => jrItems(goals(), can);
 const planKey = (parts: JrItem[][]) => JSON.stringify(parts.map(p => p.map(i => [i.lib, i.secs || 0, i.reps || 0, i.sets])));
-const partsOf = (items: JrItem[]) => jrSplit(items, S.journey.parts || jrParts(items));
+const planned = (): JrItem[][] => { const g = goals(); return jrPlan(g, can, S.journey.parts || jrParts(g, can)); };
 const minsList = (parts: JrItem[][]): string => { const m = parts.map(jrMins); return m.every(x => x === m[0]) ? String(m[0]) : m.slice(0, -1).join(', ') + ' ' + t('jr.and') + ' ' + m[m.length - 1]; };
 
 // ---- the routine ----
@@ -53,7 +56,7 @@ function nameFor(parts: JrItem[][], i: number): string {
 }
 async function build(): Promise<boolean> {
   const items = wanted(); if (!items.length) return false;
-  const parts = partsOf(items), was = madeLive(), names: string[] = [];
+  const parts = planned(), was = madeLive(), names: string[] = [];
   if (!was && S.routines.sx.length + parts.length > MAX_ROUTINES) { note = tf('jr.toomany', { n: MAX_ROUTINES }); return false; }
   const ids = parts.map((_, i) => (was && was.ids[i]) || '');
   for (let i = 0; i < parts.length; i++) {
@@ -79,9 +82,11 @@ async function build(): Promise<boolean> {
 }
 /** After a milestone, a choice or the kit changes: the routine follows by itself, unless the person has made it their own. */
 async function follow(): Promise<void> {
-  if (madeLive() && !edited() && wanted().length && planKey(partsOf(wanted())) !== S.journey.made!.plan) await build();
+  if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made!.plan) await build();
   else await saveJourney();
 }
+/** At the start: a routine made by an older version gets today's doses, unless the person made it their own. */
+export async function journeyStarted(): Promise<void> { if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made!.plan) await build(); }
 export async function journeyKitChanged(): Promise<void> { if (S.journey.made) await follow(); }
 /** The routine is one the journey made, and a stretch in it is done one side at a time. */
 export function journeySides(routineId: string | null, lib: string | null, sets: number): boolean {
@@ -98,7 +103,7 @@ function gapText(m: Milestone): string {
 }
 function status(m: Milestone): string {
   const s = stateOf(m);
-  if (s === 'done') return tf('jr.done', { date: fmtDM(S.journey.done[m.id]) });
+  if (s === 'done') { const d = S.journey.done[m.id]; return tf(dnum(localDate()) - dnum(d) >= CHECK ? 'jr.done.check' : 'jr.done', { date: fmtDM(d) }); }
   if (s === 'skip') return t('jr.skipped');
   if (s === 'kit') return tf('jr.needs', { kit: m.kit!.split('|').map(k => t('eq.' + k).toLowerCase()).join(' ' + t('jr.or') + ' ') });
   return gapText(m) || t('jr.notyet');
@@ -108,12 +113,23 @@ function dose(it: JrItem): string {
   return (it.reps ? tn('mob.repsn', it.reps) : tf('jr.secs', { n: it.secs })) + (side ? ' ' + t('jr.each') : '') + (rounds > 1 ? ' × ' + rounds : '');
 }
 
+/** 'about 6 to 12 weeks', in weeks, months or years, whichever reads best. */
+function span([lo, hi]: [number, number]): string {
+  const [u, by, step] = hi <= 12 ? ['weeks', 1, 1] : lo < 52 ? ['months', 52 / 12, 1] : ['years', 52, 0.5];
+  const at = (w: number) => Math.max(step as number, Math.round(w / (by as number) / (step as number)) * (step as number)), a = at(lo), b = at(hi);
+  return a === b ? tn('jr.t.' + u, b) : tf('jr.t.' + u + '.to', { a, b });
+}
+function paceHtml(m: Milestone): string {
+  const p = m.unit === 'cm' && stateOf(m) !== 'done' ? jrPace(S.journey.gaps[m.id]) : null; if (!p) return '';
+  return `<div class="${p.kind === 'stuck' ? 'jrcare' : 'jrline'}">${esc(p.kind === 'stuck' ? tf('jr.stuck', { n: p.weeks }) : tf('jr.pace', { t: span(p.weeks) }))}</div>`;
+}
+
 // ---- the card ----
 function detail(m: Milestone): string {
   const s = stateOf(m), g = S.journey.gaps[m.id] || [], u = unit(m), last = g[g.length - 1], mine = jrLevelOf(m.id) === level();
   const box = (side: 'a' | 'b', label: string) => `<label class="jrin"><span>${esc(label)}</span><input type="number" min="0" max="3600" step="${m.unit === 'cm' ? 0.5 : 1}" inputmode="decimal" data-side="${side}" placeholder="${last ? (side === 'a' ? last.a : last.b ?? '') : ''}"><em>${esc(u.trim())}</em></label>`;
   const line = g.length > 1 ? `<div class="jrline">${esc(tf('jr.line', { list: g.slice(-5).map(x => x.b == null ? String(x.a) : x.a + '/' + x.b).join(' → '), u, date: fmtDM(g[Math.max(0, g.length - 5)].d) }))}</div>` : '';
-  const measure = m.unit === 'yes' || s === 'done' ? '' : `<div class="jrmeasure"><div class="ctl-lbl">${esc(t('jr.g.' + m.id))}</div><div class="jrins">${m.each ? box('a', t('jr.left')) + box('b', t('jr.right')) : box('a', t('jr.now'))}<button type="button" class="collbtn" data-gap="${m.id}">${esc(t('btn.saveshort'))}</button></div>${line}</div>`;
+  const measure = m.unit === 'yes' || s === 'done' ? '' : `<div class="jrmeasure"><div class="ctl-lbl">${esc(t('jr.g.' + m.id))}</div><div class="jrins">${m.each ? box('a', t('jr.left')) + box('b', t('jr.right')) : box('a', t('jr.now'))}<button type="button" class="collbtn" data-gap="${m.id}">${esc(t('btn.saveshort'))}</button></div>${line}${paceHtml(m)}</div>`;
   const items = jrItems([m], can);
   const ways = `<div class="jrways"><b>${esc(t('jr.ways'))}</b> ${items.length ? items.map(it => esc(t('sxlib.' + it.lib)) + ' <span>' + esc(dose(it)) + '</span>').join(' · ') : esc(t('jr.noways'))}</div>`;
   const inIt = S.journey.want.indexOf(m.id) >= 0;
@@ -129,8 +145,8 @@ function routineHtml(lv: number): string {
   if (view !== lv && !(lv > TOP && view === TOP)) return '';
   const items = wanted(), made = madeLive(), extra = jrGoals(S.journey, have()).filter(m => jrLevelOf(m.id) !== lv).length;
   if (!items.length) return '';
-  const auto = jrParts(items), parts = partsOf(items), n = parts.length, outdated = made && planKey(parts) !== made.plan;
-  const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t('jr.parts'))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map(k => `<button type="button" class="${k === n ? 'on' : ''}" data-parts="${k}">${esc(tf('jr.parts.' + k, { n: minsList(jrSplit(items, k)) }))}</button>`).join('')}</div>` : '';
+  const g = goals(), auto = jrParts(g, can), parts = planned(), n = parts.length, outdated = made && planKey(parts) !== made.plan;
+  const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t('jr.parts'))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map(k => `<button type="button" class="${k === n ? 'on' : ''}" data-parts="${k}">${esc(tf('jr.parts.' + k, { n: minsList(jrPlan(g, can, k)) }))}</button>`).join('')}</div><div class="sxnote">${esc(t(n > 1 ? 'jr.parts.slow' : 'jr.parts.full'))}</div>` : '';
   const kit = have().filter(k => items.some(i => sxLibByKey(i.lib)!.eq.indexOf(k) >= 0));
   const kitLine = `<div class="sxnote">${esc(kit.length ? tf('jr.kit', { list: kit.map(k => t('eq.' + k).toLowerCase()).join(', ') }) : t('jr.kit.none'))} <button type="button" class="jrlink" data-gym="1">${esc(t('jr.kit.change'))}</button></div>`;
   const what = made ? `<div class="jrmade"><b>${esc(made.ids.map(id => routineById('sx', id)!.name).join(' · '))}</b><span>${esc(edited() ? t('jr.yours') : tf(n > 1 ? 'jr.inlog.n' : 'jr.inlog', { n: minsList(parts) }))}</span></div>` : '';
@@ -148,24 +164,27 @@ export function drawJourney(): void {
   }).join('');
   const L = JR_LEVELS[view - 1], open = L.filter(m => stateOf(m) === 'open'), done = L.filter(m => stateOf(m) === 'done').length, items = jrItems(open, can);
   const tag = !open.length ? 'jr.lvdone' : view === lv ? 'jr.lvnow' : 'jr.lvlater';
-  const parts = jrSplit(items, jrParts(items));
+  const parts = jrPlan(open, can, jrParts(open, can));
   el('jrHead').innerHTML = `<div class="jrtitle"><b>${esc(tf('jr.lvname', { n: view, name: t('jr.lv.' + view) }))}</b><span class="xtag still">${esc(t(tag))}</span></div>`
     + `<div class="jrsay">${esc(t('jr.lv.' + view + '.b'))}</div>`
     + `<div class="jrnums"><div><b>${done}</b> ${esc(tf('jr.of', { n: L.length }))}</div><div>${open.length ? `<b>${jrMins(items)} min</b> ${esc(t('jr.aday'))}${parts.length > 1 ? ' ' + esc(tf('jr.orsplit', { n: minsList(parts) })) : ''}` : ''}</div><div>${esc(tf('jr.total', { n: doneAll, of: JR_LEVELS.flat().length }))}</div></div>`
+    + (open.length ? `<div class="jrtime">${esc(tf(view >= 9 ? 'jr.time.top' : 'jr.time', { t: span(jrWeeks(view)) }))}</div>` : '')
     + `<div class="voltrack"><i style="width:${Math.round(done / L.length * 100)}%"></i></div>`
     + `<div class="jrmsg" id="jrMsg" role="status">${esc(note)}</div>`;
   el('jrRoutine').innerHTML = routineHtml(lv);
   el('jrList').innerHTML = L.map(rowHtml).join('');
   el('jrFoot').innerHTML = `${open.length ? `<button type="button" class="addmove" id="jrAll">${esc(t(armed ? 'jr.all.again' : 'jr.all'))}</button>` : ''}`
     + `<details class="why"${listOpen ? ' open' : ''} id="jrEvery"><summary>${esc(t('jr.every'))}</summary>${JR_LEVELS.map((l, i) => {
-      const n = i + 1, left = l.filter(m => stateOf(m) === 'open'), its = jrItems(left, can), p = jrSplit(its, jrParts(its));
-      return `<button type="button" class="jrlvrow" data-lv="${n}"><span>${n}</span><b>${esc(t('jr.lv.' + n))}</b><em>${esc(left.length ? tf('jr.every.min', { n: jrMins(its) }) + (p.length > 1 ? ' ' + tf('jr.orsplit', { n: minsList(p) }) : '') : t('jr.lvdone'))}</em></button>`;
-    }).join('')}</details>`
+      const n = i + 1, left = l.filter(m => stateOf(m) === 'open'), its = jrItems(left, can);
+      return `<button type="button" class="jrlvrow" data-lv="${n}"><span>${n}</span><b>${esc(t('jr.lv.' + n))}</b><em>${esc(left.length ? tf('jr.every.min', { n: jrMins(its), t: span(jrWeeks(n)) }) : t('jr.lvdone'))}</em></button>`;
+    }).join('')}<div class="sxnote">${esc(lv <= 8 ? tf('jr.sum', { t: span(jrWeeks(lv, 8)) }) : t('jr.sum.top'))}</div></details>`
+    + `<details class="why"${realOpen ? ' open' : ''} id="jrReal"><summary>${esc(t('jr.real.h'))}</summary><div class="sxnote">${t('jr.real.b')}</div></details>`
     + `<details class="why"${safeOpen ? ' open' : ''} id="jrSafe"><summary>${esc(t('jr.safe.h'))}</summary><div class="sxnote">${t('jr.safe.b')}</div></details>`;
   el('jrEvery').addEventListener('toggle', () => { listOpen = (el('jrEvery') as HTMLDetailsElement).open; });
+  el('jrReal').addEventListener('toggle', () => { realOpen = (el('jrReal') as HTMLDetailsElement).open; });
   el('jrSafe').addEventListener('toggle', () => { safeOpen = (el('jrSafe') as HTMLDetailsElement).open; });
 }
-let safeOpen = false, listOpen = false;
+let safeOpen = false, listOpen = false, realOpen = false;
 function disarm(): void { armed = false; if (armTimer) clearTimeout(armTimer); armTimer = null; }
 
 /** Marks milestones, moves on when that finishes the level, and brings the routine along. */

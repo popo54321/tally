@@ -3,6 +3,13 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '11.1', date: '2026-12-28', notes: [
+    'The Stretching Journey now says how long each level takes, in weeks, months or years, for someone who starts stiff. It also says what to expect from stretching and what not to.',
+    'The daily amounts were too low in most levels, and sharing a routine between alternate days halved them without saying so. Each part of your body now gets 5 minutes a week on each side in levels 1 and 2, and 10 from level 3. Most levels need about 20 minutes a day. A shorter routine on alternate days is still there, with what it costs you.',
+    'A routine the journey made for you gets the new amounts by itself. One you changed yourself is left alone.',
+    'Type in how far away you are every two weeks and Tally works out the time left at your own pace. If you’ve gained nothing in 8 weeks, it says what to try.',
+    'Finished milestones ask to be checked again after 60 days, because some flexibility goes within weeks of stopping.',
+  ] },
   { v: '11.0', date: '2026-12-28', notes: [
     'A shorter layout. Each page is split into tabs, so the longest page on a phone goes from about eleven screens to three. The look is the same and nothing has been taken out.',
     'On a phone, the pages sit along the bottom and the week is one row. Tap a day to see its lifts, or Whole week for the full view. On a computer, things sit side by side in two columns.',
