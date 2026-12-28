@@ -1,6 +1,6 @@
 # Tally: start here
 
-Read `README.md` for what this is and how it works, then the top of `PROJECT-REPORT.md` for where it stands.
+Read `README.md` for what this is and how it works, then the top of `PROJECT-REPORT.md` for where it stands. Planned jobs are in `ROADMAP.md`.
 
 ## Po's rules for every AI (24 December 2026)
 
