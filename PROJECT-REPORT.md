@@ -29,6 +29,19 @@ As of 27 December 2026:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
+### 2026-12-28: Two jobs added to the pipeline
+
+- **Asked for (Po):** "add this into pipeline first": coaching for stretching and mobility, with as long a list of common milestones as possible for him to review. Also the redesign for beginners. Put both in the repository and merge, then finish the design.
+- **Added:** `ROADMAP.md`, the list of jobs in order; `plans/redesign.md`, with the prototype link, what is wrong now, and what is left to do; `plans/mobility-coach.md`, with 73 milestones and the stretches in Tally that match each one.
+- **Changed:** this report's list of next steps now points to the roadmap. Nothing in the app.
+- **Removed:** nothing.
+- **Kept:** the app stays at 10.5.
+- **Decisions:**
+  - Po: the mobility coach makes a daily routine from the goals you tick, using the routines and stretches already built. It grows with each goal and can be split into two or three that alternate.
+  - The redesign comes first, because Po asked to go back to it next.
+  - Everything marked as a suggestion in the plans waits for his answer.
+- **Checked:** every stretch named in the list exists in Tally's library. **Not checked:** the milestone sources were read as search summaries only, and most pass marks have no source yet.
+
 ### 2026-12-27: 10.5 published
 
 - **Changed:** the tests now compare with 10.5. Nothing in the app.
@@ -218,7 +231,7 @@ Some versions were never published on their own. 5.9 went out inside 6.0, 7.3 in
 - The screen files moved from the old version are meant to become typed files one at a time (`src/README.md`). No date is recorded.
 - The project has no handover file for new chats, only the README files.
 - `tests/README.md` lists fewer feature checks than `npm test` now runs (`estimate` to `routines`; later ones such as `backfill`, `progression` and `travel` are missing).
-- No planned features are recorded.
+- Planned work is in `ROADMAP.md`.
 
 ## Complete log
 
