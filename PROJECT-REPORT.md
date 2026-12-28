@@ -17,7 +17,7 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 As of 28 December 2026:
 
-- **Version:** 11.0 is live on the website and for Android since 28 December, on Po's word ("Put it live", "Do android version for me I give permission"). 11.1 is built and waits for Po.
+- **Version:** 11.2, on the website and for Android since 28 December. 11.0, 11.1 and 11.2 all came out that day. Po: "You also get my permission to keep working amd merge and complete the job by yourself."
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,15 @@ As of 28 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2026-12-28: More stretching kit, and picking how to do each stretch (11.2)
+- **Asked for (Po):** "on the guide and stretch equipment you add more equipment like slant board too. Also when we click add each level stretch to routine we can select equipment we want or just bodyweight too amd you give out the routine according to that." And: "always show alternative to pick if you have stretching for both equipment and bodyweight".
+- **Added:** nine kinds of kit in My Gym (slant board, foot rocker, yoga wheel, bolster, sturdy chair, wall bars, floor sliders, leg stretching machine, toe spacers) and 24 stretches, also in the Guide; every version of a stretch side by side in the journey; a button that adds a level to the routine; a choice of kit for the whole routine, or just bodyweight; three safety lines.
+- **Changed:** a new routine starts empty and you add body parts to it. In 11.1 all nine were in from the start. A routine made earlier keeps its body parts.
+- **Removed:** nothing.
+- **Kept:** the levels, doses and times, and what people have ticked and measured.
+- **Decisions (AI's):** which kit and stretches to add; kit is used first when the person has it, except where the stretch is the milestone itself; versions without the kit show greyed.
+- **Checked:** every test, with new ones for 1,024 mixes of 21 kinds of kit, picking versions, and updating from 11.0 and 11.1. **Not checked:** a real phone, or the new stretches by a physiotherapist.
 
 ### 2026-12-28: Levels by body part, with realistic amounts and times, in the Stretching Journey (11.1)
 - **Asked for (Po):** "do you really think just 10 minute of stretching everyday will really take stiff person past each level? And how long the estimate will be. I want realistic help fixing the body guide". Then: "sometimes some body part is already on another level, but right now if you cannot move everything past that level, you stuck. So you should have the level separated by body part, not level clumped together like this. So yeah, fix that."

@@ -3,6 +3,13 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '11.2', date: '2026-12-28', notes: [
+    'Pick how to do each stretch in the Stretching Journey. Wherever a stretch has a bodyweight version and one with kit, you see them side by side. Versions that need kit you don’t have are greyed out and say what they need.',
+    'Add a level to your routine with one button, once you’ve picked its stretches. A new routine starts empty, so you build it from the body parts you care about.',
+    'Choose which of your kit the routine uses, or just bodyweight. You can still pick a single stretch the other way.',
+    'My Gym has nine more kinds of stretching kit: slant board, foot rocker, yoga wheel, bolster, sturdy chair, wall bars, floor sliders, leg stretching machine and toe spacers. There are 24 new stretches to go with your kit, one of them with a kettlebell, and you’ll find them in the Guide too.',
+    'A routine the journey already made for you keeps its body parts.',
+  ] },
   { v: '11.1', date: '2026-12-28', notes: [
     'Each body part now has its own levels in the Stretching Journey, so one tight part no longer holds up the rest. Your shoulders can be on level 4 while the backs of your legs are on level 1. What you’ve ticked is kept.',
     'Choose which body parts your routine works on. Each one adds about 4 or 5 minutes a day.',

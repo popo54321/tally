@@ -1,6 +1,6 @@
 // The stretching journey's sums: which level each body part is on, which stretches your kit allows, and how long the
 // routine takes each day. No screen and no storage.
-import { JR_ALL, JR_AREAS, JR_WEEKLY, JR_WEEKS, SX_PART, SX_SHORT, SX_SIDES, WEEKLY_LEAST, jrLevelOf, jrPart, type JrArea, type JrPart, type Milestone } from '../data/journey';
+import { JR_ALL, JR_ALTS, JR_AREAS, JR_WEEKLY, JR_WEEKS, SX_PART, SX_SHORT, SX_SIDES, WEEKLY_LEAST, jrLevelOf, jrPart, type JrArea, type JrPart, type Milestone } from '../data/journey';
 import { sxLibByKey } from '../data/library';
 import { dnum } from './dates';
 
@@ -13,8 +13,23 @@ export interface JrItem { lib: string; area: JrArea; secs?: number; reps?: numbe
 /** Kit written 'a|b': true when any of them is there. */
 export const jrKitOk = (kit: string | undefined, have: string[]) => !kit || kit.split('|').some(k => have.indexOf(k) >= 0);
 
-/** The first of 'a|b|c' this person can do; null when none is possible. */
-export function jrPick(choice: string, can: (lib: string) => boolean): string | null { return choice.split('|').find(can) || null; }
+/** Every way to do a slot, those the milestone names first. */
+export function jrOptions(slot: string): string[] {
+  const own = slot.replace('=', '').split('|'); return own.concat((JR_ALTS[own[own.length - 1]] || []).filter(k => own.indexOf(k) < 0));
+}
+/** What a slot's choice is saved under: its bodyweight version, or its only one. The same stretch in two milestones is one choice. */
+export const jrSlotKey = (slot: string) => { const own = slot.replace('=', '').split('|'); return own[own.length - 1]; };
+export const jrNeedsKit = (lib: string) => { const l = sxLibByKey(lib); return !!l && l.eq.length > 0; };
+/** Which version of a slot to do: the one the person picked, else one with kit they want to use, else bodyweight. null when
+ *  none is possible. `owned` is what they could pick by hand, `can` what may be used without asking. */
+export function jrChoose(slot: string, who: { can: (lib: string) => boolean; owned?: (lib: string) => boolean; pick?: Record<string, string> }): string | null {
+  const opts = jrOptions(slot), picked = who.pick && who.pick[jrSlotKey(slot)];
+  if (picked && opts.indexOf(picked) >= 0 && (who.owned || who.can)(picked)) return picked;
+  const free = opts.find(k => !jrNeedsKit(k) && who.can(k)), kit = opts.find(k => jrNeedsKit(k) && who.can(k));
+  return (slot[0] === '=' ? free || kit : kit || free) || null;
+}
+/** Picks a stretch for each slot; null for none. */
+export type Chooser = (slot: string) => string | null;
 
 /** Days a week each routine is done: one is for six days with a day off, two take three days each, three take two. */
 const DAYS = [6, 3, 2];
@@ -23,12 +38,12 @@ export const jrWeekly = (hard: number, parts = 1) => (parts <= 1 ? JR_WEEKLY[har
 
 /** The stretches for these milestones, each once, in body order, for a day of a routine shared out in `parts`. Each part of
  *  the body gets its minutes for the week, divided between its stretches: no hold under 30 seconds or over 60. */
-export function jrItems(goals: Milestone[], can: (lib: string) => boolean, parts = 1): JrItem[] {
+export function jrItems(goals: Milestone[], choose: Chooser, parts = 1): JrItem[] {
   const out = new Map<string, JrItem>(), need: Record<string, number> = {}, count: Record<string, number> = {};
   goals.forEach(m => {
     const day = jrWeekly(m.hard, parts) * 60 / DAYS[parts - 1];
     m.sx.forEach(c => {
-      const lib = jrPick(c, can), l = lib && sxLibByKey(lib); if (!lib || !l) return;
+      const lib = choose(c), l = lib && sxLibByKey(lib); if (!lib || !l) return;
       const sides = SX_SIDES.has(lib) ? 2 : 1, p = SX_PART[lib] || lib;
       if (!out.has(lib)) { out.set(lib, l.mode === 'reps' ? { lib, area: m.area, reps: l.tgt, sets: sides } : { lib, area: m.area, secs: l.tgt, sets: sides }); count[p] = (count[p] || 0) + 1; }
       need[p] = Math.max(need[p] || 0, day);
@@ -61,13 +76,13 @@ export function jrSplit(items: JrItem[], parts: number): JrItem[][] {
   return out.filter(a => a.length);
 }
 /** Each day's stretches when they are shared between `parts` routines that take turns. */
-export function jrPlan(goals: Milestone[], can: (lib: string) => boolean, parts: number): JrItem[][] {
-  const items = jrItems(goals, can, parts); return items.length < parts ? [jrItems(goals, can)] : jrSplit(items, parts);
+export function jrPlan(goals: Milestone[], choose: Chooser, parts: number): JrItem[][] {
+  const items = jrItems(goals, choose, parts); return items.length < parts ? [jrItems(goals, choose)] : jrSplit(items, parts);
 }
 const longest = (days: JrItem[][]) => Math.max(...days.map(jrMins));
 /** How many routines to suggest: more than one only for a long day, and only where that makes it a good deal shorter. */
-export function jrParts(goals: Milestone[], can: (lib: string) => boolean): number {
-  const m = longest(jrPlan(goals, can, 1)); if (m <= SPLIT_OVER || longest(jrPlan(goals, can, 2)) > m * 0.75) return 1;
+export function jrParts(goals: Milestone[], choose: Chooser): number {
+  const m = longest(jrPlan(goals, choose, 1)); if (m <= SPLIT_OVER || longest(jrPlan(goals, choose, 2)) > m * 0.75) return 1;
   return m > THREE_OVER ? 3 : 2;
 }
 /** The part of the body most of a routine's time goes to. */
@@ -89,9 +104,9 @@ export function jrLevel(p: JrPart, j: JrMarks, have: string[]): number {
   const i = p.levels.findIndex(l => l.some(m => jrStateOf(m, j, have) === 'open'));
   return i < 0 ? p.levels.length + 1 : i + 1;
 }
-/** What the routine works on: what is still to do on each body part's own level, except parts left out, and any milestone you picked. */
-export function jrGoals(j: JrMarks & { want: number[]; off: string[] }, have: string[]): Milestone[] {
-  return JR_ALL.filter(m => jrStateOf(m, j, have) === 'open' && (j.want.indexOf(m.id) >= 0 || (j.off.indexOf(m.area) < 0 && jrLevelOf(m) === jrLevel(jrPart(m.area)!, j, have))));
+/** What the routine works on: what is still to do on the own level of each body part you added, and any milestone you added. */
+export function jrGoals(j: JrMarks & { want: number[]; on: string[] }, have: string[]): Milestone[] {
+  return JR_ALL.filter(m => jrStateOf(m, j, have) === 'open' && (j.want.indexOf(m.id) >= 0 || (j.on.indexOf(m.area) >= 0 && jrLevelOf(m) === jrLevel(jrPart(m.area)!, j, have))));
 }
 
 // ---- how long it takes ----

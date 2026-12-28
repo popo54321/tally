@@ -7,7 +7,8 @@
 // Say why next to each one. When the baseline moves forward (after a review, and at every publish), empty this list.
 export const EXPECTED = [
   // 11.1 changes only 'jr.*' and 'meth.jr.*', which are listed below with 11.0.
-  { what: 'calc:lists identical', why: '11.0: ten new stretches, yoga mat and block, a new kit group' },
+  { what: 'calc:lists identical', why: '11.0: ten new stretches, yoga mat and block, a new kit group; 11.2: nine more kinds of kit, 24 stretches' },
+  { what: /^text:(eq|sxlib)\.(slant|foot_rocker|rocker|wheel|bolster|chair|wall_bars|bars|slider|leg_stretcher|machine_split|toe_spacers|spacer|kb_squat)/, why: '11.2: more stretching kit and its stretches' },
   { what: 'text:jr.*', why: '11.0: the Stretching Journey' },
   { what: 'text:tab.*', why: '11.0: names of the tabs' },
   { what: 'text:lay.*', why: '11.0: tabs and long lists' },

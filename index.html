@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-EF1RDzpy9yA/3II+fJ4ZAKbSuXAzSCsSA9Fc9sPWgMQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-sGFkOL5X5FGGFyFu5Q1T5GMkQAtVQI/Hwx30Y+bCQK4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1457,6 +1457,75 @@ body.tight .volrow .voltrack {
 }
 .jrchips .mchip {
   min-height: 40px;
+}
+.jrchips .jrlink {
+  min-height: 40px;
+  padding: 0 6px;
+}
+.jrmade + .ctl-lbl {
+  margin-top: 12px;
+}
+.jrkit {
+  margin: 14px 0 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.jropts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line-soft);
+}
+.jropt {
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--ink);
+  text-align: left;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+.jropt b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.jropt span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-dim);
+}
+.jropt.on {
+  border-color: var(--brass);
+  box-shadow: inset 0 0 0 1.5px var(--brass);
+  background: var(--panel);
+}
+.jropt.only {
+  cursor: default;
+  grid-column: 1/-1;
+}
+.jropt.no {
+  border-style: dashed;
+  background: none;
+  color: var(--txt-faint);
+}
+.jropt.no span {
+  color: var(--txt-faint);
+}
+.jrwide {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+}
+.jrlevel .jrgo {
+  margin-top: 12px;
 }
 .jrlong {
   padding-left: 9px;
@@ -3578,7 +3647,32 @@ body.tight .jrbar {
     { key: "block_chest", mus: ["chest", "delt_front"], eq: ["yoga_block"], mode: "sec", tgt: 60, lv: 1 },
     { key: "leg_lifts", mus: ["quads", "abs"], eq: [], mode: "reps", tgt: 10, lv: 2 },
     { key: "toe_lift", mus: ["calves"], eq: [], mode: "reps", tgt: 10, lv: 1 },
-    { key: "toe_spread", mus: ["calves"], eq: [], mode: "reps", tgt: 10, lv: 1 }
+    { key: "toe_spread", mus: ["calves"], eq: [], mode: "reps", tgt: 10, lv: 1 },
+    // 11.2: more stretching kit
+    { key: "slant_calf", mus: ["calves"], eq: ["slant_board"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "slant_soleus", mus: ["calves"], eq: ["slant_board"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "slant_fold", mus: ["hamstrings", "calves"], eq: ["slant_board"], mode: "sec", tgt: 45, lv: 2 },
+    { key: "slant_squat", mus: ["glutes", "calves"], eq: ["slant_board"], mode: "sec", tgt: 45, lv: 1 },
+    { key: "rocker_calf", mus: ["calves"], eq: ["foot_rocker"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "wheel_backbend", mus: ["abs", "chest"], eq: ["yoga_wheel"], mode: "sec", tgt: 30, lv: 2 },
+    { key: "wheel_puppy", mus: ["back", "chest"], eq: ["yoga_wheel"], mode: "sec", tgt: 45, lv: 2 },
+    { key: "bolster_butterfly", mus: ["hamstrings", "glutes"], eq: ["bolster"], mode: "sec", tgt: 60, lv: 1 },
+    { key: "bolster_pigeon", mus: ["glutes"], eq: ["bolster"], mode: "sec", tgt: 45, lv: 1 },
+    { key: "bolster_chest", mus: ["chest", "delt_front"], eq: ["bolster"], mode: "sec", tgt: 60, lv: 1 },
+    { key: "bolster_fold", mus: ["hamstrings", "lower_back"], eq: ["bolster"], mode: "sec", tgt: 45, lv: 1 },
+    { key: "chair_ham", mus: ["hamstrings"], eq: ["chair"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "chair_figure", mus: ["glutes"], eq: ["chair"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "chair_shoulder", mus: ["back", "chest"], eq: ["chair"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "chair_twist", mus: ["lower_back", "back"], eq: ["chair"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "chair_couch", mus: ["quads"], eq: ["chair"], mode: "sec", tgt: 45, lv: 2 },
+    { key: "bars_ham", mus: ["hamstrings"], eq: ["wall_bars"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "bars_shoulder", mus: ["back", "delt_rear"], eq: ["wall_bars"], mode: "sec", tgt: 30, lv: 1 },
+    { key: "bars_bridge", mus: ["abs", "delt_front", "quads"], eq: ["wall_bars"], mode: "sec", tgt: 20, lv: 3 },
+    { key: "slider_split", mus: ["hamstrings", "quads"], eq: ["sliders"], mode: "sec", tgt: 30, lv: 3 },
+    { key: "slider_side", mus: ["hamstrings", "glutes"], eq: ["sliders"], mode: "sec", tgt: 30, lv: 3 },
+    { key: "machine_split", mus: ["hamstrings", "glutes"], eq: ["leg_stretcher"], mode: "sec", tgt: 60, lv: 2 },
+    { key: "kb_squat", mus: ["glutes", "calves"], eq: ["kettlebell"], mode: "sec", tgt: 30, lv: 2 },
+    { key: "spacer_toes", mus: ["calves"], eq: ["toe_spacers"], mode: "reps", tgt: 10, lv: 1 }
   ];
   var CD_LIB = [
     { key: "walk", eq: [], mins: 30 },
@@ -3613,7 +3707,7 @@ body.tight .jrbar {
   var libByKey = (k) => LIB.find((l) => l.key === k);
   var sxLibByKey = (k) => SX_LIB.find((l) => l.key === k);
   var cdLibByKey = (k) => CD_LIB.find((l) => l.key === k);
-  var SX_FLOOR = "sleeper thread_needle childs_pose cat_cow open_book side_quad kneel_hipflex couch lizard seated_fold strap_ham butterfly frog pancake front_split middle_split pigeon figure_four seated_glute hip_9090 worlds_greatest happy_baby down_dog ankle_rock cobra full_bridge knees_chest spinal_twist seated_twist scorpion puppy sphinx camel low_lunge kneel_wrist shoulder_ext roller_chest roll_lats roll_upper roll_quads roll_hams roll_calves roll_thoracic half_split block_split block_pigeon block_bridge block_chest leg_lifts".split(" ");
+  var SX_FLOOR = "sleeper thread_needle childs_pose cat_cow open_book side_quad kneel_hipflex couch lizard seated_fold strap_ham butterfly frog pancake front_split middle_split pigeon figure_four seated_glute hip_9090 worlds_greatest happy_baby down_dog ankle_rock cobra full_bridge knees_chest spinal_twist seated_twist scorpion puppy sphinx camel low_lunge kneel_wrist shoulder_ext roller_chest roll_lats roll_upper roll_quads roll_hams roll_calves roll_thoracic half_split block_split block_pigeon block_bridge block_chest leg_lifts wheel_backbend wheel_puppy bolster_butterfly bolster_pigeon bolster_chest bolster_fold chair_shoulder chair_couch slider_split slider_side machine_split".split(" ");
 
   // src/data/equipment.ts
   var EQUIP = [
@@ -3682,7 +3776,16 @@ body.tight .jrbar {
     "massage_ball",
     "stick",
     "yoga_mat",
-    "yoga_block"
+    "yoga_block",
+    "slant_board",
+    "foot_rocker",
+    "yoga_wheel",
+    "bolster",
+    "chair",
+    "wall_bars",
+    "sliders",
+    "leg_stretcher",
+    "toe_spacers"
   ];
   var EQUIP_GROUPS = [
     { key: "free", items: ["barbell", "dumbbells", "kettlebell", "ez_bar", "trap_bar", "ssb", "plates", "med_ball", "sandbag"] },
@@ -3690,7 +3793,7 @@ body.tight .jrbar {
     { key: "station", items: ["bench", "rack", "pullup_bar", "dip_bars", "back_ext", "ghd", "box", "landmine", "climb_rope", "sled"] },
     { key: "small", items: ["rings", "suspension", "bands", "parallettes", "ab_wheel", "stability_ball", "wrist_roller", "gripper"] },
     { key: "cardio", items: ["treadmill", "exercise_bike", "bicycle", "rower", "elliptical", "stair_climber", "ski_erg", "air_bike", "pool", "jump_rope", "battle_ropes", "punch_bag"] },
-    { key: "stretch", items: ["foam_roller", "stretch_strap", "massage_ball", "stick", "yoga_mat", "yoga_block"] }
+    { key: "stretch", items: ["foam_roller", "stretch_strap", "massage_ball", "stick", "yoga_mat", "yoga_block", "slant_board", "foot_rocker", "yoga_wheel", "bolster", "chair", "wall_bars", "sliders", "leg_stretcher", "toe_spacers"] }
   ];
   var EQUIP_COMFORT = ["yoga_mat"];
 
@@ -4468,12 +4571,12 @@ body.tight .jrbar {
         M(48, 6, "cm", "puppy roll_thoracic|open_book")
       ],
       [
-        M(52, 7, "cm", "camel kneel_hipflex", { care: "back" }),
+        M(52, 7, "cm", "=camel kneel_hipflex", { care: "back" }),
         M(58, 8, "cm", "knees_chest seated_fold", { care: "neck" })
       ],
-      [M(49, 8, "cm", "full_bridge camel puppy", { care: "back" })],
-      [M(50, 9, "cm", "full_bridge roll_thoracic|puppy", { care: "back" })],
-      [M(51, 10, "cm", "full_bridge camel", { care: "back" })]
+      [M(49, 8, "cm", "=full_bridge camel puppy", { care: "back" })],
+      [M(50, 9, "cm", "=full_bridge roll_thoracic|puppy", { care: "back" })],
+      [M(51, 10, "cm", "=full_bridge camel", { care: "back" })]
     ),
     part(
       "front",
@@ -4556,35 +4659,66 @@ body.tight .jrbar {
         M(9, 4, "s", "ball_foot|toe_spread ankle_rock")
       ],
       [
-        M(2, 5, "s", "deep_squat happy_baby"),
+        M(2, 5, "s", "=deep_squat happy_baby"),
         M(5, 6, "cm", "stick_ohs soleus", { kit: "stick" })
       ],
-      [M(3, 7, "cm", "soleus deep_squat")],
-      [M(6, 8, "cm", "deep_squat soleus", { ...EACH, care: "strength" })]
+      [M(3, 7, "cm", "soleus =deep_squat")],
+      [M(6, 8, "cm", "=deep_squat soleus", { ...EACH, care: "strength" })]
     )
   ];
   var JR_ALL = JR_PARTS.flatMap((p) => p.levels.flat());
   var jrById = (id) => JR_ALL.find((m) => m.id === id);
   var jrPart = (key) => JR_PARTS.find((p) => p.key === key);
   var jrLevelOf = (m) => jrPart(m.area).levels.findIndex((l) => l.indexOf(m) >= 0) + 1;
-  var SX_SIDES = new Set("wall_pec cross_body sleeper thread_needle oh_triceps strap_triceps open_book upper_trap levator neck_side wall_biceps wrist_flexor wrist_extensor standing_quad side_quad kneel_hipflex couch lizard standing_ham strap_ham front_split pigeon figure_four seated_glute worlds_greatest wall_calf soleus ankle_rock side_bend spinal_twist seated_twist leg_swing_fb leg_swing_side hip_cars shoulder_cars low_lunge triangle pyramid eagle_arms lateral_lunge_st adductor_stand cossack_hold ball_foot band_ankle ankle_circles half_split block_split block_pigeon toe_lift toe_spread".split(" "));
-  var SX_SHORT = /* @__PURE__ */ new Set(["full_bridge", "camel", "passive_hang", "shoulder_ext", "stick_ohs", "cossack_hold"]);
+  var JR_ALTS = Object.fromEntries(Object.entries({
+    wall_calf: "slant_calf rocker_calf step_calf",
+    soleus: "slant_soleus",
+    ankle_rock: "band_ankle",
+    toe_spread: "spacer_toes ball_foot",
+    deep_squat: "slant_squat block_squat kb_squat",
+    standing_ham: "strap_ham chair_ham bars_ham",
+    seated_fold: "slant_fold block_fold bolster_fold",
+    pyramid: "half_split block_fold slant_fold",
+    butterfly: "bolster_butterfly",
+    pigeon: "block_pigeon bolster_pigeon",
+    figure_four: "chair_figure",
+    seated_glute: "chair_figure",
+    seated_twist: "chair_twist",
+    spinal_twist: "chair_twist",
+    pancake: "machine_split",
+    wide_fold: "machine_split",
+    frog: "machine_split",
+    middle_split: "slider_side machine_split",
+    front_split: "block_split slider_split",
+    couch: "chair_couch",
+    wall_lat: "stick_lat chair_shoulder bench_prayer bars_shoulder",
+    puppy: "wheel_puppy chair_shoulder bench_prayer",
+    open_book: "roll_thoracic",
+    doorway_chest: "roller_chest block_chest bolster_chest bench_pec",
+    oh_triceps: "strap_triceps",
+    side_bend: "stick_sidebend",
+    sphinx: "ball_backbend",
+    camel: "wheel_backbend ball_backbend",
+    full_bridge: "bars_bridge wheel_backbend ball_backbend"
+  }).map(([k, l]) => [k, l.split(" ")]));
+  var SX_SIDES = new Set("wall_pec cross_body sleeper thread_needle oh_triceps strap_triceps open_book upper_trap levator neck_side wall_biceps wrist_flexor wrist_extensor standing_quad side_quad kneel_hipflex couch lizard standing_ham strap_ham front_split pigeon figure_four seated_glute worlds_greatest wall_calf soleus ankle_rock side_bend spinal_twist seated_twist leg_swing_fb leg_swing_side hip_cars shoulder_cars low_lunge triangle pyramid eagle_arms lateral_lunge_st adductor_stand cossack_hold ball_foot band_ankle ankle_circles half_split block_split block_pigeon toe_lift toe_spread step_calf rocker_calf bolster_pigeon chair_ham chair_figure chair_twist chair_couch bars_ham slider_split spacer_toes".split(" "));
+  var SX_SHORT = /* @__PURE__ */ new Set(["full_bridge", "camel", "passive_hang", "shoulder_ext", "stick_ohs", "cossack_hold", "bars_bridge"]);
   var PARTS = {
     neck: "levator upper_trap neck_side",
     side: "side_bend",
-    front: "standing_quad side_quad kneel_hipflex couch low_lunge lizard",
-    outer: "figure_four seated_glute pigeon block_pigeon happy_baby",
-    inner: "butterfly adductor_stand frog wide_fold pancake lateral_lunge_st cossack_hold middle_split",
-    hams: "standing_ham strap_ham half_split seated_fold block_fold pyramid down_dog",
-    split: "front_split block_split",
-    calves: "soleus wall_calf",
-    squat: "deep_squat block_squat stick_ohs",
+    front: "standing_quad side_quad kneel_hipflex couch low_lunge lizard chair_couch",
+    outer: "figure_four seated_glute pigeon block_pigeon happy_baby bolster_pigeon chair_figure",
+    inner: "butterfly adductor_stand frog wide_fold pancake lateral_lunge_st cossack_hold middle_split bolster_butterfly slider_side machine_split",
+    hams: "standing_ham strap_ham half_split seated_fold block_fold pyramid down_dog slant_fold bolster_fold chair_ham bars_ham",
+    split: "front_split block_split slider_split",
+    calves: "soleus wall_calf slant_calf slant_soleus rocker_calf step_calf",
+    squat: "deep_squat block_squat stick_ohs slant_squat kb_squat",
     foot: "ball_foot",
     lowback: "knees_chest",
-    twist: "seated_twist spinal_twist",
-    bridge: "sphinx cobra camel full_bridge",
-    lats: "wall_lat stick_lat puppy roll_thoracic",
-    chest: "behind_clasp shoulder_ext doorway_chest block_chest roller_chest",
+    twist: "seated_twist spinal_twist chair_twist",
+    bridge: "sphinx cobra camel full_bridge wheel_backbend ball_backbend bars_bridge",
+    lats: "wall_lat stick_lat puppy roll_thoracic chair_shoulder bench_prayer bars_shoulder wheel_puppy",
+    chest: "behind_clasp shoulder_ext doorway_chest block_chest roller_chest bolster_chest bench_pec",
     triceps: "oh_triceps strap_triceps",
     rear: "sleeper eagle_arms",
     palm: "wrist_flexor kneel_wrist",
@@ -4599,7 +4733,7 @@ body.tight .jrbar {
   // src/store/journey.ts
   var JKEY = "tally:journey:v1";
   var GAPS_MAX = 60;
-  var emptyJourney = () => ({ done: {}, skip: [], want: [], off: [], gaps: {}, parts: 0, made: null });
+  var emptyJourney = () => ({ done: {}, skip: [], want: [], on: [], bare: false, noKit: [], pick: {}, gaps: {}, parts: 0, made: null });
   function normJourney(x) {
     const out = emptyJourney();
     if (!x || typeof x !== "object") return out;
@@ -4613,7 +4747,14 @@ body.tight .jrbar {
     });
     out.skip = ids(x.skip).filter((n) => !out.done[n]);
     out.want = ids(x.want);
-    if (Array.isArray(x.off)) out.off = x.off.filter((k, i) => typeof k === "string" && !!jrPart(k) && x.off.indexOf(k) === i);
+    const words = (a, ok) => Array.isArray(a) ? a.filter((k, i) => typeof k === "string" && !!ok(k) && a.indexOf(k) === i) : [];
+    const off = words(x.off, jrPart);
+    out.on = Array.isArray(x.on) ? words(x.on, jrPart) : x.made || off.length ? JR_AREAS.filter((k) => off.indexOf(k) < 0) : [];
+    out.bare = x.bare === true;
+    out.noKit = words(x.noKit, (k) => EQUIP.indexOf(k) >= 0);
+    if (x.pick && typeof x.pick === "object") Object.keys(x.pick).forEach((k) => {
+      if (sxLibByKey(k) && typeof x.pick[k] === "string" && sxLibByKey(x.pick[k])) out.pick[k] = x.pick[k];
+    });
     if (x.gaps && typeof x.gaps === "object") Object.keys(x.gaps).forEach((k) => {
       if (!jrById(+k) || !Array.isArray(x.gaps[k])) return;
       const byDay = /* @__PURE__ */ new Map();
@@ -5785,6 +5926,15 @@ body.tight .jrbar {
     "done.n": "{n} done",
     "dp.next": "Next month",
     "dp.prev": "Previous month",
+    "eq.slant_board": "Slant board",
+    "eq.foot_rocker": "Foot rocker",
+    "eq.yoga_wheel": "Yoga wheel",
+    "eq.bolster": "Bolster or firm cushion",
+    "eq.chair": "Sturdy chair",
+    "eq.wall_bars": "Wall bars",
+    "eq.sliders": "Floor sliders",
+    "eq.leg_stretcher": "Leg stretching machine",
+    "eq.toe_spacers": "Toe spacers",
     "eq.yoga_block": "Yoga block",
     "eq.yoga_mat": "Yoga mat",
     "eq.back_ext": "Back extension bench",
@@ -6876,13 +7026,13 @@ body.tight .jrbar {
     "jr.area.outer": "Outer hips",
     "jr.area.inner": "Inner thighs",
     "jr.area.ankles": "Ankles and feet",
-    "jr.intro": "Each body part has its own levels and moves on by itself. Tap one to tick what you can do.",
+    "jr.intro": "Each body part has its own levels and moves on by itself. Tap one to tick what you can do, pick your stretches and add its level to your routine.",
     "jr.every.min": "{n} min a day",
-    "jr.off": "left out",
+    "jr.off": "not in your routine",
     "jr.endkit": "finished, except what needs more kit",
     "jr.works": "Your routine works on",
-    "jr.nothing": "Pick at least one body part to get a routine.",
-    "jr.long": "That’s a lot for one day. Each body part adds about 4 or 5 minutes, so start with the two to four that matter most to you. You can bring the others in later.",
+    "jr.nothing": "Nothing in your routine yet. Open a body part below, pick how to do its stretches, and add its level. Or tap a body part here.",
+    "jr.long": "That’s a lot for one day. Each body part adds about 4 or 5 minutes, so keep the two to four that matter most to you and add the others later.",
     "jr.partdone": "{part}: finished. Untick one if you lose it, and it comes back into your routine.",
     "jr.span": "next level {a}, all of it {b}",
     "jr.last": "last level, {t}",
@@ -6890,6 +7040,25 @@ body.tight .jrbar {
     "jr.rt.part": "Stretching, {part}",
     "jr.upper": "Upper body",
     "jr.lower": "Lower body",
+    "jr.inrt": "{n} min a day in your routine",
+    "jr.usekit": "Using",
+    "jr.bare": "Just bodyweight",
+    "jr.kitout": "needs a {kit}, which you’ve left out",
+    "jr.pickhow": "How to do its stretches",
+    "jr.versions": "Versions of this stretch",
+    "jr.bodyweight": "bodyweight",
+    "jr.with": "with your {kit}",
+    "jr.without": "needs: {kit}",
+    "jr.all.bare": "All bodyweight",
+    "jr.all.kit": "All with my kit",
+    "jr.getkit": "That version needs this: {kit}. Tick it in My Gym first.",
+    "jr.level.in": "Add level {n} to my routine",
+    "jr.level.out": "Take level {n} out of my routine",
+    "jr.added": "{part}: added to your routine.",
+    "jr.removed": "{part}: taken out of your routine.",
+    "jr.added.lv": "{part}, level {n}: added. Your routine is in the Mobility list on its days.",
+    "jr.removed.lv": "{part}, level {n}: taken out of your routine.",
+    "jr.ownfirst": "You changed this routine yourself, so it stays as it is until you tap Update.",
     "jr.title": 'Stretching Journey <span class="sub-note">· 73 milestones, with levels for each body part</span>',
     "jr.levels": "{part}: levels",
     "jr.every": "How long each body part takes",
@@ -6960,9 +7129,7 @@ body.tight .jrbar {
     "jr.parts.slow": "Shorter days, but less for most muscles, down to half. It still works. Expect the longest of the times below, or more.",
     "jr.extra": "Includes {n} milestones you added yourself.",
     "jr.extra.1": "Includes 1 milestone you added yourself.",
-    "jr.kit": "Uses your {list}.",
-    "jr.kit.none": "Uses no kit.",
-    "jr.kit.change": "Change in My Gym",
+    "jr.kit.change": "Add kit in My Gym",
     "jr.rt": "Stretching Journey",
     "jr.toomany": "You already have {n} stretch routines. Remove one first.",
     "jr.all": "I can do all of this level",
@@ -6979,7 +7146,7 @@ body.tight .jrbar {
     "jr.care.shoulder": "Go slowly and keep your feet under you. Stop if the shoulder pinches or feels loose.",
     "jr.care.strength": "This needs strength as well as stretch, so it can take longer.",
     "jr.safe.h": "Before you start: staying safe",
-    "jr.safe.b": "Warm up for five minutes first. Stretch to a mild pull, never to pain, and keep breathing. Bones differ: some people will never do a side split or a very deep squat, however long they stretch, so skip what doesn’t suit you.<br><br>Ask a doctor or physiotherapist first if you’re pregnant, have an injury, a joint replacement or neck or back trouble, or if your joints bend further than most people’s.",
+    "jr.safe.b": "Warm up for five minutes first. Stretch to a mild pull, never to pain, and keep breathing. Start a slant board at its lowest angle. Make sure a chair can’t slip or tip. On sliders, keep your hands on something steady. Bones differ: some people will never do a side split or a very deep squat, however long they stretch, so skip what doesn’t suit you.<br><br>Ask a doctor or physiotherapist first if you’re pregnant, have an injury, a joint replacement or neck or back trouble, or if your joints bend further than most people’s.",
     "lay.closeall": "Close all",
     "lay.openall": "Open all",
     "lay.parts": "Parts of this page",
@@ -7271,6 +7438,30 @@ body.tight .jrbar {
     "sx.reps": "Reps · how many",
     "sx.sets": "Sets",
     "sx.setsfld": "Sets · how many",
+    "sxlib.slant_calf": "Slant board calf stretch",
+    "sxlib.slant_soleus": "Slant board calf stretch, knees bent",
+    "sxlib.slant_fold": "Forward fold on a slant board, toes up",
+    "sxlib.slant_squat": "Deep squat, heels on a slant board",
+    "sxlib.rocker_calf": "Foot rocker calf stretch",
+    "sxlib.wheel_backbend": "Backbend over a yoga wheel",
+    "sxlib.wheel_puppy": "Puppy pose, hands on a yoga wheel",
+    "sxlib.bolster_butterfly": "Lying butterfly on a bolster",
+    "sxlib.bolster_pigeon": "Pigeon pose, hip on a bolster",
+    "sxlib.bolster_chest": "Chest opener over a bolster",
+    "sxlib.bolster_fold": "Seated forward fold, sitting on a bolster",
+    "sxlib.chair_ham": "Hamstring stretch, heel on a chair",
+    "sxlib.chair_figure": "Figure-four stretch on a chair",
+    "sxlib.chair_shoulder": "Shoulder opener, hands on a chair",
+    "sxlib.chair_twist": "Seated twist on a chair",
+    "sxlib.chair_couch": "Couch stretch, back foot on a chair",
+    "sxlib.bars_ham": "Hamstring stretch, heel on the wall bars",
+    "sxlib.bars_shoulder": "Hold the wall bars and sit back",
+    "sxlib.bars_bridge": "Walk your hands down the wall bars into a backbend",
+    "sxlib.slider_split": "Front split on sliders",
+    "sxlib.slider_side": "Side split on sliders",
+    "sxlib.machine_split": "Leg stretching machine",
+    "sxlib.kb_squat": "Deep squat holding a kettlebell",
+    "sxlib.spacer_toes": "Toe spreads with spacers",
     "sxlib.block_fold": "Forward fold to a block",
     "sxlib.half_split": "Half split, hands on blocks",
     "sxlib.block_split": "Front split, hands on blocks",
@@ -7747,7 +7938,7 @@ body.tight .jrbar {
     "tab.trends": "Trends",
     "tab.week": "This week",
     "tour.journey.h": "Stretching Journey",
-    "tour.journey.b": "Things to be able to do, from turning your head to the side split, with levels for each body part. Tick what you can do, and Tally makes a daily routine for the rest, using only the kit you have.",
+    "tour.journey.b": "Things to be able to do, from turning your head to the side split, with levels for each body part. Tick what you can do, pick bodyweight or your own kit for each stretch, and add the level. Tally makes the daily routine.",
     "week.all": "Whole week ▾",
     "week.less": "Less ▴",
     "week.nlift": "{n} lifts",
@@ -8366,7 +8557,7 @@ body.tight .jrbar {
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "11.1";
+  var APP_VERSION = "11.2";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -8969,17 +9160,32 @@ body.tight .jrbar {
   var SPLIT_OVER = 15;
   var THREE_OVER = 40;
   var jrKitOk = (kit, have2) => !kit || kit.split("|").some((k) => have2.indexOf(k) >= 0);
-  function jrPick(choice, can2) {
-    return choice.split("|").find(can2) || null;
+  function jrOptions(slot) {
+    const own = slot.replace("=", "").split("|");
+    return own.concat((JR_ALTS[own[own.length - 1]] || []).filter((k) => own.indexOf(k) < 0));
+  }
+  var jrSlotKey = (slot) => {
+    const own = slot.replace("=", "").split("|");
+    return own[own.length - 1];
+  };
+  var jrNeedsKit = (lib) => {
+    const l = sxLibByKey(lib);
+    return !!l && l.eq.length > 0;
+  };
+  function jrChoose(slot, who) {
+    const opts = jrOptions(slot), picked3 = who.pick && who.pick[jrSlotKey(slot)];
+    if (picked3 && opts.indexOf(picked3) >= 0 && (who.owned || who.can)(picked3)) return picked3;
+    const free = opts.find((k) => !jrNeedsKit(k) && who.can(k)), kit = opts.find((k) => jrNeedsKit(k) && who.can(k));
+    return (slot[0] === "=" ? free || kit : kit || free) || null;
   }
   var DAYS3 = [6, 3, 2];
   var jrWeekly = (hard, parts = 1) => parts <= 1 ? JR_WEEKLY[hard - 1] : Math.max(WEEKLY_LEAST, JR_WEEKLY[hard - 1] / parts);
-  function jrItems(goals2, can2, parts = 1) {
+  function jrItems(goals2, choose2, parts = 1) {
     const out = /* @__PURE__ */ new Map(), need = {}, count = {};
     goals2.forEach((m) => {
       const day = jrWeekly(m.hard, parts) * 60 / DAYS3[parts - 1];
       m.sx.forEach((c) => {
-        const lib = jrPick(c, can2), l = lib && sxLibByKey(lib);
+        const lib = choose2(c), l = lib && sxLibByKey(lib);
         if (!lib || !l) return;
         const sides = SX_SIDES.has(lib) ? 2 : 1, p = SX_PART[lib] || lib;
         if (!out.has(lib)) {
@@ -9014,14 +9220,14 @@ body.tight .jrbar {
     });
     return out.filter((a) => a.length);
   }
-  function jrPlan(goals2, can2, parts) {
-    const items = jrItems(goals2, can2, parts);
-    return items.length < parts ? [jrItems(goals2, can2)] : jrSplit(items, parts);
+  function jrPlan(goals2, choose2, parts) {
+    const items = jrItems(goals2, choose2, parts);
+    return items.length < parts ? [jrItems(goals2, choose2)] : jrSplit(items, parts);
   }
   var longest = (days) => Math.max(...days.map(jrMins));
-  function jrParts(goals2, can2) {
-    const m = longest(jrPlan(goals2, can2, 1));
-    if (m <= SPLIT_OVER || longest(jrPlan(goals2, can2, 2)) > m * 0.75) return 1;
+  function jrParts(goals2, choose2) {
+    const m = longest(jrPlan(goals2, choose2, 1));
+    if (m <= SPLIT_OVER || longest(jrPlan(goals2, choose2, 2)) > m * 0.75) return 1;
     return m > THREE_OVER ? 3 : 2;
   }
   function jrMainArea(items) {
@@ -9039,7 +9245,7 @@ body.tight .jrbar {
     return i < 0 ? p.levels.length + 1 : i + 1;
   }
   function jrGoals(j, have2) {
-    return JR_ALL.filter((m) => jrStateOf(m, j, have2) === "open" && (j.want.indexOf(m.id) >= 0 || j.off.indexOf(m.area) < 0 && jrLevelOf(m) === jrLevel(jrPart(m.area), j, have2)));
+    return JR_ALL.filter((m) => jrStateOf(m, j, have2) === "open" && (j.want.indexOf(m.id) >= 0 || j.on.indexOf(m.area) >= 0 && jrLevelOf(m) === jrLevel(jrPart(m.area), j, have2)));
   }
   var jrWeeks = (p, from2, to = from2) => p.levels.slice(from2 - 1, to).reduce((s, l) => {
     const w = JR_WEEKS[Math.max(...l.map((m) => m.hard)) - 1];
@@ -9075,7 +9281,7 @@ body.tight .jrbar {
       return false;
     }
   }
-  var without = (a, id) => a.filter((n) => n !== id);
+  var without = (a, x) => a.filter((n) => n !== x);
   function setDone(id, on) {
     const j = S.journey;
     if (on) {
@@ -9098,10 +9304,10 @@ body.tight .jrbar {
     j.want = without(j.want, id);
     if (on) j.want.push(id);
   }
-  function setOff(part2, on) {
+  function setOn(part2, on) {
     const j = S.journey;
-    j.off = j.off.filter((k) => k !== part2);
-    if (on) j.off.push(part2);
+    j.on = without(j.on, part2);
+    if (on) j.on.push(part2);
   }
   function addGap(id, a, b) {
     const g = b == null ? { d: localDate(), a } : { d: localDate(), a, b };
@@ -9953,22 +10159,25 @@ body.tight .jrbar {
   var armed = false;
   var armTimer = null;
   var have = () => S.gym.have;
-  var can = (lib) => {
+  var usable = () => S.journey.bare ? [] : have().filter((k) => S.journey.noKit.indexOf(k) < 0);
+  var canWith = (kit) => (lib) => {
     const l = sxLibByKey(lib);
-    if (!l || !libAvailable(l, have())) return false;
+    if (!l || !libAvailable(l, kit)) return false;
     const own = sxOwned(l);
     return !(own && own.retired);
   };
+  var choose = (slot) => jrChoose(slot, { can: canWith(usable()), owned: canWith(have()), pick: S.journey.pick });
+  var JR_KIT = new Set(JR_ALL.flatMap((m) => m.sx.flatMap(jrOptions)).concat(Object.values(JR_ALTS).flat()).flatMap((k) => sxLibByKey(k).eq));
   var level = (p) => jrLevel(p, S.journey, have());
   var partName = (k) => t("jr.area." + k);
-  var isOff = (p) => S.journey.off.indexOf(p.key) >= 0;
+  var isOn = (p) => S.journey.on.indexOf(p.key) >= 0;
   var stateOf = (m) => jrStateOf(m, S.journey, have());
-  var goals = () => jrGoals(S.journey, have());
-  var wanted = () => jrItems(goals(), can);
+  var goals = () => jrGoals(S.journey, have()).filter((m) => jrKitOk(m.kit, usable()));
+  var wanted = () => jrItems(goals(), choose);
   var planKey = (parts) => JSON.stringify(parts.map((p) => p.map((i) => [i.lib, i.secs || 0, i.reps || 0, i.sets])));
   var planned = () => {
     const g = goals();
-    return jrPlan(g, can, S.journey.parts || jrParts(g, can));
+    return jrPlan(g, choose, S.journey.parts || jrParts(g, choose));
   };
   var minsList = (parts) => {
     const m = parts.map(jrMins);
@@ -10030,9 +10239,24 @@ body.tight .jrbar {
     drawMob();
     return ok;
   }
-  async function follow() {
-    if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made.plan) await build();
+  async function follow(make = false) {
+    const some = wanted().length, live = madeLive();
+    if (live && !edited() && !some && !S.journey.on.length && !S.journey.want.length) {
+      live.ids.forEach((id) => deleteRoutine("sx", id));
+      S.journey.made = null;
+      await saveRoutines();
+      await saveJourney();
+      drawRoutines();
+      drawDayRoutines();
+      drawMob();
+    } else if (some && (live ? !edited() && planKey(planned()) !== S.journey.made.plan : make)) await build();
     else await saveJourney();
+  }
+  async function changed(text) {
+    note = text;
+    await follow(true);
+    if (edited() && planKey(planned()) !== S.journey.made.plan) note = t("jr.ownfirst");
+    drawJourney();
   }
   async function journeyStarted() {
     if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made.plan) await build();
@@ -10059,6 +10283,7 @@ body.tight .jrbar {
       return tf(dnum(localDate()) - dnum(d) >= CHECK ? "jr.done.check" : "jr.done", { date: fmtDM(d) });
     }
     if (s === "skip") return t("jr.skipped");
+    if (s === "open" && !jrKitOk(m.kit, usable())) return tf("jr.kitout", { kit: m.kit.split("|").map((k) => t("eq." + k).toLowerCase()).join(" " + t("jr.or") + " ") });
     if (s === "kit") return tf("jr.needs", { kit: m.kit.split("|").map((k) => t("eq." + k).toLowerCase()).join(" " + t("jr.or") + " ") });
     return gapText(m) || t("jr.notyet");
   }
@@ -10077,11 +10302,11 @@ body.tight .jrbar {
     return `<div class="${p.kind === "stuck" ? "jrcare" : "jrline"}">${esc(p.kind === "stuck" ? tf("jr.stuck", { n: p.weeks }) : tf("jr.pace", { t: span(p.weeks) }))}</div>`;
   }
   function detail(m) {
-    const s = stateOf(m), g = S.journey.gaps[m.id] || [], u = unit(m), last2 = g[g.length - 1], mine = jrLevelOf(m) === level(jrPart(m.area)) && !isOff(jrPart(m.area));
+    const s = stateOf(m), g = S.journey.gaps[m.id] || [], u = unit(m), last2 = g[g.length - 1], mine = jrLevelOf(m) === level(jrPart(m.area)) && isOn(jrPart(m.area));
     const box = (side, label) => `<label class="jrin"><span>${esc(label)}</span><input type="number" min="0" max="3600" step="${m.unit === "cm" ? 0.5 : 1}" inputmode="decimal" data-side="${side}" placeholder="${last2 ? side === "a" ? last2.a : last2.b ?? "" : ""}"><em>${esc(u.trim())}</em></label>`;
     const line = g.length > 1 ? `<div class="jrline">${esc(tf("jr.line", { list: g.slice(-5).map((x) => x.b == null ? String(x.a) : x.a + "/" + x.b).join(" → "), u, date: fmtDM(g[Math.max(0, g.length - 5)].d) }))}</div>` : "";
     const measure2 = m.unit === "yes" || s === "done" ? "" : `<div class="jrmeasure"><div class="ctl-lbl">${esc(t("jr.g." + m.id))}</div><div class="jrins">${m.each ? box("a", t("jr.left")) + box("b", t("jr.right")) : box("a", t("jr.now"))}<button type="button" class="collbtn" data-gap="${m.id}">${esc(t("btn.saveshort"))}</button></div>${line}${paceHtml(m)}</div>`;
-    const items = jrItems([m], can);
+    const items = jrItems([m], choose);
     const ways = `<div class="jrways"><b>${esc(t("jr.ways"))}</b> ${items.length ? items.map((it) => esc(t("sxlib." + it.lib)) + " <span>" + esc(dose(it)) + "</span>").join(" · ") : esc(t("jr.noways"))}</div>`;
     const inIt = S.journey.want.indexOf(m.id) >= 0;
     const btns = s === "done" ? "" : `<div class="jrbtns">${s === "open" && !mine ? `<button type="button" class="ghostbtn" data-want="${m.id}" aria-pressed="${inIt}">${esc(t(inIt ? "jr.unwant" : "jr.want"))}</button>` : ""}<button type="button" class="ghostbtn" data-skip="${m.id}">${esc(t(s === "skip" ? "jr.unskip" : "jr.skip"))}</button></div>`;
@@ -10092,19 +10317,47 @@ body.tight .jrbar {
     return `<div class="jrrow ${s}" data-id="${m.id}"><button type="button" class="mobtick" data-tick="${m.id}" aria-pressed="${on}" aria-label="${esc(t(on ? "jr.untick" : "jr.tick"))}">✓</button><button type="button" class="jrname" data-open="${m.id}" aria-expanded="${up}">${esc(t("jr.m." + m.id))}<span>${esc(status(m))}</span></button></div>${up ? detail(m) : ""}`;
   }
   function routineHtml() {
-    const g = goals(), items = wanted(), made = madeLive(), extra = g.filter((m) => jrLevelOf(m) !== level(jrPart(m.area)) || isOff(jrPart(m.area))).length;
+    const g = goals(), items = wanted(), made = madeLive(), extra = g.filter((m) => jrLevelOf(m) !== level(jrPart(m.area)) || !isOn(jrPart(m.area))).length;
     const todo = JR_PARTS.filter((p) => level(p) <= p.levels.length);
     if (!todo.length) return "";
-    const chips = `<div class="ctl-lbl">${esc(t("jr.works"))}</div><div class="jrchips" role="group" aria-label="${esc(t("jr.works"))}">${todo.map((p) => `<button type="button" class="mchip${isOff(p) ? "" : " on"}" data-off="${p.key}" aria-pressed="${!isOff(p)}">${esc(partName(p.key))}</button>`).join("")}</div>`;
-    if (!items.length) return `<div class="jrbox">${chips}<div class="sxnote">${esc(t("jr.nothing"))}</div></div>`;
-    const auto = jrParts(g, can), parts = planned(), n = parts.length, outdated = made && planKey(parts) !== made.plan, long = Math.max(...parts.map(jrMins)) > LONG2;
-    const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t("jr.parts"))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map((k) => `<button type="button" class="${k === n ? "on" : ""}" data-parts="${k}">${esc(tf("jr.parts." + k, { n: minsList(jrPlan(g, can, k)) }))}</button>`).join("")}</div><div class="sxnote">${esc(t(n > 1 ? "jr.parts.slow" : "jr.parts.full"))}</div>` : "";
-    const kit = have().filter((k) => items.some((i) => sxLibByKey(i.lib).eq.indexOf(k) >= 0));
-    const kitLine = `<div class="sxnote">${esc(kit.length ? tf("jr.kit", { list: kit.map((k) => t("eq." + k).toLowerCase()).join(", ") }) : t("jr.kit.none"))} <button type="button" class="jrlink" data-gym="1">${esc(t("jr.kit.change"))}</button></div>`;
+    const chips = `<div class="ctl-lbl">${esc(t("jr.works"))}</div><div class="jrchips" role="group" aria-label="${esc(t("jr.works"))}">${todo.map((p) => `<button type="button" class="mchip${isOn(p) ? " on" : ""}" data-on="${p.key}" aria-pressed="${isOn(p)}">${esc(partName(p.key))}</button>`).join("")}</div>`;
+    const mine = have().filter((k) => JR_KIT.has(k)), use = usable();
+    const kitChips = `<div class="ctl-lbl">${esc(t("jr.usekit"))}</div><div class="jrchips" role="group" aria-label="${esc(t("jr.usekit"))}"><button type="button" class="mchip${S.journey.bare || !mine.length ? " on" : ""}" data-bare="1" aria-pressed="${S.journey.bare || !mine.length}">${esc(t("jr.bare"))}</button>${mine.map((k) => {
+      const on = use.indexOf(k) >= 0;
+      return `<button type="button" class="mchip${on ? " on" : ""}" data-kit="${k}" aria-pressed="${on}">${esc(t("eq." + k))}</button>`;
+    }).join("")}<button type="button" class="jrlink" data-gym="1">${esc(t("jr.kit.change"))}</button></div>`;
+    if (!items.length) return `<div class="jrbox">${chips}${kitChips}<div class="sxnote">${esc(t("jr.nothing"))}</div></div>`;
+    const auto = jrParts(g, choose), parts = planned(), n = parts.length, outdated = made && planKey(parts) !== made.plan, long = Math.max(...parts.map(jrMins)) > LONG2;
+    const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t("jr.parts"))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map((k) => `<button type="button" class="${k === n ? "on" : ""}" data-parts="${k}">${esc(tf("jr.parts." + k, { n: minsList(jrPlan(g, choose, k)) }))}</button>`).join("")}</div><div class="sxnote">${esc(t(n > 1 ? "jr.parts.slow" : "jr.parts.full"))}</div>` : "";
     const what = made ? `<div class="jrmade"><b>${esc(made.ids.map((id) => routineById("sx", id).name).join(" · "))}</b><span>${esc(edited() ? t("jr.yours") : tf(n > 1 ? "jr.inlog.n" : "jr.inlog", { n: minsList(parts) }))}</span></div>` : "";
     const go3 = !made ? `<button type="button" class="save jrgo" data-build="1">${esc(tf(n > 1 ? "jr.make.n" : "jr.make", { n: minsList(parts) }))}</button>` : (edited() && outdated ? `<button type="button" class="ghostbtn" data-build="1">${esc(tf("jr.update", { n: minsList(parts) }))}</button>` : "") + `<button type="button" class="ghostbtn" data-manage="1">${esc(t("jr.manage"))}</button>`;
-    return `<div class="jrbox">${what}${chips}${long ? `<div class="sxnote jrlong">${esc(t("jr.long"))}</div>` : ""}${choice}${extra ? `<div class="sxnote">${esc(tn("jr.extra", extra))}</div>` : ""}<div class="jrbtns">${go3}</div>${kitLine}</div>`;
+    return `<div class="jrbox">${what}${chips}${kitChips}${long ? `<div class="sxnote jrlong">${esc(t("jr.long"))}</div>` : ""}${choice}${extra ? `<div class="sxnote">${esc(tn("jr.extra", extra))}</div>` : ""}<div class="jrbtns">${go3}</div></div>`;
   }
+  function kitHtml(open3) {
+    const slots = /* @__PURE__ */ new Map();
+    open3.forEach((m) => m.sx.forEach((c) => {
+      const k = jrSlotKey(c);
+      if (!slots.has(k)) slots.set(k, c);
+    }));
+    if (!slots.size) return "";
+    const items = jrItems(open3, choose), owned = canWith(have());
+    let both = false;
+    const rows = [...slots].map(([key, slot]) => {
+      const now = choose(slot), opts = jrOptions(slot).filter((k) => {
+        const o = sxOwned(sxLibByKey(k));
+        return !(o && o.retired);
+      }).sort((a, b) => +jrNeedsKit(a) - +jrNeedsKit(b) || +owned(b) - +owned(a)), it = items.find((x) => x.lib === now);
+      if (opts.some((k) => jrNeedsKit(k) && owned(k)) && opts.some((k) => !jrNeedsKit(k))) both = true;
+      const kitOf = (k) => sxLibByKey(k).eq.map((q) => t("eq." + q).toLowerCase()).join(", ");
+      const face = (k) => `<b>${esc(t("sxlib." + k))}</b><span>${esc(jrNeedsKit(k) ? tf(owned(k) ? "jr.with" : "jr.without", { kit: kitOf(k) }) : t("jr.bodyweight"))}${k === now && it ? " · " + esc(dose(it)) : ""}</span>`;
+      if (opts.length < 2) return opts.length ? `<div class="jropts"><div class="jropt only">${face(opts[0])}</div></div>` : "";
+      return `<div class="jropts" role="group" aria-label="${esc(t("jr.versions"))}">${opts.map((k) => `<button type="button" class="jropt${k === now ? " on" : ""}${owned(k) ? "" : " no"}" data-pick="${key}" data-lib="${k}" aria-pressed="${k === now}">${face(k)}</button>`).join("")}</div>`;
+    }).join("");
+    const quick = both ? `<div class="jrbtns"><button type="button" class="ghostbtn" data-all="bare">${esc(t("jr.all.bare"))}</button><button type="button" class="ghostbtn" data-all="kit">${esc(t("jr.all.kit"))}</button></div>` : "";
+    return `<div class="jrkit"><div class="ctl-lbl">${esc(t("jr.pickhow"))}</div>${quick}${rows}</div>`;
+  }
+  var lookedAt = () => jrPart(openPart).levels[view - 1].filter((m) => stateOf(m) === "open");
+  var levelIn = (p, open3) => view === level(p) ? isOn(p) : open3.length > 0 && open3.every((m) => S.journey.want.indexOf(m.id) >= 0);
   function levelHtml(p) {
     const lv = level(p), of = p.levels.length, L = p.levels[view - 1], open3 = L.filter((m) => stateOf(m) === "open");
     const strip = of > 1 ? `<div class="jrlevels" role="group" aria-label="${esc(tf("jr.levels", { part: partName(p.key) }))}">${p.levels.map((l, i) => {
@@ -10112,11 +10365,11 @@ body.tight .jrbar {
       return `<button type="button" class="jrlv${n === view ? " on" : ""}${past ? " done" : ""}${n === lv ? " now" : ""}" data-lv="${n}" aria-pressed="${n === view}" aria-label="${esc(tf("jr.lvname", { n, of }) + (past ? ", " + t("jr.lvdone") : n === lv ? ", " + t("jr.lvnow") : ""))}">${n}</button>`;
     }).join("")}</div>` : "";
     const tag = !open3.length ? "jr.lvdone" : view === lv ? "jr.lvnow" : "jr.lvlater";
-    return `<div class="jrlevel">${strip}<div class="jrtitle"><b>${esc(tf("jr.lvname", { n: view, of }))}</b><span class="xtag still">${esc(t(tag))}</span></div>` + (open3.length ? `<div class="jrtime">${esc(tf(Math.max(...L.map((m) => m.hard)) >= 9 ? "jr.time.top" : "jr.time", { t: span(jrWeeks(p, view)), n: jrMins(jrItems(open3, can)) }))}</div>` : "") + `<div class="jrlist">${L.map(rowHtml).join("")}</div>` + (open3.length ? `<button type="button" class="addmove" id="jrAll">${esc(t(armed ? "jr.all.again" : "jr.all"))}</button>` : "") + "</div>";
+    return `<div class="jrlevel">${strip}<div class="jrtitle"><b>${esc(tf("jr.lvname", { n: view, of }))}</b><span class="xtag still">${esc(t(tag))}</span></div>` + (open3.length ? `<div class="jrtime">${esc(tf(Math.max(...L.map((m) => m.hard)) >= 9 ? "jr.time.top" : "jr.time", { t: span(jrWeeks(p, view)), n: jrMins(jrItems(open3, choose)) }))}</div>` : "") + `<div class="jrlist">${L.map(rowHtml).join("")}</div>` + (open3.length ? `<button type="button" class="addmove" id="jrAll">${esc(t(armed ? "jr.all.again" : "jr.all"))}</button>` + kitHtml(open3) + `<button type="button" class="${levelIn(p, open3) ? "ghostbtn jrwide" : "save jrgo"}" data-level="1" aria-pressed="${levelIn(p, open3)}">${esc(tf(levelIn(p, open3) ? "jr.level.out" : "jr.level.in", { n: view }))}</button>` : "") + "</div>";
   }
   function partHtml(p) {
     const lv = level(p), of = p.levels.length, up = openPart === p.key, end = lv > of, open3 = p.levels.flat().filter((m) => stateOf(m) === "open" && jrLevelOf(m) === lv);
-    const say = end ? t(p.levels.flat().some((m) => stateOf(m) === "kit") ? "jr.endkit" : "jr.lvdone") : tf("jr.lvname", { n: lv, of }) + " · " + (isOff(p) ? t("jr.off") : tf("jr.every.min", { n: jrMins(jrItems(open3, can)) }));
+    const say = end ? t(p.levels.flat().some((m) => stateOf(m) === "kit") ? "jr.endkit" : "jr.lvdone") : tf("jr.lvname", { n: lv, of }) + " · " + (isOn(p) ? tf("jr.inrt", { n: jrMins(jrItems(open3, choose)) }) : t("jr.off"));
     return `<div class="jrpart${up ? " up" : ""}"><button type="button" class="jrpname" data-part="${p.key}" aria-expanded="${up}"><b>${esc(partName(p.key))}</b><span>${esc(say)}</span><i class="jrbar" aria-hidden="true">${p.levels.map((l, i) => `<i class="${i + 1 < lv ? "done" : i + 1 === lv ? "now" : ""}"></i>`).join("")}</i></button>${up ? levelHtml(p) : ""}</div>`;
   }
   function drawJourney() {
@@ -10161,7 +10414,7 @@ body.tight .jrbar {
     if (now > was) {
       openId = 0;
       view = Math.min(now, p.levels.length);
-      note = now > p.levels.length ? tf(JR_PARTS.every((x) => level(x) > x.levels.length) ? "jr.finished" : "jr.partdone", { part: partName(p.key) }) : tf(had && !isOff(p) ? "jr.next.made" : "jr.next", { part: partName(p.key), was, n: now, of: p.levels.length });
+      note = now > p.levels.length ? tf(JR_PARTS.every((x) => level(x) > x.levels.length) ? "jr.finished" : "jr.partdone", { part: partName(p.key) }) : tf(had && isOn(p) ? "jr.next.made" : "jr.next", { part: partName(p.key), was, n: now, of: p.levels.length });
     }
     await follow();
     drawJourney();
@@ -10216,13 +10469,50 @@ body.tight .jrbar {
       drawJourney();
       refocus(`[data-part="${d.goto}"]`);
       jumpTo(el4("jrLevels").querySelector(`[data-part="${d.goto}"]`));
-    } else if (d.off) {
-      const on = S.journey.off.indexOf(d.off) < 0;
-      setOff(d.off, on);
+    } else if (d.on) {
+      const p = jrPart(d.on), on = !isOn(p);
+      setOn(d.on, on);
+      await changed(tf(on ? "jr.added" : "jr.removed", { part: partName(d.on) }));
+      refocus(`[data-on="${d.on}"]`);
+    } else if (d.level) {
+      const p = jrPart(openPart), open3 = lookedAt(), on = !levelIn(p, open3);
+      if (view === level(p)) setOn(p.key, on);
+      else open3.forEach((m) => setWant(m.id, on));
+      await changed(tf(on ? "jr.added.lv" : "jr.removed.lv", { part: partName(p.key), n: view }));
+      refocus("[data-level]");
+    } else if (d.bare) {
+      S.journey.bare = !S.journey.bare;
+      await changed("");
+      refocus("[data-bare]");
+    } else if (d.kit) {
+      const j = S.journey, mine = have().filter((k) => JR_KIT.has(k));
+      if (j.bare) {
+        j.bare = false;
+        j.noKit = mine.filter((k) => k !== d.kit);
+      } else j.noKit = j.noKit.indexOf(d.kit) >= 0 ? j.noKit.filter((k) => k !== d.kit) : j.noKit.concat(d.kit);
+      await changed("");
+      refocus(`[data-kit="${d.kit}"]`);
+    } else if (d.pick) {
+      if (!canWith(have())(d.lib)) {
+        note = tf("jr.getkit", { kit: sxLibByKey(d.lib).eq.map((q) => t("eq." + q).toLowerCase()).join(", ") });
+        drawJourney();
+        el4("jrMsg").scrollIntoView({ block: "nearest" });
+      } else {
+        S.journey.pick[d.pick] = d.lib;
+        note = "";
+        await follow();
+        drawJourney();
+      }
+      refocus(`[data-pick="${d.pick}"][data-lib="${d.lib}"]`);
+    } else if (d.all) {
+      lookedAt().forEach((m) => m.sx.forEach((c) => {
+        const k = jrOptions(c).find((x) => jrNeedsKit(x) === (d.all === "kit") && canWith(have())(x));
+        if (k) S.journey.pick[jrSlotKey(c)] = k;
+      }));
       note = "";
       await follow();
       drawJourney();
-      refocus(`[data-off="${d.off}"]`);
+      refocus(`[data-all="${d.all}"]`);
     } else if (d.lv) {
       view = +d.lv;
       openId = 0;
@@ -10244,9 +10534,7 @@ body.tight .jrbar {
     } else if (d.want) {
       const id = +d.want, on = S.journey.want.indexOf(id) < 0;
       setWant(id, on);
-      note = t(on ? "jr.wanted" : "jr.unwanted");
-      await follow();
-      drawJourney();
+      await changed(t(on ? "jr.wanted" : "jr.unwanted"));
       refocus(`[data-want="${id}"]`);
     } else if (d.gap) await saveGap(+d.gap, b.closest(".jrdetail"));
     else if (d.parts) {
@@ -13814,10 +14102,10 @@ body.tight .jrbar {
     }
   }
   function drawInstall() {
-    const done = instDone(), can2 = !done && (!!V.instPrompt || instIOS);
+    const done = instDone(), can = !done && (!!V.instPrompt || instIOS);
     const nudge = $("instNudge");
     if (nudge) {
-      nudge.style.display = can2 && !instSnoozed() ? "" : "none";
+      nudge.style.display = can && !instSnoozed() ? "" : "none";
       $("instText").textContent = t(instIOS ? "inst.nudge.ios" : "inst.nudge");
       $("instNow").style.display = V.instPrompt ? "" : "none";
     }
@@ -14588,6 +14876,13 @@ body.tight .jrbar {
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "11.2", date: "2026-12-28", notes: [
+      "Pick how to do each stretch in the Stretching Journey. Wherever a stretch has a bodyweight version and one with kit, you see them side by side. Versions that need kit you don’t have are greyed out and say what they need.",
+      "Add a level to your routine with one button, once you’ve picked its stretches. A new routine starts empty, so you build it from the body parts you care about.",
+      "Choose which of your kit the routine uses, or just bodyweight. You can still pick a single stretch the other way.",
+      "My Gym has nine more kinds of stretching kit: slant board, foot rocker, yoga wheel, bolster, sturdy chair, wall bars, floor sliders, leg stretching machine and toe spacers. There are 24 new stretches to go with your kit, one of them with a kettlebell, and you’ll find them in the Guide too.",
+      "A routine the journey already made for you keeps its body parts."
+    ] },
     { v: "11.1", date: "2026-12-28", notes: [
       "Each body part now has its own levels in the Stretching Journey, so one tight part no longer holds up the rest. Your shoulders can be on level 4 while the backs of your legs are on level 1. What you’ve ticked is kept.",
       "Choose which body parts your routine works on. Each one adds about 4 or 5 minutes a day.",
