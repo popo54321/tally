@@ -25,16 +25,34 @@ These are suggestions. Po has not agreed to them yet.
 - **The computer has its own layout:** an open book, with writing on the left page and the answers on the right.
 - Light and warm, with no dark mode by default.
 
-## Still to do on the prototype
+## Finished on the prototype, 28 December
 
-1. The start page has an empty gap at the left of each choice. Show a faint tally mark there.
-2. Mark estimates box by box, as Tally does now. The prototype marks the whole day, and leaves an estimated weight blank.
-3. A fasting day should belong to one day, not to every day.
-4. Put the rest length beside the rest timer. It is at the bottom of the page now.
-5. On the computer, "This week" says one workout is done when none is.
-6. Show the short backup reminder on Today. The list of places promises it, but it isn't drawn.
-7. The computer frames are about 60 pixels too short.
-8. Press through every inner page on both layouts. Only the first screen of each version has been looked at.
+It is ready for Po to review. All eight fixes are done:
+
+1. The start page shows a faint tally mark beside each choice. It turns blue when you pick it.
+2. Estimates are marked box by box. An estimated weight now shows. Typing your own number replaces that one box.
+3. A fasting day belongs to the day you marked.
+4. The rest length sits with the rest timer.
+5. "This week" counts the sets you have ticked, on the phone as well as the computer.
+6. The backup reminder is on Today, with "Save backup" and "Not now".
+7. The computer frames are tall enough for every page.
+8. Every page, button and pop-up was pressed in a real browser on both layouts, about 2,200 presses.
+
+The press-through also found these, and they are fixed:
+
+- On the computer, a weight you had saved came back when you tried to clear the box.
+- On the computer there was no fasting day button and no link to body measurements.
+- "You can change this any day" on the start page wasn't true. "What I write down" is now under More.
+- Food could only be added to, never corrected. "Clear food" does that, with undo.
+- Older days opened today's workout. They now show what was written that day.
+- Decimal commas work, and an empty or impossible number gets a short message.
+- "One set less" removed a finished set with no way back. It now has undo.
+- Push-ups asked for a weight to lift.
+- The message bar covered buttons at the bottom of the phone screen.
+
+**Listed, not drawn:** Strength, Body size and fat, Stretch and cardio charts, My week, Routines, My exercises, About me, Text size and colours, How to use Tally, Install and updates, Support Tally. Each shows what moves there. On an older day, "Open" on a workout only shows a message.
+
+**Not checked:** a real phone, and a screen reader.
 
 ## Questions for Po
 

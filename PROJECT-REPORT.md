@@ -29,6 +29,17 @@ As of 27 December 2026:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
+### 2026-12-28: The redesign prototype is finished
+
+- **Asked for (Po):** finish the prototype. Prototype only, nothing built into the app.
+- **Added, in the prototype:** the backup reminder on Today, "What I write down" under More, "Clear food", and "This week" on the phone. The computer layout gained the fasting day button and the body measurements link.
+- **Changed, in the prototype:** the eight fixes in `plans/redesign.md`, and the faults found while pressing through it, which are listed there. The files in `plans/redesign-prototype/` match the saved prototype.
+- **Removed:** nothing.
+- **Kept:** the app stays at 10.5.
+- **Decisions:** none by Po yet. "What I write down" was added because the start page promises you can change your choice any day, and nothing let you.
+- **Checked:** every page, button and pop-up, pressed in a real browser at phone and computer size. **Not checked:** a real phone, and a screen reader.
+- **Next:** Po reviews it and answers the four questions in `plans/redesign.md`.
+
 ### 2026-12-28: The prototype's files are kept here
 
 - **Asked for (Po):** hand the rest of the redesign prototype to Claude Duet.
