@@ -37,7 +37,7 @@ import { initCopyDay, cpClose } from './copyday';
 import { initTour } from './tour';
 import { initFold } from './fold';
 import { initLayout, jumpTo } from './layout';
-import { initJourney } from './journey';
+import { initJourney, journeyStarted } from './journey';
 import { loadJourney } from '../state/journey';
 import { initCoachApply } from './coachapply';
 import { drawDayRoutines, initRoutines, routineNameFor } from './routines';
@@ -225,7 +225,7 @@ import { initLiftNow } from './liftnow';
   $("abCard").innerHTML=aboutHtml();
   await initPlace();
   if(S.loadFailed) flash(t('msg.loadfail.read'),true);
-  else { await abMaybeShow(); clMaybeShow(!S.entries.length); oddMaybeShow(); }
+  else { await journeyStarted(); await abMaybeShow(); clMaybeShow(!S.entries.length); oddMaybeShow(); }
   updaterStarted();   // the app started properly: the Android shell keeps newly downloaded app files
  }catch(err){
   console.error('init failed',err);

@@ -22,7 +22,7 @@ import { routineNameFor } from './routines';
 import { normJourney } from '../store/journey';
 import { saveJourney } from '../state/journey';
 import { journeyReset } from './journey';
-import { JR_ALL } from '../data/journey';
+import { JR_ALL, JR_PARTS } from '../data/journey';
 import { jrLevel } from '../core/journey';
 
 export function drawVersion(){
@@ -169,7 +169,7 @@ export function buildAiReport(){
     }).join(' \u00b7 '));
   }
   const jd=Object.keys(S.journey.done).length;
-  if(jd) L.push('Stretching journey: level '+Math.min(10, jrLevel(S.journey, S.gym.have))+' of 10, '+jd+' of '+JR_ALL.length+' milestones done');
+  if(jd) L.push('Stretching journey: '+jd+' of '+JR_ALL.length+' milestones done. Level by body part: '+JR_PARTS.map(p=>{ const n=jrLevel(p, S.journey, S.gym.have), of=p.levels.length; return t('jr.area.'+p.key).toLowerCase()+' '+(n>of?'finished':n+' of '+of); }).join(', '));
   L.push('');
   L.push('--- STRENGTH (latest logged session per movement) ---');
   const pk=planKeys();

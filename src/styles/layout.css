@@ -160,7 +160,22 @@
   }
 
   /* the stretching journey */
-  .jrlevels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:12px}
+  .jrlevels{display:flex;gap:5px;margin-bottom:12px}
+  .jrlevels .jrlv{flex:1 1 0;max-width:64px}
+  .jrpart{border-top:1px solid var(--line-soft)}
+  .jrpname{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:54px;padding:8px 0;background:none;border:none;text-align:left;color:var(--ink);font-family:var(--font-body);cursor:pointer}
+  .jrpname b{font-size:15px;font-weight:600}
+  .jrpname>span{grid-row:2;font-family:var(--font-mono);font-size:11px;color:var(--ink-dim)}
+  .jrpname::after{content:none}
+  .jrbar{grid-column:2;grid-row:1/3;display:flex;gap:3px}
+  .jrbar i{width:11px;height:11px;border-radius:3px;border:1.5px solid var(--line-soft);background:var(--panel-2)}
+  .jrbar i.done{background:var(--good);border-color:var(--good)}
+  .jrbar i.now{border-color:var(--brass);background:var(--panel)}
+  .jrpart.up{border-top:2px solid var(--brass)}
+  .jrlevel{padding:2px 0 14px}
+  .jrchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .jrchips .mchip{min-height:40px}
+  .jrlong{padding-left:9px;border-left:3px solid var(--warn)}
   .jrlv{min-height:40px;padding:0;border:2px solid var(--line-soft);border-radius:8px;background:var(--panel-2);color:var(--ink-dim);font-family:var(--font-mono);font-size:13px;font-weight:700;cursor:pointer}
   .jrlv.done{background:var(--good);border-color:var(--good);color:#fff}
   .jrlv.now{border-color:var(--brass)}
@@ -169,6 +184,7 @@
   .jrsay{font-size:13.5px;line-height:1.5;color:var(--ink-dim);margin:4px 0 8px}
   .jrnums{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-dim);margin-bottom:7px}
   .jrnums b{color:var(--ink)}
+  .jrtime{font-size:13.5px;line-height:1.45;color:var(--ink);margin-bottom:8px}
   .jrmsg{font-size:13px;line-height:1.45;color:var(--orange);font-weight:600}
   .jrmsg:not(:empty){margin-top:9px}
   .jrbox{margin:12px 0 4px;padding:11px 12px;border:1.5px solid var(--line-soft);border-radius:10px;background:var(--panel-2)}
@@ -181,7 +197,7 @@
   .jrgo{margin-top:0}
   .jrlink{background:none;border:none;padding:4px 0;color:var(--brass-bright);font:inherit;text-decoration:underline;cursor:pointer}
   .jrrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line-soft);padding:5px 0}
-  #jrList{margin-top:10px}
+  .jrlist{margin-top:10px}
   .jrname{flex:1;min-width:0;min-height:44px;text-align:left;background:none;border:none;padding:5px 0;color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.35;cursor:pointer}
   .jrname span{display:block;font-family:var(--font-mono);font-size:10.5px;color:var(--txt-faint);margin-top:2px}
   .jrname::after{content:none}
@@ -197,9 +213,8 @@
   .jrin input{width:74px;min-height:40px;padding:8px;border:1.5px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font-family:var(--font-mono);font-size:14px}
   .jrline{font-family:var(--font-mono);font-size:11px;margin-top:6px}
   .jrways{margin-top:9px}.jrways span{font-family:var(--font-mono);font-size:11px;color:var(--txt-faint);white-space:nowrap}
-  body.tight{ .jrlevels{grid-template-columns:repeat(5,minmax(0,1fr))} .jrdetail{padding-left:0} }
+  body.tight{ .jrlevels{flex-wrap:wrap} .jrlevels .jrlv{flex:1 0 40px} .jrdetail{padding-left:0} .jrpname{grid-template-columns:1fr} .jrbar{grid-column:1;grid-row:3} }
   .jrgoto{width:100%;margin-top:8px}
   .jrlvrow{display:flex;gap:10px;align-items:baseline;width:100%;min-height:40px;padding:8px 0;background:none;border:none;border-top:1px solid var(--line-soft);text-align:left;color:var(--ink);font-family:var(--font-body);font-size:13.5px;cursor:pointer}
-  .jrlvrow span{flex:0 0 20px;font-family:var(--font-mono);color:var(--txt-faint)}
   .jrlvrow b{flex:1;font-weight:600}
   .jrlvrow em{font-style:normal;font-family:var(--font-mono);font-size:10.5px;color:var(--txt-faint);text-align:right;max-width:55%}

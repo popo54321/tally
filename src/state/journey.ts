@@ -22,6 +22,8 @@ export function setSkip(id: number, on: boolean): void {
   if (on) { j.skip.push(id); j.want = without(j.want, id); delete j.done[id]; }
 }
 export function setWant(id: number, on: boolean): void { const j = S.journey; j.want = without(j.want, id); if (on) j.want.push(id); }
+/** Leaves a body part out of the routine, or puts it back. */
+export function setOff(part: string, on: boolean): void { const j = S.journey; j.off = j.off.filter(k => k !== part); if (on) j.off.push(part); }
 /** Notes how far away a milestone is today; a second try the same day replaces the first. */
 export function addGap(id: number, a: number, b?: number): void {
   const g: Gap = b == null ? { d: localDate(), a } : { d: localDate(), a, b };

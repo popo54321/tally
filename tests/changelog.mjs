@@ -17,6 +17,8 @@ const num = v => v.split('.').map(Number);
 const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 ok(CHANGELOG[0].v === V, `the newest notes are for this version (${CHANGELOG[0].v} = ${V}): add notes with every release`);
 const numbered = CHANGELOG.filter(r => r.v);
+const BUILD = +fs.readFileSync(path.join(ROOT, 'android/app/version-code'), 'utf8');
+ok(BUILD === numbered.length + 36, `the Android build number went up with this version (${BUILD}): a phone turns down a file that isn’t newer`);
 ok(numbered.every((r, i) => i === 0 || newer(numbered[i - 1].v, r.v)), 'versions run newest first, each once');
 ok(CHANGELOG.every((r, i) => i === 0 || r.date <= CHANGELOG[i - 1].date) && CHANGELOG.every(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date)), 'dates run newest first');
 ok(CHANGELOG.every(r => r.notes.length && r.notes.every(n => n.trim().length > 5)), 'every version has notes');
