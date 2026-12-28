@@ -37,7 +37,7 @@ Newest first. Every pull request or push adds an entry here, with what was asked
 - **Removed:** nothing.
 - **Kept:** the app stays at 10.5.
 - **Decisions:**
-  - Po: the mobility coach makes a daily routine from the goals you tick, using the routines and stretches already built. It grows with each goal and can be split into two or three that alternate.
+  - Po: the mobility coach makes a new daily routine from the goals you tick. It is saved in Tally's routine system and uses its stretches, but is not put together from routines you already have. It grows with each goal and can be split into two or three that alternate.
   - The redesign comes first, because Po asked to go back to it next.
   - Everything marked as a suggestion in the plans waits for his answer.
 - **Checked:** every stretch named in the list exists in Tally's library. **Not checked:** the milestone sources were read as search summaries only, and most pass marks have no source yet.
