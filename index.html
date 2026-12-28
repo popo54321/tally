@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-DJyPHxI45hUl9+CxuUF6AdbnnuUXkvvMBXTDXtJZgSI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-EF1RDzpy9yA/3II+fJ4ZAKbSuXAzSCsSA9Fc9sPWgMQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6888,6 +6888,8 @@ body.tight .jrbar {
     "jr.last": "last level, {t}",
     "jr.sum": "Counted from the level you’re on, for a stiff start and the full amount most days. Body parts are trained side by side, so don’t add these up. Many people never finish the last levels, and don’t need to.",
     "jr.rt.part": "Stretching, {part}",
+    "jr.upper": "Upper body",
+    "jr.lower": "Lower body",
     "jr.title": 'Stretching Journey <span class="sub-note">· 73 milestones, with levels for each body part</span>',
     "jr.levels": "{part}: levels",
     "jr.every": "How long each body part takes",
@@ -9936,6 +9938,7 @@ body.tight .jrbar {
   // src/ui/journey.ts
   var el4 = (id) => $(id);
   var LONG2 = 20;
+  var UPPER = ["neck", "shoulders", "wrists", "back"];
   var AGAIN = 14;
   var CHECK = 60;
   var WEEKDAYS = {
@@ -9985,8 +9988,12 @@ body.tight .jrbar {
   };
   function nameFor(parts, i) {
     if (parts.length === 1) return t("jr.rt");
-    const areas = parts.map(jrMainArea), same = areas.filter((a) => a === areas[i]).length > 1;
-    return (tf("jr.rt.part", { part: partName(areas[i]).toLowerCase() }) + (same ? " " + areas.slice(0, i + 1).filter((a) => a === areas[i]).length : "")).slice(0, NAME_MAX);
+    const areas = parts.map((p) => {
+      const a = jrMainArea(p);
+      return p.every((x) => x.area === a) ? partName(a) : t(UPPER.indexOf(a) >= 0 ? "jr.upper" : "jr.lower");
+    });
+    const same = areas.filter((a) => a === areas[i]).length > 1;
+    return (tf("jr.rt.part", { part: areas[i].toLowerCase() }) + (same ? " " + areas.slice(0, i + 1).filter((a) => a === areas[i]).length : "")).slice(0, NAME_MAX);
   }
   async function build() {
     const items = wanted();

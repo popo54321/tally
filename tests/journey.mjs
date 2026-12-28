@@ -138,6 +138,7 @@ try {
     const old = await p.evaluate(() => { const j = JSON.parse(localStorage['tally:journey:v1']), R = JSON.parse(localStorage['tally:routines:v1']), r = R.sx.find(x => x.id === j.made.ids[0]); r.name = j.made.names[0] = 'Stretching level 1'; delete j.off; j.parts = 0; r.items.forEach(i => { if (i.secs) i.secs = 20; }); j.made.sig = JSON.stringify([r.items]); j.made.plan = 'old'; j.done[59] = '2026-08-01'; j.done[60] = '2026-11-01'; return { j: JSON.stringify(j), R: JSON.stringify(R) }; });
     const put = x => p.evaluate(x => { localStorage['tally:journey:v1'] = x.j; localStorage['tally:routines:v1'] = x.R; }, x);
     await put(old); await p.reload(); await p.waitForTimeout(700); let rs = await made(p), [r] = rs;
+    ok(rs.map(r => r.name).join() === 'Stretching, upper body,Stretching, lower body', 'two routines say which half of the body they are for');
     ok(rs.length === 2 && !(await rts(p)).sx.some(x => x.name === 'Stretching level 1') && rs.every(r => r.items.some(i => i.secs) && r.items.every(i => i.sets && (!i.secs || i.secs >= 30))), 'a routine made by 11.0 gets the new amounts when Tally opens');
     await toJr(p); await p.click('[data-part="neck"]');
     ok(/check you still can/.test(await p.evaluate(() => document.querySelector('[data-open="59"]').textContent)) && !/check you/.test(await p.evaluate(() => document.querySelector('[data-open="60"]').textContent)), 'a milestone finished over 60 days ago asks to be checked');

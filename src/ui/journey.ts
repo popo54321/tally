@@ -22,6 +22,7 @@ import { showPage } from './nav';
 const el = (id: string) => $(id) as HTMLElement;
 /** Past this many minutes a day the card says to leave some body parts out. */
 const LONG = 20;
+const UPPER = ['neck', 'shoulders', 'wrists', 'back'];
 /** Try a milestone again after this many days. */
 const AGAIN = 14;
 /** Check a finished milestone again after this many days: some of it goes within weeks of stopping. */
@@ -54,8 +55,10 @@ const madeLive = () => { const m = S.journey.made; return m && m.ids.every(id =>
 const edited = () => { const m = madeLive(); return !!m && itemsSig(m.ids) !== m.sig; };
 function nameFor(parts: JrItem[][], i: number): string {
   if (parts.length === 1) return t('jr.rt');
-  const areas = parts.map(jrMainArea), same = areas.filter(a => a === areas[i]).length > 1;
-  return (tf('jr.rt.part', { part: partName(areas[i]).toLowerCase() }) + (same ? ' ' + areas.slice(0, i + 1).filter(a => a === areas[i]).length : '')).slice(0, NAME_MAX);
+  // named after its body part when it has only one, else after the half of the body most of it is for
+  const areas = parts.map(p => { const a = jrMainArea(p); return p.every(x => x.area === a) ? partName(a) : t(UPPER.indexOf(a) >= 0 ? 'jr.upper' : 'jr.lower'); });
+  const same = areas.filter(a => a === areas[i]).length > 1;
+  return (tf('jr.rt.part', { part: areas[i].toLowerCase() }) + (same ? ' ' + areas.slice(0, i + 1).filter(a => a === areas[i]).length : '')).slice(0, NAME_MAX);
 }
 async function build(): Promise<boolean> {
   const items = wanted(); if (!items.length) return false;

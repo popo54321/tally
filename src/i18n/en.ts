@@ -1391,6 +1391,8 @@ export const EN: Record<string, string> = {
     'jr.last':               'last level, {t}',
     'jr.sum':                'Counted from the level you’re on, for a stiff start and the full amount most days. Body parts are trained side by side, so don’t add these up. Many people never finish the last levels, and don’t need to.',
     'jr.rt.part':            'Stretching, {part}',
+    'jr.upper':              'Upper body',
+    'jr.lower':              'Lower body',
     'jr.title':              'Stretching Journey <span class="sub-note">· 73 milestones, with levels for each body part</span>',
     'jr.levels':             '{part}: levels',
     'jr.every':              'How long each body part takes',
