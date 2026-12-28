@@ -709,7 +709,32 @@ export const SX_LIB = [
   {key:'block_chest', mus:['chest','delt_front'], eq:['yoga_block'], mode:'sec', tgt:60, lv:1},
   {key:'leg_lifts', mus:['quads','abs'], eq:[], mode:'reps', tgt:10, lv:2},
   {key:'toe_lift', mus:['calves'], eq:[], mode:'reps', tgt:10, lv:1},
-  {key:'toe_spread', mus:['calves'], eq:[], mode:'reps', tgt:10, lv:1}
+  {key:'toe_spread', mus:['calves'], eq:[], mode:'reps', tgt:10, lv:1},
+  // 11.2: more stretching kit
+  {key:'slant_calf', mus:['calves'], eq:['slant_board'], mode:'sec', tgt:30, lv:1},
+  {key:'slant_soleus', mus:['calves'], eq:['slant_board'], mode:'sec', tgt:30, lv:1},
+  {key:'slant_fold', mus:['hamstrings','calves'], eq:['slant_board'], mode:'sec', tgt:45, lv:2},
+  {key:'slant_squat', mus:['glutes','calves'], eq:['slant_board'], mode:'sec', tgt:45, lv:1},
+  {key:'rocker_calf', mus:['calves'], eq:['foot_rocker'], mode:'sec', tgt:30, lv:1},
+  {key:'wheel_backbend', mus:['abs','chest'], eq:['yoga_wheel'], mode:'sec', tgt:30, lv:2},
+  {key:'wheel_puppy', mus:['back','chest'], eq:['yoga_wheel'], mode:'sec', tgt:45, lv:2},
+  {key:'bolster_butterfly', mus:['hamstrings','glutes'], eq:['bolster'], mode:'sec', tgt:60, lv:1},
+  {key:'bolster_pigeon', mus:['glutes'], eq:['bolster'], mode:'sec', tgt:45, lv:1},
+  {key:'bolster_chest', mus:['chest','delt_front'], eq:['bolster'], mode:'sec', tgt:60, lv:1},
+  {key:'bolster_fold', mus:['hamstrings','lower_back'], eq:['bolster'], mode:'sec', tgt:45, lv:1},
+  {key:'chair_ham', mus:['hamstrings'], eq:['chair'], mode:'sec', tgt:30, lv:1},
+  {key:'chair_figure', mus:['glutes'], eq:['chair'], mode:'sec', tgt:30, lv:1},
+  {key:'chair_shoulder', mus:['back','chest'], eq:['chair'], mode:'sec', tgt:30, lv:1},
+  {key:'chair_twist', mus:['lower_back','back'], eq:['chair'], mode:'sec', tgt:30, lv:1},
+  {key:'chair_couch', mus:['quads'], eq:['chair'], mode:'sec', tgt:45, lv:2},
+  {key:'bars_ham', mus:['hamstrings'], eq:['wall_bars'], mode:'sec', tgt:30, lv:1},
+  {key:'bars_shoulder', mus:['back','delt_rear'], eq:['wall_bars'], mode:'sec', tgt:30, lv:1},
+  {key:'bars_bridge', mus:['abs','delt_front','quads'], eq:['wall_bars'], mode:'sec', tgt:20, lv:3},
+  {key:'slider_split', mus:['hamstrings','quads'], eq:['sliders'], mode:'sec', tgt:30, lv:3},
+  {key:'slider_side', mus:['hamstrings','glutes'], eq:['sliders'], mode:'sec', tgt:30, lv:3},
+  {key:'machine_split', mus:['hamstrings','glutes'], eq:['leg_stretcher'], mode:'sec', tgt:60, lv:2},
+  {key:'kb_squat', mus:['glutes','calves'], eq:['kettlebell'], mode:'sec', tgt:30, lv:2},
+  {key:'spacer_toes', mus:['calves'], eq:['toe_spacers'], mode:'reps', tgt:10, lv:1}
 ];
 export const CD_LIB = [
   {key:'walk', eq:[], mins:30},
@@ -748,4 +773,4 @@ export const cdLibByKey = (k: string) => CD_LIB.find(l => l.key === k);
 /** Stretches done on the floor, which a mat makes more comfortable. */
 export const SX_FLOOR = ('sleeper thread_needle childs_pose cat_cow open_book side_quad kneel_hipflex couch lizard seated_fold strap_ham butterfly frog pancake front_split middle_split pigeon figure_four seated_glute '
   + 'hip_9090 worlds_greatest happy_baby down_dog ankle_rock cobra full_bridge knees_chest spinal_twist seated_twist scorpion puppy sphinx camel low_lunge kneel_wrist shoulder_ext roller_chest roll_lats roll_upper roll_quads '
-  + 'roll_hams roll_calves roll_thoracic half_split block_split block_pigeon block_bridge block_chest leg_lifts').split(' ');
+  + 'roll_hams roll_calves roll_thoracic half_split block_split block_pigeon block_bridge block_chest leg_lifts wheel_backbend wheel_puppy bolster_butterfly bolster_pigeon bolster_chest bolster_fold chair_shoulder chair_couch slider_split slider_side machine_split').split(' ');

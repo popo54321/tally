@@ -18,7 +18,7 @@ const tabs = (p, g) => p.locator(`#pg-${g} .subtabs button`);
 /** Everything on screen: controls by what they are, and lines of text, each with the page it is on. */
 const grab = () => {
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-  const norm = x => x.replace(/Show \d+ older/, 'Show older').replace(/\d+ of \d+ ticked/, 'n ticked').replace(/of the \d+ exercises/, 'of the n exercises').replace(/you can do \d+/, 'you can do n').replace(/\b(10\.5|11\.\d+(\.\d+)?)\b/, 'v').replace(/^Stretches · \d+$/, 'Stretches · n').replace(/\s+/g, ' ').replace(/^\s*·\s*/, '').trim(), ctl = [], txt = [];
+  const norm = x => x.replace(/Show \d+ older/, 'Show older').replace(/\d+ of \d+ ticked/, 'n ticked').replace(/of the \d+ exercises/, 'of the n exercises').replace(/you can do \d+/, 'you can do n').replace(/\d+ exercises$/, 'n exercises').replace(/\b(10\.5|11\.\d+(\.\d+)?)\b/, 'v').replace(/^Stretches · \d+$/, 'Stretches · n').replace(/\s+/g, ' ').replace(/^\s*·\s*/, '').trim(), ctl = [], txt = [];
   const skip = '.subtabs,#cardJourney,#jrGo,.gymitem[data-eq^=yoga]';
   document.querySelectorAll('.wrap,body>#tabs').forEach(r => {
     r.querySelectorAll('button,input,select,textarea,a,summary,[data-day]').forEach(e => {

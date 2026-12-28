@@ -1,13 +1,13 @@
 // The Stretching Journey card (Guide page): things to be able to do, in levels for each body part, how far away you
 // are, and the daily routine that gets each part to its next level. The routine is an ordinary stretch routine in the Routines
 // card, made only from kit ticked in My Gym. It keeps itself up to date until you change it yourself.
-import { JR_ALL, JR_PARTS, SX_SIDES, jrById, jrLevelOf, jrPart, type JrPart, type Milestone } from '../data/journey';
+import { JR_ALL, JR_ALTS, JR_PARTS, SX_SIDES, jrById, jrLevelOf, jrPart, type JrPart, type Milestone } from '../data/journey';
 import { sxLibByKey } from '../data/library';
-import { jrGoals, jrItems, jrLevel, jrMainArea, jrMins, jrPace, jrParts, jrPlan, jrStateOf, jrWeeks, type JrItem } from '../core/journey';
+import { jrChoose, jrGoals, jrItems, jrKitOk, jrLevel, jrMainArea, jrMins, jrNeedsKit, jrOptions, jrPace, jrParts, jrPlan, jrSlotKey, jrStateOf, jrWeeks, type JrItem } from '../core/journey';
 import { dnum, fmtDM, localDate } from '../core/dates';
 import { S } from '../state/app';
 import { stretchByKey } from '../state/persist';
-import { addGap, saveJourney, setDone, setOff, setSkip, setWant } from '../state/journey';
+import { addGap, saveJourney, setDone, setOn, setSkip, setWant } from '../state/journey';
 import { deleteRoutine, newRoutineId, putRoutine, routineById, routineDays, saveRoutines } from '../state/routines';
 import { MAX_ROUTINES, NAME_MAX, type RItem } from '../store/routines';
 import { t, tf, tn } from '../i18n/index';
@@ -36,16 +36,22 @@ const WEEKDAYS: Record<number, string[][]> = {
 let openPart = '', view = 0, openId = 0, note = '', armed = false, armTimer: ReturnType<typeof setTimeout> | null = null;
 
 const have = () => S.gym.have;
-/** A stretch the person can do: they have its kit, and they haven't hidden it from their list. */
-const can = (lib: string): boolean => { const l = sxLibByKey(lib); if (!l || !libAvailable(l, have())) return false; const own = sxOwned(l); return !(own && own.retired); };
+/** The kit the routine may use without asking: what is ticked in My Gym, less what the person left out here. */
+const usable = () => (S.journey.bare ? [] : have().filter(k => S.journey.noKit.indexOf(k) < 0));
+/** A stretch the person can do with this kit, and hasn't hidden from their list. */
+const canWith = (kit: string[]) => (lib: string): boolean => { const l = sxLibByKey(lib); if (!l || !libAvailable(l, kit)) return false; const own = sxOwned(l); return !(own && own.retired); };
+/** The version of each stretch to do: the person's own pick, or what the kit they chose allows. */
+const choose = (slot: string) => jrChoose(slot, { can: canWith(usable()), owned: canWith(have()), pick: S.journey.pick });
+/** Kit that some stretch in the journey can use. */
+const JR_KIT = new Set(JR_ALL.flatMap(m => m.sx.flatMap(jrOptions)).concat(Object.values(JR_ALTS).flat()).flatMap(k => sxLibByKey(k)!.eq));
 const level = (p: JrPart) => jrLevel(p, S.journey, have());
 const partName = (k: string) => t('jr.area.' + k);
-const isOff = (p: JrPart) => S.journey.off.indexOf(p.key) >= 0;
+const isOn = (p: JrPart) => S.journey.on.indexOf(p.key) >= 0;
 const stateOf = (m: Milestone) => jrStateOf(m, S.journey, have());
-const goals = () => jrGoals(S.journey, have());
-const wanted = (): JrItem[] => jrItems(goals(), can);
+const goals = () => jrGoals(S.journey, have()).filter(m => jrKitOk(m.kit, usable()));
+const wanted = (): JrItem[] => jrItems(goals(), choose);
 const planKey = (parts: JrItem[][]) => JSON.stringify(parts.map(p => p.map(i => [i.lib, i.secs || 0, i.reps || 0, i.sets])));
-const planned = (): JrItem[][] => { const g = goals(); return jrPlan(g, can, S.journey.parts || jrParts(g, can)); };
+const planned = (): JrItem[][] => { const g = goals(); return jrPlan(g, choose, S.journey.parts || jrParts(g, choose)); };
 const minsList = (parts: JrItem[][]): string => { const m = parts.map(jrMins); return m.every(x => x === m[0]) ? String(m[0]) : m.slice(0, -1).join(', ') + ' ' + t('jr.and') + ' ' + m[m.length - 1]; };
 
 // ---- the routine ----
@@ -86,11 +92,17 @@ async function build(): Promise<boolean> {
   drawRoutines(); drawDayRoutines(); drawMob();
   return ok;
 }
-/** After a milestone, a choice or the kit changes: the routine follows by itself, unless the person has made it their own. */
-async function follow(): Promise<void> {
-  if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made!.plan) await build();
+/** After a milestone, a choice or the kit changes: the routine follows by itself, unless the person has made it their own.
+ *  With `make`, it is made if there isn't one yet. Taking the last thing out removes it. */
+async function follow(make = false): Promise<void> {
+  const some = wanted().length, live = madeLive();
+  if (live && !edited() && !some && !S.journey.on.length && !S.journey.want.length) {
+    live.ids.forEach(id => deleteRoutine('sx', id)); S.journey.made = null; await saveRoutines(); await saveJourney(); drawRoutines(); drawDayRoutines(); drawMob();
+  } else if (some && (live ? !edited() && planKey(planned()) !== S.journey.made!.plan : make)) await build();
   else await saveJourney();
 }
+/** Something was put in the routine or taken out: says so, and what to do when the routine is the person's own. */
+async function changed(text: string): Promise<void> { note = text; await follow(true); if (edited() && planKey(planned()) !== S.journey.made!.plan) note = t('jr.ownfirst'); drawJourney(); }
 /** At the start: a routine made by an older version gets today's doses, unless the person made it their own. */
 export async function journeyStarted(): Promise<void> { if (madeLive() && !edited() && wanted().length && planKey(planned()) !== S.journey.made!.plan) await build(); }
 export async function journeyKitChanged(): Promise<void> { if (S.journey.made) await follow(); }
@@ -111,6 +123,7 @@ function status(m: Milestone): string {
   const s = stateOf(m);
   if (s === 'done') { const d = S.journey.done[m.id]; return tf(dnum(localDate()) - dnum(d) >= CHECK ? 'jr.done.check' : 'jr.done', { date: fmtDM(d) }); }
   if (s === 'skip') return t('jr.skipped');
+  if (s === 'open' && !jrKitOk(m.kit, usable())) return tf('jr.kitout', { kit: m.kit!.split('|').map(k => t('eq.' + k).toLowerCase()).join(' ' + t('jr.or') + ' ') });
   if (s === 'kit') return tf('jr.needs', { kit: m.kit!.split('|').map(k => t('eq.' + k).toLowerCase()).join(' ' + t('jr.or') + ' ') });
   return gapText(m) || t('jr.notyet');
 }
@@ -132,11 +145,11 @@ function paceHtml(m: Milestone): string {
 
 // ---- the card ----
 function detail(m: Milestone): string {
-  const s = stateOf(m), g = S.journey.gaps[m.id] || [], u = unit(m), last = g[g.length - 1], mine = jrLevelOf(m) === level(jrPart(m.area)!) && !isOff(jrPart(m.area)!);
+  const s = stateOf(m), g = S.journey.gaps[m.id] || [], u = unit(m), last = g[g.length - 1], mine = jrLevelOf(m) === level(jrPart(m.area)!) && isOn(jrPart(m.area)!);
   const box = (side: 'a' | 'b', label: string) => `<label class="jrin"><span>${esc(label)}</span><input type="number" min="0" max="3600" step="${m.unit === 'cm' ? 0.5 : 1}" inputmode="decimal" data-side="${side}" placeholder="${last ? (side === 'a' ? last.a : last.b ?? '') : ''}"><em>${esc(u.trim())}</em></label>`;
   const line = g.length > 1 ? `<div class="jrline">${esc(tf('jr.line', { list: g.slice(-5).map(x => x.b == null ? String(x.a) : x.a + '/' + x.b).join(' → '), u, date: fmtDM(g[Math.max(0, g.length - 5)].d) }))}</div>` : '';
   const measure = m.unit === 'yes' || s === 'done' ? '' : `<div class="jrmeasure"><div class="ctl-lbl">${esc(t('jr.g.' + m.id))}</div><div class="jrins">${m.each ? box('a', t('jr.left')) + box('b', t('jr.right')) : box('a', t('jr.now'))}<button type="button" class="collbtn" data-gap="${m.id}">${esc(t('btn.saveshort'))}</button></div>${line}${paceHtml(m)}</div>`;
-  const items = jrItems([m], can);
+  const items = jrItems([m], choose);
   const ways = `<div class="jrways"><b>${esc(t('jr.ways'))}</b> ${items.length ? items.map(it => esc(t('sxlib.' + it.lib)) + ' <span>' + esc(dose(it)) + '</span>').join(' · ') : esc(t('jr.noways'))}</div>`;
   const inIt = S.journey.want.indexOf(m.id) >= 0;
   const btns = s === 'done' ? '' : `<div class="jrbtns">${s === 'open' && !mine ? `<button type="button" class="ghostbtn" data-want="${m.id}" aria-pressed="${inIt}">${esc(t(inIt ? 'jr.unwant' : 'jr.want'))}</button>` : ''}<button type="button" class="ghostbtn" data-skip="${m.id}">${esc(t(s === 'skip' ? 'jr.unskip' : 'jr.skip'))}</button></div>`;
@@ -148,20 +161,39 @@ function rowHtml(m: Milestone): string {
     + `<button type="button" class="jrname" data-open="${m.id}" aria-expanded="${up}">${esc(t('jr.m.' + m.id))}<span>${esc(status(m))}</span></button></div>${up ? detail(m) : ''}`;
 }
 function routineHtml(): string {
-  const g = goals(), items = wanted(), made = madeLive(), extra = g.filter(m => jrLevelOf(m) !== level(jrPart(m.area)!) || isOff(jrPart(m.area)!)).length;
+  const g = goals(), items = wanted(), made = madeLive(), extra = g.filter(m => jrLevelOf(m) !== level(jrPart(m.area)!) || !isOn(jrPart(m.area)!)).length;
   const todo = JR_PARTS.filter(p => level(p) <= p.levels.length);
   if (!todo.length) return '';
-  const chips = `<div class="ctl-lbl">${esc(t('jr.works'))}</div><div class="jrchips" role="group" aria-label="${esc(t('jr.works'))}">${todo.map(p => `<button type="button" class="mchip${isOff(p) ? '' : ' on'}" data-off="${p.key}" aria-pressed="${!isOff(p)}">${esc(partName(p.key))}</button>`).join('')}</div>`;
-  if (!items.length) return `<div class="jrbox">${chips}<div class="sxnote">${esc(t('jr.nothing'))}</div></div>`;
-  const auto = jrParts(g, can), parts = planned(), n = parts.length, outdated = made && planKey(parts) !== made.plan, long = Math.max(...parts.map(jrMins)) > LONG;
-  const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t('jr.parts'))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map(k => `<button type="button" class="${k === n ? 'on' : ''}" data-parts="${k}">${esc(tf('jr.parts.' + k, { n: minsList(jrPlan(g, can, k)) }))}</button>`).join('')}</div><div class="sxnote">${esc(t(n > 1 ? 'jr.parts.slow' : 'jr.parts.full'))}</div>` : '';
-  const kit = have().filter(k => items.some(i => sxLibByKey(i.lib)!.eq.indexOf(k) >= 0));
-  const kitLine = `<div class="sxnote">${esc(kit.length ? tf('jr.kit', { list: kit.map(k => t('eq.' + k).toLowerCase()).join(', ') }) : t('jr.kit.none'))} <button type="button" class="jrlink" data-gym="1">${esc(t('jr.kit.change'))}</button></div>`;
+  const chips = `<div class="ctl-lbl">${esc(t('jr.works'))}</div><div class="jrchips" role="group" aria-label="${esc(t('jr.works'))}">${todo.map(p => `<button type="button" class="mchip${isOn(p) ? ' on' : ''}" data-on="${p.key}" aria-pressed="${isOn(p)}">${esc(partName(p.key))}</button>`).join('')}</div>`;
+  const mine = have().filter(k => JR_KIT.has(k)), use = usable();
+  const kitChips = `<div class="ctl-lbl">${esc(t('jr.usekit'))}</div><div class="jrchips" role="group" aria-label="${esc(t('jr.usekit'))}"><button type="button" class="mchip${S.journey.bare || !mine.length ? ' on' : ''}" data-bare="1" aria-pressed="${S.journey.bare || !mine.length}">${esc(t('jr.bare'))}</button>${mine.map(k => { const on = use.indexOf(k) >= 0; return `<button type="button" class="mchip${on ? ' on' : ''}" data-kit="${k}" aria-pressed="${on}">${esc(t('eq.' + k))}</button>`; }).join('')}<button type="button" class="jrlink" data-gym="1">${esc(t('jr.kit.change'))}</button></div>`;
+  if (!items.length) return `<div class="jrbox">${chips}${kitChips}<div class="sxnote">${esc(t('jr.nothing'))}</div></div>`;
+  const auto = jrParts(g, choose), parts = planned(), n = parts.length, outdated = made && planKey(parts) !== made.plan, long = Math.max(...parts.map(jrMins)) > LONG;
+  const choice = auto > 1 || S.journey.parts > 1 ? `<div class="seg segwrap jrparts" role="group" aria-label="${esc(t('jr.parts'))}">${[1, 2].concat(auto > 2 || n > 2 ? [3] : []).map(k => `<button type="button" class="${k === n ? 'on' : ''}" data-parts="${k}">${esc(tf('jr.parts.' + k, { n: minsList(jrPlan(g, choose, k)) }))}</button>`).join('')}</div><div class="sxnote">${esc(t(n > 1 ? 'jr.parts.slow' : 'jr.parts.full'))}</div>` : '';
   const what = made ? `<div class="jrmade"><b>${esc(made.ids.map(id => routineById('sx', id)!.name).join(' · '))}</b><span>${esc(edited() ? t('jr.yours') : tf(n > 1 ? 'jr.inlog.n' : 'jr.inlog', { n: minsList(parts) }))}</span></div>` : '';
   const go = !made ? `<button type="button" class="save jrgo" data-build="1">${esc(tf(n > 1 ? 'jr.make.n' : 'jr.make', { n: minsList(parts) }))}</button>`
     : (edited() && outdated ? `<button type="button" class="ghostbtn" data-build="1">${esc(tf('jr.update', { n: minsList(parts) }))}</button>` : '') + `<button type="button" class="ghostbtn" data-manage="1">${esc(t('jr.manage'))}</button>`;
-  return `<div class="jrbox">${what}${chips}${long ? `<div class="sxnote jrlong">${esc(t('jr.long'))}</div>` : ''}${choice}${extra ? `<div class="sxnote">${esc(tn('jr.extra', extra))}</div>` : ''}<div class="jrbtns">${go}</div>${kitLine}</div>`;
+  return `<div class="jrbox">${what}${chips}${kitChips}${long ? `<div class="sxnote jrlong">${esc(t('jr.long'))}</div>` : ''}${choice}${extra ? `<div class="sxnote">${esc(tn('jr.extra', extra))}</div>` : ''}<div class="jrbtns">${go}</div></div>`;
 }
+/** The stretches for a level, every version of each side by side, to pick from. Versions without the kit are greyed, and say what they need. */
+function kitHtml(open: Milestone[]): string {
+  const slots = new Map<string, string>(); open.forEach(m => m.sx.forEach(c => { const k = jrSlotKey(c); if (!slots.has(k)) slots.set(k, c); }));
+  if (!slots.size) return '';
+  const items = jrItems(open, choose), owned = canWith(have()); let both = false;
+  const rows = [...slots].map(([key, slot]) => {
+    const now = choose(slot), opts = jrOptions(slot).filter(k => { const o = sxOwned(sxLibByKey(k)!); return !(o && o.retired); }).sort((a, b) => +jrNeedsKit(a) - +jrNeedsKit(b) || +owned(b) - +owned(a)), it = items.find(x => x.lib === now);
+    if (opts.some(k => jrNeedsKit(k) && owned(k)) && opts.some(k => !jrNeedsKit(k))) both = true;
+    const kitOf = (k: string) => sxLibByKey(k)!.eq.map(q => t('eq.' + q).toLowerCase()).join(', ');
+    const face = (k: string) => `<b>${esc(t('sxlib.' + k))}</b><span>${esc(jrNeedsKit(k) ? tf(owned(k) ? 'jr.with' : 'jr.without', { kit: kitOf(k) }) : t('jr.bodyweight'))}${k === now && it ? ' · ' + esc(dose(it)) : ''}</span>`;
+    if (opts.length < 2) return opts.length ? `<div class="jropts"><div class="jropt only">${face(opts[0])}</div></div>` : '';
+    return `<div class="jropts" role="group" aria-label="${esc(t('jr.versions'))}">${opts.map(k => `<button type="button" class="jropt${k === now ? ' on' : ''}${owned(k) ? '' : ' no'}" data-pick="${key}" data-lib="${k}" aria-pressed="${k === now}">${face(k)}</button>`).join('')}</div>`;
+  }).join('');
+  const quick = both ? `<div class="jrbtns"><button type="button" class="ghostbtn" data-all="bare">${esc(t('jr.all.bare'))}</button><button type="button" class="ghostbtn" data-all="kit">${esc(t('jr.all.kit'))}</button></div>` : '';
+  return `<div class="jrkit"><div class="ctl-lbl">${esc(t('jr.pickhow'))}</div>${quick}${rows}</div>`;
+}
+/** What is still to do on the level being looked at. */
+const lookedAt = () => jrPart(openPart)!.levels[view - 1].filter(m => stateOf(m) === 'open');
+const levelIn = (p: JrPart, open: Milestone[]) => (view === level(p) ? isOn(p) : open.length > 0 && open.every(m => S.journey.want.indexOf(m.id) >= 0));
 /** One body part's level: how long it takes, and what there is to be able to do. */
 function levelHtml(p: JrPart): string {
   const lv = level(p), of = p.levels.length, L = p.levels[view - 1], open = L.filter(m => stateOf(m) === 'open');
@@ -171,13 +203,14 @@ function levelHtml(p: JrPart): string {
   }).join('')}</div>` : '';
   const tag = !open.length ? 'jr.lvdone' : view === lv ? 'jr.lvnow' : 'jr.lvlater';
   return `<div class="jrlevel">${strip}<div class="jrtitle"><b>${esc(tf('jr.lvname', { n: view, of }))}</b><span class="xtag still">${esc(t(tag))}</span></div>`
-    + (open.length ? `<div class="jrtime">${esc(tf(Math.max(...L.map(m => m.hard)) >= 9 ? 'jr.time.top' : 'jr.time', { t: span(jrWeeks(p, view)), n: jrMins(jrItems(open, can)) }))}</div>` : '')
+    + (open.length ? `<div class="jrtime">${esc(tf(Math.max(...L.map(m => m.hard)) >= 9 ? 'jr.time.top' : 'jr.time', { t: span(jrWeeks(p, view)), n: jrMins(jrItems(open, choose)) }))}</div>` : '')
     + `<div class="jrlist">${L.map(rowHtml).join('')}</div>`
-    + (open.length ? `<button type="button" class="addmove" id="jrAll">${esc(t(armed ? 'jr.all.again' : 'jr.all'))}</button>` : '') + '</div>';
+    + (open.length ? `<button type="button" class="addmove" id="jrAll">${esc(t(armed ? 'jr.all.again' : 'jr.all'))}</button>` + kitHtml(open)
+      + `<button type="button" class="${levelIn(p, open) ? 'ghostbtn jrwide' : 'save jrgo'}" data-level="1" aria-pressed="${levelIn(p, open)}">${esc(tf(levelIn(p, open) ? 'jr.level.out' : 'jr.level.in', { n: view }))}</button>` : '') + '</div>';
 }
 function partHtml(p: JrPart): string {
   const lv = level(p), of = p.levels.length, up = openPart === p.key, end = lv > of, open = p.levels.flat().filter(m => stateOf(m) === 'open' && jrLevelOf(m) === lv);
-  const say = end ? t(p.levels.flat().some(m => stateOf(m) === 'kit') ? 'jr.endkit' : 'jr.lvdone') : tf('jr.lvname', { n: lv, of }) + ' · ' + (isOff(p) ? t('jr.off') : tf('jr.every.min', { n: jrMins(jrItems(open, can)) }));
+  const say = end ? t(p.levels.flat().some(m => stateOf(m) === 'kit') ? 'jr.endkit' : 'jr.lvdone') : tf('jr.lvname', { n: lv, of }) + ' · ' + (isOn(p) ? tf('jr.inrt', { n: jrMins(jrItems(open, choose)) }) : t('jr.off'));
   return `<div class="jrpart${up ? ' up' : ''}"><button type="button" class="jrpname" data-part="${p.key}" aria-expanded="${up}"><b>${esc(partName(p.key))}</b><span>${esc(say)}</span><i class="jrbar" aria-hidden="true">${p.levels.map((l, i) => `<i class="${i + 1 < lv ? 'done' : i + 1 === lv ? 'now' : ''}"></i>`).join('')}</i></button>${up ? levelHtml(p) : ''}</div>`;
 }
 export function drawJourney(): void {
@@ -207,7 +240,7 @@ async function mark(ids: number[], act: (id: number) => void): Promise<void> {
   if (now > was) {
     openId = 0; view = Math.min(now, p.levels.length);
     note = now > p.levels.length ? tf(JR_PARTS.every(x => level(x) > x.levels.length) ? 'jr.finished' : 'jr.partdone', { part: partName(p.key) })
-      : tf(had && !isOff(p) ? 'jr.next.made' : 'jr.next', { part: partName(p.key), was, n: now, of: p.levels.length });
+      : tf(had && isOn(p) ? 'jr.next.made' : 'jr.next', { part: partName(p.key), was, n: now, of: p.levels.length });
   }
   await follow(); drawJourney();
 }
@@ -228,12 +261,32 @@ async function click(ev: Event): Promise<void> {
   disarm();
   if (d.part) { openAt(openPart === d.part ? '' : d.part); drawJourney(); refocus(`[data-part="${d.part}"]`); }
   else if (d.goto) { openAt(d.goto); drawJourney(); refocus(`[data-part="${d.goto}"]`); jumpTo(el('jrLevels').querySelector(`[data-part="${d.goto}"]`)); }
-  else if (d.off) { const on = S.journey.off.indexOf(d.off) < 0; setOff(d.off, on); note = ''; await follow(); drawJourney(); refocus(`[data-off="${d.off}"]`); }
+  else if (d.on) { const p = jrPart(d.on)!, on = !isOn(p); setOn(d.on, on); await changed(tf(on ? 'jr.added' : 'jr.removed', { part: partName(d.on) })); refocus(`[data-on="${d.on}"]`); }
+  else if (d.level) {
+    const p = jrPart(openPart)!, open = lookedAt(), on = !levelIn(p, open);
+    if (view === level(p)) setOn(p.key, on); else open.forEach(m => setWant(m.id, on));
+    await changed(tf(on ? 'jr.added.lv' : 'jr.removed.lv', { part: partName(p.key), n: view })); refocus('[data-level]');
+  }
+  else if (d.bare) { S.journey.bare = !S.journey.bare; await changed(''); refocus('[data-bare]'); }
+  else if (d.kit) {
+    const j = S.journey, mine = have().filter(k => JR_KIT.has(k));
+    if (j.bare) { j.bare = false; j.noKit = mine.filter(k => k !== d.kit); } else j.noKit = j.noKit.indexOf(d.kit) >= 0 ? j.noKit.filter(k => k !== d.kit) : j.noKit.concat(d.kit);
+    await changed(''); refocus(`[data-kit="${d.kit}"]`);
+  }
+  else if (d.pick) {
+    if (!canWith(have())(d.lib!)) { note = tf('jr.getkit', { kit: sxLibByKey(d.lib!)!.eq.map(q => t('eq.' + q).toLowerCase()).join(', ') }); drawJourney(); el('jrMsg').scrollIntoView({ block: 'nearest' }); }
+    else { S.journey.pick[d.pick] = d.lib!; note = ''; await follow(); drawJourney(); }
+    refocus(`[data-pick="${d.pick}"][data-lib="${d.lib}"]`);
+  }
+  else if (d.all) {
+    lookedAt().forEach(m => m.sx.forEach(c => { const k = jrOptions(c).find(x => jrNeedsKit(x) === (d.all === 'kit') && canWith(have())(x)); if (k) S.journey.pick[jrSlotKey(c)] = k; }));
+    note = ''; await follow(); drawJourney(); refocus(`[data-all="${d.all}"]`);
+  }
   else if (d.lv) { view = +d.lv; openId = 0; note = ''; drawJourney(); refocus(`.jrlv[data-lv="${d.lv}"]`); }
   else if (d.open) { openId = openId === +d.open ? 0 : +d.open; drawJourney(); refocus(`[data-open="${d.open}"]`); }
   else if (d.tick) { const id = +d.tick, on = !S.journey.done[id]; await mark([id], x => setDone(x, on)); refocus(`[data-tick="${id}"]`); }
   else if (d.skip) { const id = +d.skip, on = S.journey.skip.indexOf(id) < 0; await mark([id], x => setSkip(x, on)); refocus(`[data-open="${id}"]`); }
-  else if (d.want) { const id = +d.want, on = S.journey.want.indexOf(id) < 0; setWant(id, on); note = t(on ? 'jr.wanted' : 'jr.unwanted'); await follow(); drawJourney(); refocus(`[data-want="${id}"]`); }
+  else if (d.want) { const id = +d.want, on = S.journey.want.indexOf(id) < 0; setWant(id, on); await changed(t(on ? 'jr.wanted' : 'jr.unwanted')); refocus(`[data-want="${id}"]`); }
   else if (d.gap) await saveGap(+d.gap, b.closest('.jrdetail') as HTMLElement);
   else if (d.parts) { S.journey.parts = +d.parts; await follow(); drawJourney(); refocus(`[data-parts="${d.parts}"]`); }
   else if (d.build) { note = ''; const ok = await build(); if (ok) note = t('jr.built'); drawJourney(); refocus('[data-manage]'); }
