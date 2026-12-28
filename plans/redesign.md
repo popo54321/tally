@@ -46,10 +46,8 @@ Length in pixels with the sample data. For the new layout it is the longest tab:
 **Checked:** all 494 controls and about 1,100 lines of text in today's app are in the new layout, on phone and computer, with data and empty. Every button was pressed. Saving, the rest timer, the 20-step tour, and screens from 360 to 1,920 pixels wide were tried, with very large text, and all five colour presets.
 **Not checked:** a real phone, a screen reader and the Android app.
 
-## Building it, after a yes
+## Built in 11.0
 
-Nothing goes into the app until Po says so.
+Po, 28 December 2026: "Yes! this is what I talking about. Build this new redesign." It lives in `src/ui/layout.ts` and `src/styles/layout.css`. `tests/layout.mjs` does the checks above on the real app. Two changes from the prototype: Guide has a Stretching tab for the Stretching Journey, and My Gym has a Stretch tab for stretching kit.
 
-- No saved data changes. The layout needs no new setting.
-- The app's own tour skips anything fixed to the screen, so it would skip the page buttons at the bottom of the phone. `build.mjs` has the small fix.
-- Many tests look for cards in today's order. Change them with the screens. Don't weaken them.
+The files in `layout-prototype/` build from the 10.5 source, not from 11.0. They are kept as a record.

@@ -1,7 +1,7 @@
 // Screen state that is never saved: which page is open, open dialogs and what they are editing,
 // running timers, buttons waiting for a second tap, and the chart window.
 type Timer = ReturnType<typeof setTimeout> | null;
-export const HIST_PAGE = 60;   // History shows this many days at a time
+export const HIST_PAGE = 14;   // History shows this many days at a time
 
 export const V = {
   curPage: 'body',

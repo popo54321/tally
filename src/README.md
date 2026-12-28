@@ -12,7 +12,7 @@ exist to keep the code easy to change.
 | `store/` | The only code that reads or writes saved data: storage access, format versions, upgrading older data, packing old months into half-year bundles, backup import and export. | `core/`, `data/` |
 | `state/` | The one record of what the app currently knows, changed only through named actions (log a set, tick a stretch, copy a day, undo). Each action saves only what it changed. | `core/`, `data/`, `store/` |
 | `platform/` | Device services with no screen of their own: the offline helper (`sw.js`), its start-up registration (`boot.js`) and the Android rest-timer alarm bridge. | `core/`, `data/` |
-| `ui/` | One file per page or card (`body`, `workout-log`, `plates`, `mobility`, `cardio`, `guide`, `gym`, `history`, `sync`, ...), plus shared pieces: `charts`, `dialog`, `datepicker`, `picker`, `movements`, `dom`, `nav`, `view` (screen state that is never saved) and `start` (start-up). | everything above, `i18n/` |
+| `ui/` | `layout.ts` decides which tab and column each card sits in (with `styles/layout.css`). Otherwise one file per page or card (`journey`, `body`, `workout-log`, `plates`, `mobility`, `cardio`, `guide`, `gym`, `history`, `sync`, ...), plus shared pieces: `charts`, `dialog`, `datepicker`, `picker`, `movements`, `dom`, `nav`, `view` (screen state that is never saved) and `start` (start-up). | everything above, `i18n/` |
 
 `build/check-layers.mjs` fails the build if a file imports from a folder its row does not allow, and
 `build/check-names.mjs` fails it if a `.js` file uses a name it neither defines nor imports.

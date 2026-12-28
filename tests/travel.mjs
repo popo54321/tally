@@ -1,7 +1,7 @@
 // Checks travel plans: between two dates their routines replace the usual week (log, week strip, session),
 // the usual week is never touched and comes back afterwards, editing inside a trip edits the trip,
 // overlapping trips are refused.   node tests/travel.mjs
-import { chromium, openApp, fixture } from './harness.mjs';
+import { chromium, openApp, openTabOf, fixture } from './harness.mjs';
 import { start } from './serve.mjs';
 
 const { server, url } = await start();
@@ -36,6 +36,7 @@ try {
   ok(JSON.stringify(rr.week) === usualWeek && await plan(p) === usualPlan, 'the usual week, and the plan older versions read, are untouched');
 
   // today is inside the trip
+  await openTabOf(p, '#awayNote');
   ok(await visible(p, 'awayNote') && /Travel plan “Bali trip” until 22 November\. Your usual routines come back on 23 November\./.test(await p.textContent('#awayNoteText')), 'the Workout card says a travel plan runs, and when the usual routines come back');
   ok((await logKeys(p)).join(',') === 'cx_backsquat,cx_legpress,cx_plank', 'Tuesday’s log now has the trip’s workout');
   ok(/Travel routines/.test(await p.textContent('#dayRt')) && /Wednesday/.test(await p.textContent('#dayRtList')), 'the routines row shows the trip’s routines');

@@ -7,7 +7,7 @@ export const FOLD_KEYS = [
   // Workout
   'cardLog', 'cardPlates', 'cardMob', 'cardCardio', 'cardRoutines', 'cardColl', 'cardProg', 'str', 'sx', 'cd',
   // Guide
-  'cardVol', 'cardSxWeek', 'cardRec', 'cardBrowse', 'cardCdLib',
+  'cardVol', 'cardSxWeek', 'cardRec', 'cardBrowse', 'cardJourney', 'cardCdLib',
   // My Gym
   'cardGym',
 ];

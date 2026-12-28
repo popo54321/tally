@@ -8,8 +8,8 @@ const { server, url } = await start();
 const browser = await chromium.launch();
 let fails = 0;
 const ok = (c, w) => { console.log((c ? 'ok   ' : 'FAIL ') + w); if (!c) fails++; };
-const PAGES = { body: 8, workout: 10, guide: 5, gym: 1 };   // 9.4 adds Routines on Workout
-const cardsOf = (p, pg) => p.evaluate(pg => [...document.querySelectorAll(`#pg-${pg} > .card`)].map(c => ({ id: c.id || c.querySelector('.lbl').textContent.trim().slice(0, 24), fold: !!c.querySelector('.foldbtn'), folded: c.classList.contains('folded'), h: Math.round(c.getBoundingClientRect().height) })), pg);
+const PAGES = { body: 8, workout: 10, guide: 6, gym: 1 };   // 11.0 adds the Stretching Journey on Guide
+const cardsOf = (p, pg) => p.evaluate(pg => [...document.querySelectorAll(`#pg-${pg} .card`)].map(c => ({ id: c.id || c.querySelector('.lbl').textContent.trim().slice(0, 24), fold: !!c.querySelector('.foldbtn'), folded: c.classList.contains('folded'), h: Math.round(c.getBoundingClientRect().height) })), pg);
 
 try {
   const fx = { ...fixture('full-male'), 'tally:aboutSeen:v1': '1' };
@@ -71,7 +71,7 @@ try {
   o = await openApp(browser, url, 'new', { store: fx, viewport: { width: 360, height: 700 }, scale: 1.5 }); p = o.page;
   let clash = [];
   for (const pg of Object.keys(PAGES)) { await p.click(`#tabs button[data-pg="${pg}"]`);
-    clash.push(...await p.evaluate(pg => [...document.querySelectorAll(`#pg-${pg} > .card`)].filter(c => c.querySelector('.foldbtn.corner')).flatMap(c => {
+    clash.push(...await p.evaluate(pg => [...document.querySelectorAll(`#pg-${pg} .card`)].filter(c => c.querySelector('.foldbtn.corner')).flatMap(c => {
       const b = c.querySelector('.foldbtn').getBoundingClientRect(), l = c.querySelector('.lbl'), r = document.createRange(); r.selectNodeContents(l);
       return [...r.getClientRects()].some(q => q.right > b.left && q.bottom > b.top && q.top < b.bottom) ? [c.id || l.textContent.slice(0, 20)] : []; }), pg)); }
   ok(!clash.length, 'at 150% text the heading text never runs under the fold button' + (clash.length ? ': ' + clash.join(', ') : ''));

@@ -16,7 +16,7 @@ import { $, esc, flash } from './dom';
 import { dayRoutines, planItem, routineFor, saveRoutines } from '../state/routines';
 import { progNext, wasDeload } from '../core/progression';
 
-export const APP_VERSION = '10.5';
+export const APP_VERSION = '11.0';
 export const kcalFloor = () => core.kcalFloor(S.settings.sex);
 export const kcalBand = target => core.kcalBand(target, S.settings.sex);
 export const kcalState = (avg, target) => core.kcalState(avg, target, S.settings.sex);

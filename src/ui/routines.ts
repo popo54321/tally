@@ -16,6 +16,7 @@ import { render } from './nav';
 import { buildExForm } from './workout-log';
 import { drawMob } from './mobility';
 import { drawCardio } from './cardio';
+import { jumpTo } from './layout';
 
 type Draft = { kind: Kind; id: string; name: string; items: RItem[]; days: Set<string>; isNew: boolean; prog: ProgMethod; weeks: number; wk: number };
 let kind: Kind | 'away' = 'lift';   // 'away': the Travel tab (travel.ts)
@@ -259,8 +260,8 @@ export function initRoutines(): void {
   el<HTMLSelectElement>('rtWeekNow').onchange = () => { if (draft) draft.wk = +el<HTMLSelectElement>('rtWeekNow').value || 1; };
   el('dayRtCyc').onchange = ev => { const s = (ev.target as HTMLElement).closest<HTMLSelectElement>('select[data-cyc]'); if (s) void setWeek(s.dataset.cyc!, +s.value); };
   el('dayRtAdd').onclick = () => { dayAddOpen = !dayAddOpen; drawDayRoutines(); };
-  el('dayRtManage').onclick = () => { const c = $('cardRoutines'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  el('dayRtManage').onclick = () => { jumpTo($('cardRoutines')); };
   initTravel();
   onTravelSaved(() => { refreshLog(); render(); drawRoutines(); });
-  el('awayEdit').onclick = () => { if (draft) return; kind = 'away'; openTravel(travelPlanFor()); drawRoutines(); const c = $('cardRoutines'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  el('awayEdit').onclick = () => { if (draft) return; kind = 'away'; openTravel(travelPlanFor()); drawRoutines(); jumpTo($('cardRoutines')); };
 }

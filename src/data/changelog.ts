@@ -3,6 +3,15 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '11.0', date: '2026-12-28', notes: [
+    'A shorter layout. Each page is split into tabs, so the longest page on a phone goes from about eleven screens to three. The look is the same and nothing has been taken out.',
+    'On a phone, the pages sit along the bottom and the week is one row. Tap a day to see its lifts, or Whole week for the full view. On a computer, things sit side by side in two columns.',
+    'Long explanations fold under their titles. Long lists start short, with a button for the rest, and History shows 14 days at a time.',
+    'New: the Stretching Journey (Guide → Stretching). 73 things to be able to do, from turning your head to the side split, in ten levels from easiest to hardest. Each level says how many minutes a day it takes.',
+    'Tick what you can already do and Tally makes a daily stretch routine for the rest. It gets shorter as you tick more, moves on with you to the next level, and can be shared between alternate days. Change it yourself and it is left alone.',
+    'The routine only uses kit you have ticked in My Gym. Untick something and its stretches are swapped for ones that don’t need it.',
+    'My Gym has a Stretching kit group, now with yoga mat and yoga block. There are ten new stretches: seven with a block, two for the toes, and seated leg lifts.',
+  ] },
   { v: '10.5', date: '2026-12-27', notes: [
     'Missed days now fill themselves. Once a day has passed with nothing logged, Tally puts in an estimate for calories, protein and weight, each only where you left it empty. Today, fasting days and breaks of over 60 days are left alone. The ≈ buttons still work, and the “Fill all” button is gone because it is no longer needed.',
     'Every ≈ number in your history now stays up to date, however old and however short the gap: when you open Tally, and each time you save, delete or change something. In 10.4 many of them never moved.',

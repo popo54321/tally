@@ -5,9 +5,9 @@ import { S } from '../state/app';
 import { V } from '../ui/view';
 import { exByKey } from '../state/persist';
 import { localDate, weekdayKey } from '../core/dates';
-import { t } from '../i18n/index';
+import { t, tn } from '../i18n/index';
 import { $, esc } from './dom';
-import { DAYS, dayLabel, dayShort, sessionEx } from './shared';
+import { DAYS, dayLabel, dayName, dayShort, sessionEx } from './shared';
 import { drawBMR, drawBodyStats, drawCalibration, drawProtein, fillForm, refreshManualTarget } from './body';
 import { drawBackup } from './backup';
 import { drawBody, drawCdTrend, drawStrength, drawSxTrend, drawWeight, syncChartSegs } from './charts';
@@ -23,6 +23,8 @@ import { drawTheme } from './theme';
 import { drawUndo, drawVersion } from './sync';
 import { foldApplyAll } from './fold';
 import { drawDayRoutines, drawRoutines } from './routines';
+import { drawTabs } from './layout';
+import { drawJourney } from './journey';
 
 export const PAGES=['body','workout','guide','gym','settings','history'];
 export function showPage(k){
@@ -31,7 +33,7 @@ export function showPage(k){
   PAGES.forEach(p=>{ const el=$('pg-'+p); if(el) el.classList.toggle('on', p===k); });
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.pg===k));
   const bar=$("dayBar"); if(bar) bar.classList.toggle('off', k!=='body' && k!=='workout');
-  drawPage(k);
+  drawTabs(k); drawPage(k);
   window.scrollTo(0,0);
 }
 export function shiftDay(n){
@@ -43,7 +45,7 @@ export function shiftDay(n){
 export const PAGE_DRAW = {
   body:     () => { drawBodyStats(); drawWeight(S.entries.filter(e=>weighedOf(e)!=null)); drawBody(); drawCalibration(); refreshManualTarget(); drawProtein(); drawBMR(); },
   workout:  () => { drawRoutines(); drawPlates(); drawStrength(); drawSxTrend(); drawCdTrend(); drawProg(); drawColl(); },
-  guide:    () => drawGuide(),
+  guide:    () => { drawGuide(); drawJourney(); },
   gym:      () => drawGym(),
   settings: () => { drawTheme(); drawUndo(); drawVersion(); },
   history:  () => { drawReview(); drawHistory(); }
@@ -71,7 +73,14 @@ export function drawSched(){
     const names=ks.map(k=>{ const e=exByKey(k); return esc(e?e.short:k); });
     const body = names.length ? names.slice(0,3).join('<br>')+(names.length>3?'<br>+'+(names.length-3):'') : esc(t('day.restlower'));
     return `<div class="day${ks.length?'':' rest'}${d.key===today?' today':''}" data-day="${d.key}">`
-      +`<b>${esc(dayShort(d.key))}</b>${body}</div>`;
+      +`<b>${esc(dayShort(d.key))}</b><span class="nm">${body}</span><span class="ct">${esc(ks.length ? tn('week.nlift',ks.length) : t('week.rest'))}</span></div>`;
   }).join('');
-
+  drawWeekLine();
+}
+/** The line under the week on a phone: what the picked day holds, and the button that opens the whole week. */
+export function drawWeekLine(){
+  const line=$("weekNames"); if(!line) return;
+  const k=$("fDay").value, names=k ? sessionEx(k).map(x=>{ const e=exByKey(x); return e?e.name:x; }) : [];
+  line.textContent = k ? dayName(k)+': '+(names.length ? names.join(', ') : t('week.nolifts')) : '';
+  document.querySelectorAll('#sched .day').forEach(d=>d.classList.toggle('picked', d.dataset.day===k));
 }

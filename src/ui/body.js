@@ -216,7 +216,7 @@ export function drawBodyStats(){
   }
   const bfE=S.entries.filter(e=>e.bf!=null), lbf=bfE.length?bfE[bfE.length-1]:null;
   const bfSub=document.querySelector('#bfCard .sub-note');
-  if(bfSub) bfSub.textContent=t(lbf && lbf.bfSrc==='manual' ? 'stat.bf.manual' : 'stat.bf.calc');
+  if(bfSub) bfSub.textContent=t(lbf && lbf.bfSrc==='manual' ? 'stat.bf.manual' : 'stat.bf.calc').replace(/^· /,'');
   if(lbf){
     $("bfNow").innerHTML=lbf.bf.toFixed(1)+'<small>%</small>';
     $("bfDelta").innerHTML = fmtDelta(t('stat.d7'),deltaOf(e=>e.bf,7),'%') + fmtDelta(t('stat.d30'),deltaOf(e=>e.bf,30),'%');

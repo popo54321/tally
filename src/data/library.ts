@@ -699,7 +699,17 @@ export const SX_LIB = [
   {key:'stick_rotation', mus:['back','abs'], eq:['stick'], mode:'reps', tgt:10, lv:1},
   {key:'stick_sidebend', mus:['abs','back'], eq:['stick'], mode:'reps', tgt:10, lv:1},
   {key:'stick_hinge', mus:['hamstrings','lower_back'], eq:['stick'], mode:'reps', tgt:10, lv:1},
-  {key:'stick_lat', mus:['back','triceps'], eq:['stick','bench'], mode:'sec', tgt:30, lv:2}
+  {key:'stick_lat', mus:['back','triceps'], eq:['stick','bench'], mode:'sec', tgt:30, lv:2},
+  {key:'block_fold', mus:['hamstrings'], eq:['yoga_block'], mode:'sec', tgt:45, lv:1},
+  {key:'half_split', mus:['hamstrings'], eq:['yoga_block'], mode:'sec', tgt:30, lv:1},
+  {key:'block_split', mus:['hamstrings','quads'], eq:['yoga_block'], mode:'sec', tgt:30, lv:2},
+  {key:'block_pigeon', mus:['glutes'], eq:['yoga_block'], mode:'sec', tgt:45, lv:1},
+  {key:'block_squat', mus:['glutes','calves'], eq:['yoga_block'], mode:'sec', tgt:45, lv:1},
+  {key:'block_bridge', mus:['quads','glutes'], eq:['yoga_block'], mode:'sec', tgt:45, lv:1},
+  {key:'block_chest', mus:['chest','delt_front'], eq:['yoga_block'], mode:'sec', tgt:60, lv:1},
+  {key:'leg_lifts', mus:['quads','abs'], eq:[], mode:'reps', tgt:10, lv:2},
+  {key:'toe_lift', mus:['calves'], eq:[], mode:'reps', tgt:10, lv:1},
+  {key:'toe_spread', mus:['calves'], eq:[], mode:'reps', tgt:10, lv:1}
 ];
 export const CD_LIB = [
   {key:'walk', eq:[], mins:30},
@@ -735,3 +745,7 @@ export const CD_LIB = [
 export const libByKey = (k: string) => LIB.find(l => l.key === k);
 export const sxLibByKey = (k: string) => SX_LIB.find(l => l.key === k);
 export const cdLibByKey = (k: string) => CD_LIB.find(l => l.key === k);
+/** Stretches done on the floor, which a mat makes more comfortable. */
+export const SX_FLOOR = ('sleeper thread_needle childs_pose cat_cow open_book side_quad kneel_hipflex couch lizard seated_fold strap_ham butterfly frog pancake front_split middle_split pigeon figure_four seated_glute '
+  + 'hip_9090 worlds_greatest happy_baby down_dog ankle_rock cobra full_bridge knees_chest spinal_twist seated_twist scorpion puppy sphinx camel low_lunge kneel_wrist shoulder_ext roller_chest roll_lats roll_upper roll_quads '
+  + 'roll_hams roll_calves roll_thoracic half_split block_split block_pigeon block_bridge block_chest leg_lifts').split(' ');

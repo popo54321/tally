@@ -207,7 +207,7 @@ export async function savePlan(): Promise<boolean> {
 export function exportObject(extra?: Record<string, unknown>) {
   return Object.assign({ app: 'tally', version: 4, exportedAt: new Date().toISOString(),
     entries: S.entries, settings: S.settings, exercises: S.customEx, plan: planObject(), routines: S.routines, stretches: S.stretches, exEdits: S.exEdits, cardio: S.cardios,
-    theme: S.theme, gym: S.gym }, extra || {});
+    theme: S.theme, gym: S.gym, journey: S.journey }, extra || {});
 }
 export async function loadBackupDate(): Promise<void> {
   try { const v = await STORE.get(BKEY); S.lastBackup = (typeof v === 'string' && validDate(v)) ? v : null; } catch (e) { S.lastBackup = null; }

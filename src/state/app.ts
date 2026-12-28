@@ -3,6 +3,7 @@
 import type { Day } from '../core/types';
 import { normSettings, normTheme, normGym, type Settings } from '../store/schema';
 import { emptyRoutines, type Routines } from '../store/routines';
+import { emptyJourney, type Journey } from '../store/journey';
 
 type Rec<T> = Record<string, T>;
 export interface Move { key: string; name: string; short: string; note: string; def: number; added: boolean; unit: string | null; group: string;
@@ -24,6 +25,8 @@ export const S = {
   cardios: [] as Cardio[],
   /** Routines of movements, stretches and cardio, and which weekdays each is on. The weekly plan below is worked out from them. */
   routines: emptyRoutines() as Routines,
+  /** The stretching journey: milestones done, tries at the others, and the routine it made. */
+  journey: emptyJourney() as Journey,
   /** Weekly plan: movements, planned set counts, stretches and cardio, per weekday (from the routines). */
   planExtras: {} as Rec<string[]>,
   planSets: {} as Rec<Rec<number>>,
