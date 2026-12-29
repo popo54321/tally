@@ -29,6 +29,13 @@ As of 28 December 2026:
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
 
+### 2026-12-29: Technical work never waits for Po
+
+- **Asked for (Po):** AIs should do the coding, merging, building and other production work "right ahead instead of pause and wait for me". He asked for this rule in every project.
+- **Changed:** the block "Po's rules for every AI" in `CLAUDE.md` is now the newest shared version. It adds this standing permission and a short summary of his design rules.
+- **Kept:** the app and this project's own rules. Money, other people and anything that can't be undone still need his yes.
+- **Checked:** only `CLAUDE.md` and this report changed.
+
 ### 2026-12-28: More stretching kit, and picking how to do each stretch (11.2)
 - **Asked for (Po):** "on the guide and stretch equipment you add more equipment like slant board too. Also when we click add each level stretch to routine we can select equipment we want or just bodyweight too amd you give out the routine according to that." And: "always show alternative to pick if you have stretching for both equipment and bodyweight".
 - **Added:** nine kinds of kit in My Gym (slant board, foot rocker, yoga wheel, bolster, sturdy chair, wall bars, floor sliders, leg stretching machine, toe spacers) and 24 stretches, also in the Guide; every version of a stretch side by side in the journey; a button that adds a level to the routine; a choice of kit for the whole routine, or just bodyweight; three safety lines.
