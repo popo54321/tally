@@ -3,6 +3,9 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '11.4', date: '2027-01-02', notes: [
+    'Copy for your AI to analyse is now at the top of This Week, in History, so it’s easier to find.',
+  ] },
   { v: '11.3', date: '2027-01-02', notes: [
     'Copy for your AI to analyse has moved from Settings to History, under This Week. It still copies your whole log.',
   ] },

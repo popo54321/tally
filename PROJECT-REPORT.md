@@ -17,7 +17,7 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 As of 2 January 2027:
 
-- **Version:** 11.3, on the website and for Android since 2 January 2027. 11.0, 11.1 and 11.2 all came out on 28 December. Po: "You also get my permission to keep working amd merge and complete the job by yourself."
+- **Version:** 11.4, on the website and for Android since 2 January 2027. 11.0, 11.1 and 11.2 all came out on 28 December. Po: "You also get my permission to keep working amd merge and complete the job by yourself."
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,16 @@ As of 2 January 2027:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2027-01-02: Copy for your AI at the top of This Week (11.4)
+
+- **Asked for (Po):** "Instead of in the bottom, can you move it up to the top of that card? I think it's easier to see and look and understand where it is."
+- **Changed:** the button, its line, its message and its text box sit straight under the card's title, above the week's numbers. 11.3 had them at the bottom.
+- **Added:** a check that the button stays above the numbers.
+- **Removed:** nothing.
+- **Kept:** the report it makes and its wording.
+- **Decisions:** the place is Po's, and it replaces the AI's suggestion of under "The one thing".
+- **Checked:** every automatic check, and pictures on phone and computer. **Not checked:** a real phone.
 
 ### 2027-01-02: Copy for your AI moves to History (11.3)
 
