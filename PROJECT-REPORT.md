@@ -15,9 +15,9 @@ Tally is a private training and body log. You record weight, food, lifts, body m
 
 ## Where it stands now
 
-As of 28 December 2026:
+As of 2 January 2027:
 
-- **Version:** 11.2, on the website and for Android since 28 December. 11.0, 11.1 and 11.2 all came out that day. Po: "You also get my permission to keep working amd merge and complete the job by yourself."
+- **Version:** 11.3, on the website and for Android since 2 January 2027. 11.0, 11.1 and 11.2 all came out on 28 December. Po: "You also get my permission to keep working amd merge and complete the job by yourself."
 - **Unmerged work:** nothing outstanding. One old branch, `tally-5.6`, isn't merged, but its work shipped in 5.7 (1854d36).
 - **Issues:** none on GitHub. Work goes straight onto version branches, so there is only one pull request.
 - **Limits to know about:**
@@ -28,6 +28,17 @@ As of 28 December 2026:
 ## Latest changes
 
 Newest first. Every pull request or push adds an entry here, with what was asked, added, changed, removed and kept, the decisions and their reasons, and what was and wasn't checked.
+
+### 2027-01-02: Copy for your AI moves to History (11.3)
+
+- **Asked for (Po):** "Shouldn't after we change layout the copy for AI should stay with history?" He said yes to putting it under This Week.
+- **Changed:** the button "Copy for your AI to analyse", its message and its text box moved from Settings, Backup to the bottom of the This Week card in History.
+- **Added:** one line beside it, "Copies your whole log, with a summary", because the card itself is only about this week.
+- **Fixed along the way:** the Backup card is shorter now, so the tour's explanation covered part of it. That step now points at the Save backup file button.
+- **Removed:** the button's old place in Settings. There is no second copy.
+- **Kept:** the report it makes, word for word, and everything about backups and moving to another device.
+- **Decisions:** moving it is Po's idea. The AI suggested under "The one thing", so nobody has to scroll past 14 days to reach it. Why it was in the wrong place: it was already inside the Sync card, and the tabs in 11.0 moved that card whole.
+- **Checked:** every automatic check, with a new one that the button, message and report show under This Week on phone and computer. **Not checked:** a real phone.
 
 ### 2026-12-29: Technical work never waits for Po
 

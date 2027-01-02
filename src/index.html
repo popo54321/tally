@@ -455,10 +455,6 @@
       <textarea id="importBox" class="databox" data-i18n-ph="sync.pastehere" placeholder="Paste exported data here, then press Load."></textarea>
       <button class="loadbtn" id="loadBtn" data-i18n="sync.load">Load imported data</button>
       <button class="ghostbtn" id="undoBtn" style="display:none;margin-bottom:10px"></button>
-      <div class="syncrow" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)">
-        <button class="ghostbtn" id="aiBtn" data-i18n="sync.ai">Copy for your AI to analyse</button>
-      </div>
-      <textarea id="aiBox" class="aibox" readonly></textarea>
       <div class="synctip" data-i18n-html="sync.tip"><b>File route — no clipboard.</b> <b>Save backup file</b> writes a .json (into Downloads on the phone). On the other device: <b>Import from file</b>, pick it, then <b>Load imported data</b> twice to confirm.<br><b>Paste route:</b> <b>Export data</b> → copy the box → <b>Import data</b> on the other device → paste → <b>Load</b> twice. Fragile on a phone: long payloads get truncated by the clipboard.<br>Either route overwrites that device’s data.<br>Movements you created travel with the backup, so history stays readable on the other device. They are merged, not replaced — importing an old file cannot strip a movement this device still needs.</div>
     </div>
 
@@ -582,6 +578,12 @@
       <div class="lbl" data-i18n-html="rev.title">This Week <span class="sub-note">· the last 7 days, and the one thing most worth changing</span></div>
       <div class="calib-grid" id="revGrid"></div>
       <div class="revone" id="revOne"></div>
+      <div class="airow">
+        <button type="button" class="ghostbtn" id="aiBtn" data-i18n="sync.ai">Copy for your AI to analyse</button>
+        <span class="synctip" data-i18n="rev.aiall">Copies your whole log, with a summary.</span>
+      </div>
+      <div class="syncmsg aimsg" id="aiMsg" role="status"></div>
+      <textarea id="aiBox" class="aibox" readonly></textarea>
     </div>
 
     <div class="card col-12" id="cardHist">
