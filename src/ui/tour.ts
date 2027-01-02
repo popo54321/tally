@@ -30,7 +30,7 @@ const STEPS: Step[] = [
   { page: 'guide', sel: '#jrLevels', card: true, key: 'journey' },
   { page: 'gym', sel: '#cardGym', key: 'gym' },
   { page: 'settings', sel: '#cardInstall', key: 'install' },
-  { page: 'settings', sel: '#backupBtn', card: true, key: 'backup' },
+  { page: 'settings', sel: '#backupBtn', key: 'backup' },
   { page: 'settings', sel: '#tourBtn', key: 'again' },
 ];
 

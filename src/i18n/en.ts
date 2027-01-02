@@ -1699,6 +1699,7 @@ export const EN: Record<string, string> = {
     'rev.protsub.1':         'a day on average · aim {target} g, {ok} g+ is fine · 1 day logged',
     'rev.records':           'Records',
     'rev.sessions':          'Sessions',
+    'rev.aiall':             'Copies your whole log, with a summary.',
     'rev.title':             'This Week <span class="sub-note">· Sunday to Saturday, so far, and the one thing most worth changing</span>',
     'rev.trendwk':           'smoothed trend, this week',
     'rev.weight':            'Weight',

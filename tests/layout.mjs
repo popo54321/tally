@@ -53,6 +53,8 @@ async function inventory() {
   if (b.version !== '10.5') { console.log(`     inventory: skipped, the baseline is ${b.version} (the comparison was with 10.5)`); return; }
   await Promise.all(Object.entries(SIZES).flatMap(([vn, vp]) => Object.entries(PEOPLE).map(async ([who, store]) => {
     const [a, n] = await Promise.all([everything('base', vp, store), everything('new', vp, store)]);
+    // 11.3: Copy for your AI moved from Settings to History on purpose, so look for it there
+    for (const k of ['C', 'T']) a[k] = new Set([...a[k]].map(x => /Copy for your AI/.test(x) ? x.replace('pg-settings', 'pg-history') : x));
     const mc = [...a.C].filter(x => !n.C.has(x)), mt = [...a.T].filter(x => !n.T.has(x)).filter(x => !/Cardio and mobility kit/.test(x));
     ok(!mc.length && !mt.length, `${vn}, ${who}: all ${a.C.size} controls and ${a.T.size} lines of text of 10.5 are there` + (mc.length || mt.length ? ` (missing: ${mc.concat(mt).slice(0, 12).join(' / ')})` : ''));
     if (who === 'with data') { console.log(`     ${vn}, longest page before and now: ` + PAGES.map(g => `${g} ${a.long[g]} -> ${n.long[g]}`).join(', ')); ok(PAGES.every(g => n.long[g] <= (vn === 'phone' ? 844 * 4 : 900 * 2.5)), `${vn}: no page is longer than ${vn === 'phone' ? 'four' : 'two and a half'} screens`); }
@@ -98,6 +100,8 @@ async function flow() {
     const o = await openApp(browser, url, 'new', { store: PEOPLE['with data'], viewport: vp }), p = o.page, ph = vn === 'phone';
     await p.click('#tabs button[data-pg="workout"]'); await p.click('#dayRtManage'); await p.waitForTimeout(300); ok(await on(p, 'workout') === 'Plan' && await p.locator('#rtNew').isVisible(), `${vn}: Make or edit routines opens the Plan tab`);
     await p.click('#tabs button[data-pg="guide"]'); await p.click('.volname'); await p.waitForTimeout(300); ok(await on(p, 'guide') === 'By muscle', `${vn}: tapping a muscle opens By muscle`);
+    await p.click('#tabs button[data-pg="history"]'); await p.click('#aiBtn'); await p.waitForTimeout(150);
+    ok(await p.locator('#cardReview #aiMsg').isVisible() && /^Report ready/.test(await p.locator('#aiMsg').innerText()) && /TRAINING REPORT[^]*RAW DATA/.test(await p.locator('#cardReview #aiBox').inputValue()) && await p.locator('#syncMsg').textContent() === '' && await p.locator('#aiBtn').count() === 1, `${vn}: Copy for your AI is under This Week, and its report and message show there`);
     await p.click('#tabs button[data-pg="workout"]'); await p.click('#restStart'); await p.waitForTimeout(150); const bar = await p.locator('#restBar').boundingBox(), nav = await p.locator('#tabs').boundingBox(); ok(!ph || bar.y + bar.height <= nav.y + 2, `${vn}: the rest timer sits clear of the pages bar`); await p.click('#restStop');
     await p.locator('#sched .day').nth(3).click(); ok(await p.locator('#fDay').inputValue() === 'wed' && (!ph || /^Wednesday: Back squat/.test(await p.locator('#weekNames').innerText())), `${vn}: a day in the week picks the session` + (ph ? ', and its lifts show underneath' : ''));
     await openTabOf(p, '#rtNew'); await p.waitForTimeout(350); await p.reload(); await p.waitForTimeout(500); ok(await on(p, 'workout') === 'Plan', `${vn}: a restart opens the tab you were on`);

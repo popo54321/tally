@@ -3,6 +3,9 @@
 export interface Release { v: string; date: string; notes: string[] }
 
 export const CHANGELOG: Release[] = [
+  { v: '11.3', date: '2027-01-02', notes: [
+    'Copy for your AI to analyse has moved from Settings to History, under This Week. It still copies your whole log.',
+  ] },
   { v: '11.2', date: '2026-12-28', notes: [
     'Pick how to do each stretch in the Stretching Journey. Wherever a stretch has a bodyweight version and one with kit, you see them side by side. Versions that need kit you don’t have are greyed out and say what they need.',
     'Add a level to your routine with one button, once you’ve picked its stretches. A new routine starts empty, so you build it from the body parts you care about.',

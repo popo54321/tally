@@ -1,4 +1,4 @@
-// Settings > Sync: backup file, export, import, undo, Copy for your AI, version line.
+// Settings > Sync: backup file, export, import, undo, version line. History > This Week: Copy for your AI.
 import { isLogged, weighedOf } from '../core/trend';
 import { MEAS } from '../data/measurements';
 import { S } from '../state/app';
@@ -43,7 +43,7 @@ export function doExport(){
   box.value = S.entries.length ? exportPayload() : t('sync.nothing');
   box.classList.add('show'); box.focus(); box.select();
 }
-export function smsg(msg,err){ const m=$("syncMsg"); if(!m) return; m.textContent=msg||''; m.className='syncmsg'+(err?' err':''); }
+export function smsg(msg,err,id='syncMsg'){ const m=$(id); if(!m) return; m.textContent=msg||''; m.classList.toggle('err',!!err); }
 export function pickFile(){ smsg(''); $("importFile").click(); }
 export function onFilePicked(ev){
   const f=ev.target.files && ev.target.files[0];
@@ -211,11 +211,11 @@ export function buildAiReport(){
   return L.join('\n');
 }
 export function copyForAi(){
-  if(!S.entries.length){ smsg(t('sync.noreport'),true); return; }
+  if(!S.entries.length){ smsg(t('sync.noreport'),true,'aiMsg'); return; }
   const box=$("aiBox");
   const text=buildAiReport();
   box.value=text; box.classList.add('show'); box.focus(); box.select();
-  const done=function(n){ smsg(tf('sync.reportready',{n:n})); };
+  const done=function(n){ smsg(tf('sync.reportready',{n:n}),false,'aiMsg'); };
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){done(text.length);}, function(){done(text.length);}); }
     else { try{ document.execCommand('copy'); }catch(e){} done(text.length); }

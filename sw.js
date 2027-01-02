@@ -1,4 +1,4 @@
-const CACHE='tally-0aea96422ae0';
+const CACHE='tally-4c8563cf3caa';
 const ASSETS=[
   "./",
   "./index.html",
