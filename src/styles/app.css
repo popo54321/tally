@@ -280,8 +280,8 @@
   .mt-current{font-family:var(--font-mono);font-size:11px;color:var(--brass)}
   .aibox{display:none;width:100%;height:150px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);padding:10px 12px;font-family:var(--font-mono);font-size:10.5px;line-height:1.45;resize:vertical;margin-bottom:10px;white-space:pre}
   .aibox.show{display:block}
-  .airow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:14px}
-  .aimsg{margin:10px 0}
+  .airow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px}
+  .aimsg{margin:0 0 10px}
   .aimsg:empty{display:none}
   .aibox:focus{outline:none;border-color:var(--brass)}
   .datebtn{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:11px 12px;font-family:var(--font-mono);font-size:14px;text-align:left;cursor:pointer}

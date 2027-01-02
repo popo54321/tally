@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-HLESQn+182WmvupD1xiKSfPXpsdaR6J/mrrVjnT5UTs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-m1NJptQr6l1aTjXu3C+In+mLPnmeHCw4bpg/IPYPRNI=' 'sha256-kmxCid+IOokixCHRedy+OKc5oBxQjsZpJ7Db95P9jP0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#dde6da">
 <meta name="mobile-web-app-capable" content="yes">
@@ -310,8 +310,8 @@
   .mt-current{font-family:var(--font-mono);font-size:11px;color:var(--brass)}
   .aibox{display:none;width:100%;height:150px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink-dim);padding:10px 12px;font-family:var(--font-mono);font-size:10.5px;line-height:1.45;resize:vertical;margin-bottom:10px;white-space:pre}
   .aibox.show{display:block}
-  .airow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:14px}
-  .aimsg{margin:10px 0}
+  .airow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px}
+  .aimsg{margin:0 0 10px}
   .aimsg:empty{display:none}
   .aibox:focus{outline:none;border-color:var(--brass)}
   .datebtn{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:11px 12px;font-family:var(--font-mono);font-size:14px;text-align:left;cursor:pointer}
@@ -2355,14 +2355,14 @@ body.tight .jrbar {
   <div class="grid page" id="pg-history">
     <div class="card col-12" id="cardReview">
       <div class="lbl" data-i18n-html="rev.title">This Week <span class="sub-note">· the last 7 days, and the one thing most worth changing</span></div>
-      <div class="calib-grid" id="revGrid"></div>
-      <div class="revone" id="revOne"></div>
       <div class="airow">
         <button type="button" class="ghostbtn" id="aiBtn" data-i18n="sync.ai">Copy for your AI to analyse</button>
         <span class="synctip" data-i18n="rev.aiall">Copies your whole log, with a summary.</span>
       </div>
       <div class="syncmsg aimsg" id="aiMsg" role="status"></div>
       <textarea id="aiBox" class="aibox" readonly></textarea>
+      <div class="calib-grid" id="revGrid"></div>
+      <div class="revone" id="revOne"></div>
     </div>
 
     <div class="card col-12" id="cardHist">
@@ -8563,7 +8563,7 @@ body.tight .jrbar {
   }
 
   // src/ui/shared.js
-  var APP_VERSION = "11.3";
+  var APP_VERSION = "11.4";
   var kcalFloor2 = () => kcalFloor(S.settings.sex);
   var kcalBand2 = (target2) => kcalBand(target2, S.settings.sex);
   var kcalState2 = (avg, target2) => kcalState(avg, target2, S.settings.sex);
@@ -14882,6 +14882,9 @@ body.tight .jrbar {
 
   // src/data/changelog.ts
   var CHANGELOG = [
+    { v: "11.4", date: "2027-01-02", notes: [
+      "Copy for your AI to analyse is now at the top of This Week, in History, so it’s easier to find."
+    ] },
     { v: "11.3", date: "2027-01-02", notes: [
       "Copy for your AI to analyse has moved from Settings to History, under This Week. It still copies your whole log."
     ] },
